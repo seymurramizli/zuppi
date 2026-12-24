@@ -18,7 +18,7 @@
 | --- | --- |
 | Device | On the Galaxy S25 FE, reopen the app after finishing and halfway through a plan, play in airplane mode and try both landscape rotations. Find a slower phone to compare. |
 | Visual | The creator accepted the [mission views](art/reviews/v04/README.md) on 24 December 2026. Keep the walking controls and turning as they are, by the creator's choice. |
-| **Sound, start here** | The [recorded sounds and harp tune](../art/source/Sound/ASSET.md) passed the creator's listening checks. The creator now records ten test lines with the [recording guide](../art/source/Voice/RECORDING.md). **Listen** and the **Voice** level appear once recordings exist. Next, an educator approves the wording before a final voice is recorded. Record provenance for every sound. Keep every instruction usable without sound. |
+| **Sound, start here** | The [recorded sounds and harp tune](../art/source/Sound/ASSET.md) passed the creator's listening checks. The board's **Listen** button now reads all ten lines in a [prototype computer voice](../art/source/Voice/ASSET.md). The creator chose the voice, Amy. Next, an educator approves the wording. Record provenance for every sound. Keep every instruction usable without sound. |
 | Gameplay | Ask a child to play the mission, then continue with E01. |
 
 Keep this page short. Replace the current observation and next action as work advances. Store detailed test results in the [backlog](MVP_BACKLOG.md) and matched screenshots in [visual reviews](art/reviews/).

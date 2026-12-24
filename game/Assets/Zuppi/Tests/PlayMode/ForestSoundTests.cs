@@ -267,6 +267,40 @@ namespace Zuppi.Exploration.Tests
         }
 
         [UnityTest]
+        public IEnumerator EveryLineHasItsRecordingAndTheForestStepsBackWhileItPlays()
+        {
+            yield return OpenPlan(NewPlan());
+            var board = Object.FindAnyObjectByType<BoardVoice>();
+            foreach (var line in new[]
+                     {
+                         "choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
+                         "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles"
+                     })
+                Assert.That(board.Has(line), line);
+            for (var i = 0; i < 150; i++) yield return null;
+            var river = Source("River");
+            var voice = Source("Voice");
+            var usual = river.volume;
+            yield return Tap("Listen");
+            for (var i = 0; i < 45; i++) yield return null;
+            Assert.That(voice.isPlaying);
+            Assert.That(river.volume, Is.LessThan(usual * 0.6f));
+            for (var i = 0; i < 180; i++) yield return null;
+            Assert.That(voice.isPlaying, Is.False, "Says the line once");
+            Assert.That(river.volume, Is.EqualTo(usual).Within(0.01f));
+
+            yield return Tap("Leave");
+            yield return Tap("Settings");
+            yield return Tap("Turn page");
+            yield return Slide("Voice level", 1, 0.5f);
+            Assert.That(voice.isPlaying, "Moving the level lets the child hear it");
+            Assert.That(voice.volume, Is.EqualTo(0.25f).Within(0.01f));
+            Assert.That(GameObject.Find("Voice number").GetComponent<Text>().text, Is.EqualTo("5"));
+            yield return Tap("Done");
+            Assert.That(voice.isPlaying, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator WithoutARecordingTheBoardShowsNoListenButton()
         {
             void Clear(Scene scene, LoadSceneMode mode) =>

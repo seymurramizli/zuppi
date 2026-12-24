@@ -21,7 +21,8 @@ public static class BuildSounds
     public static void Run()
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/EnchantedForest.unity");
-        foreach (var path in AssetDatabase.FindAssets("t:AudioClip", new[] { Clips.TrimEnd('/') }).Select(AssetDatabase.GUIDToAssetPath))
+        var folders = new[] { Clips.TrimEnd('/'), Recordings }.Where(AssetDatabase.IsValidFolder).ToArray();
+        foreach (var path in AssetDatabase.FindAssets("t:AudioClip", folders).Select(AssetDatabase.GUIDToAssetPath))
             Import(path);
 
         var walk = Object.FindAnyObjectByType<ForestWalk>();
@@ -82,7 +83,7 @@ public static class BuildSounds
         Debug.Log("Forest sounds rebuilt");
     }
 
-    static AudioClip Clip(string name) => 
+    static AudioClip Clip(string name) =>
         AssetDatabase.LoadAssetAtPath<AudioClip>(Clips + name + ".wav") ?? AssetDatabase.LoadAssetAtPath<AudioClip>(Clips + name + ".ogg");
 
     static BoardVoice Voice(ForestWalk walk, Transform root)
@@ -145,8 +146,8 @@ public static class BuildSounds
     {
         var import = (AudioImporter)AssetImporter.GetAtPath(path);
         var settings = import.defaultSampleSettings;
-        var isLong = path.EndsWith(".ogg");
-        // Short sounds start without a decoding delay. The long ones stay compressed in memory.
+        var isLong = path.EndsWith(".ogg") || path.StartsWith(Recordings);
+        // Short sounds start without a decoding delay. Long ones and speech stay compressed in memory.
         settings.loadType = isLong ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
         settings.compressionFormat = isLong ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
         settings.quality = 0.6f;
