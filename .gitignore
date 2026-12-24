@@ -26,3 +26,6 @@
 *.jks
 *.p12
 *.mobileprovision
+
+# Blender backups
+*.blend[0-9]

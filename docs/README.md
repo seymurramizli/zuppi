@@ -1,6 +1,6 @@
 # Zuppi project documentation
 
-**Resuming work?** Open [project status](PROJECT_STATUS.md) for the next action and the [bridge and lighting review](art/reviews/v02/README.md) for the latest Unity captures.
+**Resuming work?** Open [project status](PROJECT_STATUS.md) for the next action and the [mission review](art/reviews/v04/README.md) for the latest Unity captures.
 
 Start with the [repository instructions](../AGENTS.md), [product requirements](PRD.md) and [game design](GDD.md). The first milestone is **[Repair the Bridge](GDD.md#repair-the-bridge-walkthrough)** in a small section of the Enchanted Forest. It tests whether a child enjoys exploring and helping the keeper even when they need help counting the planks.
 
@@ -10,19 +10,21 @@ For the look and feel of Zuppi, open the [visual direction and concept gallery](
 
 Open [game/](../game/) in Unity **6000.7.1f1**. In the Project window, open [Assets/Scenes/EnchantedForest.unity](../game/Assets/Scenes/EnchantedForest.unity) and press **Play**. Select a landscape Game view and click inside it to give it focus.
 
-On [**Your explorer**](art/explorer-picker-prototype.png), tap a skin tone, hairstyle, hair color or outfit to see the change. You can also keep the starting look. Choose **Explore** to turn toward the bridge with Zuppi. The prototype starts with the picker each time you press Play. Avatar choices and settings last for the current session.
+On [**Your explorer**](art/explorer-picker-prototype.png), tap a skin tone, hairstyle, hair color or outfit to see the change. You can also keep the starting look. Choose **Explore** to turn toward the bridge with Zuppi. The prototype starts with the picker each time you press Play. Your explorer, settings and adventure are saved on this computer or phone.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Move | WASD or arrow keys. Hold Shift to walk | Drag on the left. Move farther to run |
 | Turn the camera | Drag horizontally on the right | Drag horizontally on the right |
 | Face the way the explorer is looking | R or Recenter | Recenter |
-| Talk to the keeper or look at an object | E or click the gold button | Tap Talk or Look |
+| Talk, look, uncover or plan | E or click the gold button | Tap the gold button |
 | Return from a message | Escape or Back | Back |
 | Pause or continue | Escape while walking, Pause or Resume | Pause or Resume |
 | Change controls or display | Settings, then Done or Escape | Settings, then Done |
 
-Follow the left trail and watch Zuppi turn toward the fern clearing. Approach the covered planks. When gold corners appear, choose **Look** at the bottom right. Turn right along the river to inspect the work board and **Talk** to the keeper. The other trail leads back to the start. These discoveries are optional. The bridge stays closed in this scene. You can run the [mission and activity rules](TECHNICAL_ARCHITECTURE.md#mission-rules) separately in Unity's Edit Mode tests.
+Follow the left trail and watch Zuppi turn toward the fern clearing. Approach the covered planks. When gold corners appear, choose **Uncover** at the bottom right. Turn right along the river and **Talk** to the keeper, who asks for help. Once you have found the planks and agreed to help, choose **Plan** at the work board. Pick a plan, count the planks and **Check**. **Hint** and **Show me** are always available. **Build** repairs the bridge, and you can cross it. Every step is optional, and you can find the planks or meet the keeper first.
+
+To start over in the Editor, close Play and delete the `Saves` folder inside Unity's [persistent data folder](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) for Zuppi.
 
 Sliding off a button cancels the tap. On a gamepad, use the top face button to interact and the right face button to go back.
 
@@ -34,13 +36,13 @@ Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 12
 | --- | --- | --- |
 | [Product requirements](PRD.md) | Baseline 1.2 | Who is the game for and which features belong in each milestone? |
 | [Game design](GDD.md) | Baseline 1.2 | How does the world feel and what does a complete first mission include? |
-| [Technical architecture](TECHNICAL_ARCHITECTURE.md) | Draft 0.6 | How do the Unity client, rules, content and recovery fit together? |
+| [Technical architecture](TECHNICAL_ARCHITECTURE.md) | Draft 0.7 | How do the Unity client, rules, content and recovery fit together? |
 | [Learning architecture](LEARNING_ARCHITECTURE.md) | Draft 0.2 | What does the child practice and what evidence can one activity provide? |
 | [Art bible](ART_BIBLE.md) | Draft 0.6 | What should the [companion](art/zuppi-seed-glider-v1.png), characters, path and bridge look like on a phone? |
 | [Graphics roadmap](GRAPHICS_ROADMAP.md) | Draft 0.1 | Which views, measurements and play checks will show whether each change helps? |
 | [Asset pipeline](ASSET_PIPELINE.md) | Draft 0.1 | How do we take a reference through Blender, Unity import, measurement and approval? |
 | [Mobile UX specification](UX_SPECIFICATION.md) | Draft 0.1 | What happens on each screen, when the player asks for help or when play is interrupted? |
-| [MVP backlog](MVP_BACKLOG.md) | Draft 0.8 | What should be built first and what evidence will demonstrate readiness? |
+| [MVP backlog](MVP_BACKLOG.md) | Draft 0.10 | What should be built first and what evidence will demonstrate readiness? |
 
 The [equal-groups example](examples/equal-groups.json) and its [schema](examples/equal-groups.schema.json) support design review and [automated checks](LEARNING_ARCHITECTURE.md#check-the-fixture). They are unpublished teaching material. The [art study and prompt](ART_BIBLE.md#provenance) are for prototype review.
 
@@ -50,7 +52,7 @@ The [equal-groups example](examples/equal-groups.json) and its [schema](examples
 - **Accepted scope** — One offline forest mission, a customizable avatar, Zuppi, one NPC, mobile third-person exploration, one mathematics activity with two levels and hints, one reward and local recovery.
 - **Visual preference · 2026-12-24** — Use [A's warm, cinematic forest](VISUAL_DIRECTION.md) as the visual benchmark. The home scenes guide the sense of belonging. The first milestone stays in the forest.
 - **Proposed for testing** — The seed glider, otter keeper, discovery loop, work board, group sizes, worked solution, bridge patch, controls and save design. Review these against the playable experience.
-- **Editor and rendering** — Use Unity 6.7 LTS `6000.7.1f1` with URP. See [editor verification](TECHNICAL_ARCHITECTURE.md#first-import-and-verification). Select a reference phone before the first device build.
+- **Editor and rendering** — Use Unity 6.7 LTS `6000.7.1f1` with URP. See [editor verification](TECHNICAL_ARCHITECTURE.md#first-import-and-verification). The reference phone is the Galaxy S25 FE.
 - **Before publication** — Review educational content, accessibility, asset rights, privacy and [launch decisions](PRD.md#19-open-decisions). No cloud provider, release market or monetization model has been selected here.
 
 Read the relevant documents before proposing or implementing a change. Raise material conflicts for a decision. Update the affected document and its version history when a decision changes. Keep implementation status and test evidence separate from design intent.

@@ -1,0 +1,172 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using NUnit.Framework;
+using UnityEngine;
+using Zuppi.Rules;
+using Zuppi.Rules.Learning;
+
+namespace Zuppi.Saves.Tests
+{
+    public class SaveStoreTests
+    {
+        string folder;
+        EqualGroupsDefinition definition;
+
+        [SetUp]
+        public void Begin()
+        {
+            folder = Path.Combine(Path.GetTempPath(), "zuppi-saves-" + Guid.NewGuid().ToString("N"));
+            definition = EqualGroupsDefinition.Parse(File.ReadAllText(Bundled));
+        }
+
+        [TearDown]
+        public void Clean()
+        {
+            if (File.Exists(folder)) File.Delete(folder);
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+
+        static string Bundled => Path.Combine(Application.dataPath, "Zuppi", "Content", "equal-groups.json");
+        string A => Path.Combine(folder, "zuppi-save-a.json");
+        string B => Path.Combine(folder, "zuppi-save-b.json");
+        SaveStore Store() => new SaveStore(folder, save => BridgeSession.TryResume(definition, save.Bridge, out _));
+
+        static GameSnapshot With(BridgeSession session) => new GameSnapshot
+        {
+            Avatar = new AvatarChoice { Skin = "skin.5", Style = "style.curls", Hair = "hair.midnight", Outfit = "outfit.honey" },
+            Preferences = new Preferences { TextSize = 2, LargeControls = true, CameraSpeed = 0, ReducedEffects = true },
+            Landmark = "planks",
+            Bridge = session.Record
+        };
+
+        BridgeSession Pending() => new BridgeSession().Uncover().Talk().Accept().OpenBoard(definition)
+            .ChoosePlan("three-bundles").Select(7).Check().Hint().Select(12);
+
+        [Test]
+        public void TheBundledActivityMatchesTheReviewedFixture() =>
+            Assert.That(File.ReadAllText(Bundled), Is.EqualTo(File.ReadAllText(
+                Path.Combine(Application.dataPath, "..", "..", "docs", "examples", "equal-groups.json"))));
+
+        [Test]
+        public void FirstLaunchStartsFreshWithoutWriting()
+        {
+            Assert.That(Store().Load(out var fresh), Is.EqualTo(LoadStatus.FirstLaunch));
+            Assert.That(fresh.Avatar, Is.Null);
+            Assert.That(fresh.Preferences.CameraSpeed, Is.EqualTo(1));
+            Assert.That(Directory.Exists(folder), Is.False);
+        }
+
+        [Test]
+        public void EveryFieldSurvivesARelaunchMidActivity()
+        {
+            var store = Store();
+            store.Load(out _);
+            var before = With(Pending());
+            Assert.That(store.Save(before));
+            Assert.That(Store().Load(out var after), Is.EqualTo(LoadStatus.Loaded));
+            before.Generation = 1;
+            Assert.That(after, Is.EqualTo(before));
+            Assert.That(BridgeSession.TryResume(definition, after.Bridge, out var session));
+            var built = session.Check().Build();
+            Assert.That(built.Mission.OwnedRewardId, Is.EqualTo("patch.bridge"));
+            Assert.That(built.Activity.Record.Outcome, Is.EqualTo(Outcome.Hinted));
+        }
+
+        [Test]
+        public void ADamagedLatestSaveFallsBackToThePreviousOne()
+        {
+            var store = Store();
+            store.Load(out _);
+            store.Save(With(new BridgeSession()));
+            store.Save(With(new BridgeSession().Uncover()));
+            File.WriteAllBytes(B, File.ReadAllBytes(B).Take(60).ToArray());
+            var again = Store();
+            Assert.That(again.Load(out var previous), Is.EqualTo(LoadStatus.Recovered));
+            Assert.That(previous.Bridge.FoundStack, Is.False);
+
+            // The good slot stays while the damaged one is replaced.
+            var good = File.ReadAllText(A);
+            Assert.That(again.Save(With(new BridgeSession().Uncover())));
+            Assert.That(File.ReadAllText(A), Is.EqualTo(good));
+            Assert.That(Store().Load(out var latest), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(latest.Bridge.FoundStack);
+        }
+
+        [Test]
+        public void AnUnfinishedDraftIsIgnored()
+        {
+            var store = Store();
+            store.Load(out _);
+            store.Save(With(new BridgeSession().Uncover()));
+            File.WriteAllText(Path.Combine(folder, "zuppi-save.tmp"), "{ \"schema");
+            var again = Store();
+            Assert.That(again.Load(out var kept), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(kept.Bridge.FoundStack);
+            Assert.That(again.Save(kept));
+        }
+
+        [Test]
+        public void UnreadableAndNewerSavesAreNeverReplaced()
+        {
+            Directory.CreateDirectory(folder);
+            foreach (var text in new[] { "not a save", "{}", "{\"schemaVersion\": 2}" })
+            {
+                File.WriteAllText(A, text);
+                var store = Store();
+                Assert.That(store.Load(out _), Is.EqualTo(LoadStatus.Unreadable));
+                Assert.That(store.Save(With(new BridgeSession())), Is.False);
+                Assert.That(File.ReadAllText(A), Is.EqualTo(text));
+                Assert.That(File.Exists(B), Is.False);
+            }
+
+            // One readable slot does not justify writing over a newer one.
+            File.Delete(A);
+            var older = Store();
+            older.Load(out _);
+            older.Save(With(new BridgeSession()));
+            File.WriteAllText(B, "{\"schemaVersion\": 2}");
+            Assert.That(Store().Load(out _), Is.EqualTo(LoadStatus.Unreadable));
+        }
+
+        [Test]
+        public void ARewardWithoutAFinishedBridgeIsRejected()
+        {
+            var store = Store();
+            store.Load(out _);
+            store.Save(With(new BridgeSession().Uncover()));
+            File.WriteAllText(A, File.ReadAllText(A).Replace("\"ownedReward\": null", "\"ownedReward\": \"patch.bridge\""));
+            Assert.That(File.ReadAllText(A), Does.Contain("patch.bridge"));
+            Assert.That(Store().Load(out _), Is.EqualTo(LoadStatus.Unreadable));
+        }
+
+        [TestCase("\"cameraSpeed\": 0", "\"cameraSpeed\": 9")]
+        [TestCase("\"feedback\": \"OutlineOneGroup\"", "\"feedback\": \"3\"")]
+        [TestCase("\"hintStep\": 1", "\"hintStep\": \"1\"")]
+        [TestCase("\"generation\": 1", "\"generation\": 0")]
+        public void AlteredFieldsAreRejected(string original, string altered)
+        {
+            var save = With(Pending());
+            save.Generation = 1;
+            var text = Encoding.UTF8.GetString(SnapshotCodec.Write(save));
+            var changed = text.Replace(original, altered);
+            Assert.That(changed, Is.Not.EqualTo(text));
+            Assert.That(() => SnapshotCodec.Read(Encoding.UTF8.GetBytes(changed)), Throws.TypeOf<FormatException>());
+        }
+
+        [Test]
+        public void AFailedWriteKeepsTheLastSaveAndCanBeRetried()
+        {
+            var store = Store();
+            store.Load(out _);
+            // A file where the folder belongs makes every write fail, like full or blocked storage.
+            File.WriteAllText(folder, "");
+            Assert.That(store.Save(With(new BridgeSession())), Is.False);
+            File.Delete(folder);
+            Assert.That(store.Save(With(new BridgeSession().Uncover())));
+            Assert.That(Store().Load(out var saved), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(saved.Generation, Is.EqualTo(1));
+        }
+    }
+}

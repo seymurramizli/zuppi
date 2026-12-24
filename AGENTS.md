@@ -22,7 +22,7 @@ The first milestone is [Repair the Bridge](docs/GDD.md#repair-the-bridge-walkthr
 - Offer two equal-group plans, optional hints and guided completion. Show the same counts on the board and repaired deck. Let the child choose to build, cross immediately and receive one backpack patch, including after help or retries.
 - Preserve the avatar, settings, discoveries, unfinished activity, learning evidence and reward across interruptions and relaunch. Test recovery and duplicate actions.
 
-Keep evidence specific. The [playable scene](game/Assets/Scenes/EnchantedForest.unity) includes the explorer picker, movement, companion, Talk/Look and settings. [BridgeSession](game/Assets/Zuppi/Rules/BridgeSession.cs) models the mission and learning flow in memory. Verify scene integration, durable saves and physical device behavior separately before claiming any of them work. Track progress and test results in the backlog.
+Keep evidence specific. The [playable scene](game/Assets/Scenes/EnchantedForest.unity) includes the explorer picker, movement, companion, settings and the bridge mission. [BridgeStory](game/Assets/Zuppi/Exploration/BridgeStory.cs) connects [BridgeSession](game/Assets/Zuppi/Rules/BridgeSession.cs) to the scene and [Zuppi.Saves](game/Assets/Zuppi/Saves/) stores progress. Verify Editor behavior, durable saves and physical device behavior separately before claiming any of them work. Track progress and test results in the backlog.
 
 ## Visual direction
 

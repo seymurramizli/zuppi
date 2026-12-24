@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,6 +6,16 @@ namespace Zuppi.Exploration
 {
     public sealed class ForestWalk : MonoBehaviour
     {
+        // A clear place to stand near each landmark, for returning after a break.
+        [Serializable]
+        struct SafePlace
+        {
+            public string id;
+            public Vector3 position;
+            public float yaw;
+            public bool acrossTheBridge;
+        }
+
         [SerializeField] TrailWalker player;
         [SerializeField] TrailCamera view;
         [SerializeField] TrailCompanion companion;
@@ -18,6 +29,10 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton resume;
         [SerializeField] ForestFocus focus;
         [SerializeField] ForestSettings settings;
+        [SerializeField] BridgeStory story;
+        [SerializeField] Transform workBoard;
+        [SerializeField] SafePlace[] places;
+        [SerializeField, Min(0.1f)] float placeReach = 1.6f;
         [SerializeField] GameObject pausePanel;
         [SerializeField, Min(1)] float dragDegreesPerScreenHeight = 140;
         [SerializeField, Min(1)] float stickDegreesPerSecond = 110;
@@ -27,12 +42,10 @@ namespace Zuppi.Exploration
         InputAction interact;
         InputAction cancel;
         Camera worldCamera;
-        bool reading;
         bool paused;
         bool ready;
         bool waitForRelease;
         bool choosing = true;
-        Quaternion trailHeading;
         Rect lastSafeArea;
         Vector2 lastScreenSize;
 
@@ -51,6 +64,7 @@ namespace Zuppi.Exploration
                 !moveZone || !moveZone.HasStick || !lookZone || !lookZone.IsLookSurface ||
                 !recenter || !pause || !resume || !pausePanel ||
                 !focus || !focus.Ready || !settings || !settings.Ready || !worldCamera ||
+                !story || !story.Ready || !workBoard || places == null || places.Length == 0 ||
                 move == null || look == null || interact == null || cancel == null)
             {
                 Debug.LogError("Check the forest walker, avatar, camera, companion, controls, landmarks, " +
@@ -65,11 +79,17 @@ namespace Zuppi.Exploration
             recenter.onClick.AddListener(Recenter);
             pause.onClick.AddListener(Pause);
             resume.onClick.AddListener(Resume);
-            focus.Bind(CloseNote);
-            trailHeading = player.transform.rotation;
-            picker.Bind(appearance, () => ShowSettings(true), Explore);
-            settings.Bind(safeArea, moveZone, picker.transform, ShowSettings);
+            focus.Bind();
             ready = true;
+            story.Bind(UpdatePanels, FaceTheBridge, () => settings.ReducedEffects);
+            var saved = story.Journal.Current;
+            picker.Bind(appearance, saved.Avatar, () => ShowSettings(true), Explore);
+            settings.Bind(safeArea, moveZone, new[] { picker.transform, workBoard }, ShowSettings, saved.Preferences,
+                chosen => story.Keep(save =>
+                {
+                    save.Preferences = chosen;
+                    return save;
+                }));
             UpdatePanels();
             FitSafeArea();
         }
@@ -82,11 +102,11 @@ namespace Zuppi.Exploration
             {
                 if (settings.Open) ShowSettings(false);
                 else if (paused) Resume();
-                else if (reading) CloseNote();
+                else if (story.Busy) story.Dismiss();
                 else Pause();
                 return;
             }
-            if (Paused || reading) return;
+            if (Paused || !choosing && story.Busy) return;
             if (choosing)
             {
                 picker.Pose(player.transform, companion.transform, worldCamera);
@@ -110,25 +130,54 @@ namespace Zuppi.Exploration
 
             if (moveZone.Movement != Vector2.zero) motion = moveZone.Movement;
             else if (keyboard?.shiftKey.isPressed == true) motion *= 0.5f;
-            player.Walk(view.Heading * new Vector3(motion.x, 0, motion.y));
+            player.Walk(view.Steer(motion, settings.Sensitivity));
             view.Follow(player.transform.position);
-            var opened = focus.Refresh(player.transform.position, worldCamera, out var discovery);
-            companion.Follow(player.transform, worldCamera, view.Heading, discovery);
-            if (opened)
-            {
-                reading = true;
-                UpdatePanels();
-            }
+            var visited = focus.Refresh(player.transform.position, worldCamera, out var discovery);
+            companion.Follow(player.transform, worldCamera, view.View, discovery);
+            if (visited != null) story.Visit(visited);
+            else RememberPlace();
         }
 
         void Explore()
         {
             if (!choosing || Paused) return;
             choosing = false;
-            player.transform.rotation = trailHeading;
+            var place = Array.Find(places, item => item.id == story.Journal.Current.Landmark);
+            if (place.id == null || place.acrossTheBridge && !story.Completed) place = places[0];
+            StandAt(place);
+            story.Keep(save =>
+            {
+                save.Avatar = picker.Choice;
+                save.Landmark = place.id;
+                return save;
+            });
+            story.Begin();
+            UpdatePanels();
+        }
+
+        void StandAt(SafePlace place)
+        {
+            player.Place(place.position, place.yaw);
             companion.StartBeside(player.transform);
             view.SnapTo(player.transform);
-            UpdatePanels();
+        }
+
+        // The board covers this step, so the child looks up to see the finished crossing.
+        void FaceTheBridge() => StandAt(Array.Find(places, item => item.id == "bridge"));
+
+        void RememberPlace()
+        {
+            foreach (var place in places)
+            {
+                if ((place.position - player.transform.position).sqrMagnitude > placeReach * placeReach) continue;
+                if (place.id != story.Journal.Current.Landmark)
+                    story.Keep(save =>
+                    {
+                        save.Landmark = place.id;
+                        return save;
+                    });
+                return;
+            }
         }
 
         void FitSafeArea()
@@ -164,26 +213,21 @@ namespace Zuppi.Exploration
             UpdatePanels();
         }
 
-        void CloseNote()
-        {
-            reading = false;
-            UpdatePanels();
-        }
-
         void UpdatePanels()
         {
-            var walking = !Paused && !reading && !choosing;
+            if (!ready) return;
+            var walking = !Paused && !story.Busy && !choosing;
             if (!walking)
             {
                 waitForRelease = true;
                 focus.Clear();
             }
-            picker.gameObject.SetActive(choosing && !Paused);
+            picker.gameObject.SetActive(choosing && !Paused && !story.Busy);
             controls.SetActive(walking);
             pause.CancelPress();
             pause.gameObject.SetActive(!Paused && !choosing);
             pausePanel.SetActive(paused && !settings.Open);
-            focus.ShowNote(reading && !Paused);
+            story.Allow(!Paused, !choosing);
         }
 
         void OnApplicationPause(bool suspended)

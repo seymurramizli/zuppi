@@ -4,101 +4,50 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace Zuppi.Exploration.Tests
 {
-    public class ForestWalkTests
+    public class ForestWalkTests : ForestPlay
     {
-        ForestWalk walk;
-        Transform player;
-        Camera camera;
-        Gamepad pad;
-        Touchscreen screen;
-        Keyboard keyboard;
-        float previousStep;
-        InputSettings.EditorInputBehaviorInPlayMode previousRouting;
-        InputSettings.BackgroundBehavior previousFocus;
-
-        [UnitySetUp]
-        public IEnumerator OpenForest()
-        {
-            previousStep = Time.captureDeltaTime;
-            Time.captureDeltaTime = 1f / 30;
-            // Batch mode has no focused Game view. Route synthetic pointers into the player loop.
-            previousRouting = InputSystem.settings.editorInputBehaviorInPlayMode;
-            previousFocus = InputSystem.settings.backgroundBehavior;
-            if (Application.isEditor && Application.isBatchMode)
-            {
-                InputSystem.settings.editorInputBehaviorInPlayMode =
-                    InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            }
-            yield return SceneManager.LoadSceneAsync("Assets/Scenes/EnchantedForest.unity");
-            yield return null;
-            walk = Object.FindAnyObjectByType<ForestWalk>();
-            player = Object.FindAnyObjectByType<TrailWalker>().transform;
-            camera = Camera.main;
-            Assert.That(walk.enabled && !walk.Paused);
-            Assert.That(InputSystem.actions.FindAction("Player/Move", true).enabled);
-            Assert.That(GameObject.Find("Explore"), Is.Not.Null);
-        }
-
-        [TearDown]
-        public void RestoreInput()
-        {
-            Time.captureDeltaTime = previousStep;
-            if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
-            if (screen != null && screen.added) InputSystem.RemoveDevice(screen);
-            if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
-            screen = null;
-            pad = null;
-            keyboard = null;
-            InputSystem.settings.editorInputBehaviorInPlayMode = previousRouting;
-            InputSystem.settings.backgroundBehavior = previousFocus;
-        }
-
         [UnityTest]
         public IEnumerator AvatarChoicesUpdateTheSameExplorerWhoWalksTheTrail()
         {
             CheckLabels();
-            var head = player.Find("Head").GetComponent<Renderer>();
-            var eye = player.Find("right eye").GetComponent<Renderer>().sharedMaterial;
-            var pack = player.Find("Pack").GetComponent<Renderer>().sharedMaterial;
+            var skin = Part("Skin");
+            var eyes = Part("Eyes").sharedMaterial;
+            var trail = Part("Trail").sharedMaterial;
             var tones = new HashSet<Color>();
             for (var i = 1; i <= 5; i++)
             {
                 yield return Tap("Tone " + i);
-                Assert.That(tones.Add(head.sharedMaterial.color), "Each tone should look different");
-                foreach (var part in new[] { "left ear", "right ear", "leftArm/Hand", "rightArm/Hand" })
-                    Assert.That(player.Find(part).GetComponent<Renderer>().sharedMaterial, Is.SameAs(head.sharedMaterial));
+                Assert.That(tones.Add(skin.sharedMaterial.color), "Each tone should look different");
             }
 
-            var tone = head.sharedMaterial;
-            var hair = player.Find("Hair").GetComponent<Renderer>();
+            var tone = skin.sharedMaterial;
             var colors = new HashSet<Color>();
             foreach (var color in new[] { "Chestnut", "Midnight", "Honey", "Copper" })
             {
                 yield return Tap("Hair " + color);
-                Assert.That(colors.Add(hair.sharedMaterial.color));
+                Assert.That(colors.Add(Part("Bun").sharedMaterial.color));
             }
 
-            var styles = new[] { "Puffs", "Sweep", "Bob" };
+            var styles = new[] { "Puffs", "Bun", "Curls" };
             foreach (var style in styles)
             {
                 yield return Tap("Style " + style);
-                foreach (var option in styles)
-                    Assert.That(player.Find(option).gameObject.activeSelf, Is.EqualTo(option == style));
-                foreach (var part in player.Find(style).GetComponentsInChildren<Renderer>())
-                    if (part.name != "Tie") Assert.That(part.sharedMaterial.name, Is.EqualTo("Copper"));
+                foreach (var mesh in styles)
+                {
+                    Assert.That(Part(mesh).gameObject.activeSelf, Is.EqualTo(mesh == style));
+                    Assert.That(Part(mesh).sharedMaterial.name, Is.EqualTo("Hair Copper"));
+                }
             }
 
-            var jacket = player.Find("Jacket").GetComponent<Renderer>();
+            var jacket = Part("Jacket");
             var coats = new HashSet<Color>();
-            foreach (var name in new[] { "River", "Berry", "Iris" })
+            foreach (var name in new[] { "River", "Berry", "Honey" })
             {
                 yield return Tap("Outfit " + name);
                 Assert.That(coats.Add(jacket.sharedMaterial.color));
@@ -106,14 +55,13 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Explore");
             Assert.That(GameObject.Find("Explore"), Is.Null);
             Assert.That(GameObject.Find("Stick"), Is.Not.Null);
-            Assert.That(head.sharedMaterial, Is.SameAs(tone));
-            Assert.That(player.Find("Bob").gameObject.activeSelf);
-            Assert.That(player.Find("Hair").GetComponent<Renderer>().sharedMaterial.name, Is.EqualTo("Copper"));
-            Assert.That(player.Find("right eye").GetComponent<Renderer>().sharedMaterial, Is.SameAs(eye));
-            Assert.That(player.Find("Pack").GetComponent<Renderer>().sharedMaterial, Is.SameAs(pack));
-            foreach (var part in new[] { "Jacket", "leftArm/Sleeve", "rightArm/Sleeve" })
-                Assert.That(player.Find(part).GetComponent<Renderer>().sharedMaterial.name, Is.EqualTo("Iris"));
-            Assert.That(player.Find("Scarf").GetComponent<Renderer>().sharedMaterial.name, Is.EqualTo("Gold"));
+            Assert.That(skin.sharedMaterial, Is.SameAs(tone));
+            Assert.That(Part("Curls").gameObject.activeSelf);
+            Assert.That(Part("Curls").sharedMaterial.name, Is.EqualTo("Hair Copper"));
+            Assert.That(Part("Eyes").sharedMaterial, Is.SameAs(eyes));
+            Assert.That(Part("Trail").sharedMaterial, Is.SameAs(trail));
+            Assert.That(jacket.sharedMaterial.name, Is.EqualTo("Coat Honey"));
+            Assert.That(Part("Scarf").sharedMaterial.name, Is.EqualTo("Scarf Honey"));
             Assert.That(Vector3.Angle(player.forward, Vector3.forward), Is.LessThan(0.1f));
         }
 
@@ -165,7 +113,7 @@ namespace Zuppi.Exploration.Tests
             Touch(1, TouchPhase.Ended, explorePoint);
             yield return null;
             Assert.That(GameObject.Find("Explore"), Is.Not.Null);
-            Assert.That(player.Find("Puffs").gameObject.activeSelf);
+            Assert.That(Part("Puffs").gameObject.activeSelf);
             yield return Tap("Explore");
             Assert.That(player.position, Is.EqualTo(start), "Release held input before walking");
             Assert.That(GameObject.Find("Stick"), Is.Not.Null);
@@ -255,6 +203,7 @@ namespace Zuppi.Exploration.Tests
         IEnumerator WalkRoute()
         {
             var friend = Object.FindAnyObjectByType<TrailCompanion>().transform;
+            var rig = camera.GetComponent<TrailCamera>();
             pad = InputSystem.AddDevice<Gamepad>();
             foreach (var target in new Vector2[]
             {
@@ -268,9 +217,9 @@ namespace Zuppi.Exploration.Tests
                     var offset = target - new Vector2(player.position.x, player.position.z);
                     if (offset.magnitude < 0.24f) break;
                     var previous = friend.position;
-                    Move(offset.normalized);
+                    Aim(offset);
                     yield return null;
-                    var gap = friend.position - player.position;
+                    var gap = Quaternion.Inverse(rig.View) * (friend.position - player.position);
                     Assert.That(gap.magnitude, Is.LessThan(1.5f), "Zuppi fell behind");
                     Assert.That(Vector3.Distance(previous, friend.position), Is.LessThan(0.32f),
                         "Zuppi jumped between shoulders at 30 FPS");
@@ -281,8 +230,11 @@ namespace Zuppi.Exploration.Tests
                     Is.LessThan(0.3f), $"Blocked on the way to {target} at {player.position}");
             }
 
-            Move(Vector2.up);
-            for (var frame = 0; frame < 30; frame++) yield return null;
+            for (var frame = 0; frame < 30; frame++)
+            {
+                Aim(Vector2.up);
+                yield return null;
+            }
             Assert.That(player.position.z, Is.InRange(12f, 12.75f));
             Assert.That(player.position.y, Is.EqualTo(0).Within(0.04f));
         }
@@ -382,8 +334,71 @@ namespace Zuppi.Exploration.Tests
             for (var i = 0; i < 30; i++) yield return null;
             Assert.That(Vector3.Distance(camera.transform.position, player.position), Is.GreaterThan(4));
             yield return Tap("Recenter");
-            for (var i = 0; i < 23; i++) yield return null;
-            Assert.That(Quaternion.Angle(rig.Heading, player.rotation), Is.LessThan(0.1f));
+            for (var i = 0; i < 30; i++) yield return null;
+            Assert.That(Quaternion.Angle(rig.View, player.rotation), Is.LessThan(0.1f));
+        }
+
+        [UnityTest]
+        public IEnumerator PullingBackTurnsTheWorldAroundAndKeepsWalkingStraight()
+        {
+            yield return Tap("Explore");
+            var rig = camera.GetComponent<TrailCamera>();
+            pad = InputSystem.AddDevice<Gamepad>();
+            StandAt(new Vector3(0, 0, 9));
+            Move(Vector2.down);
+            var last = player.position.z;
+            var view = rig.View;
+            for (var i = 0; i < 48; i++)
+            {
+                yield return null;
+                Assert.That(player.position.z, Is.LessThanOrEqualTo(last + 0.001f), "Turned back again");
+                Assert.That(Quaternion.Angle(view, rig.View), Is.LessThan(8), "The view jumped");
+                last = player.position.z;
+                view = rig.View;
+            }
+            Assert.That(last, Is.LessThan(5));
+            Assert.That(player.position.x, Is.EqualTo(0).Within(0.1f));
+            Assert.That(Vector3.Angle(player.forward, Vector3.back), Is.LessThan(1));
+            Assert.That(Quaternion.Angle(rig.View, player.rotation), Is.LessThan(1), "View is not behind the explorer");
+
+            // Right on the stick is right on the screen, before and after letting go.
+            Move(new Vector2(0.4f, -0.9f));
+            for (var i = 0; i < 6; i++) yield return null;
+            Assert.That(player.position.x, Is.LessThan(-0.05f));
+            Move(Vector2.zero);
+            yield return null;
+            yield return null;
+            var ahead = rig.Heading * Vector3.forward;
+            Move(Vector2.up);
+            for (var i = 0; i < 12; i++) yield return null;
+            Assert.That(Vector3.Angle(player.forward, ahead), Is.LessThan(1));
+        }
+
+        [UnityTest]
+        public IEnumerator SteeringTurnsTheViewUntilADragTakesOver()
+        {
+            yield return Tap("Explore");
+            var rig = camera.GetComponent<TrailCamera>();
+            pad = InputSystem.AddDevice<Gamepad>();
+            var before = rig.View;
+            Move(Vector2.right);
+            for (var i = 0; i < 15; i++) yield return null;
+            Assert.That(Vector3.SignedAngle(before * Vector3.forward, rig.View * Vector3.forward, Vector3.up),
+                Is.InRange(25, 60));
+
+            rig.Turn(-20);
+            var chosen = rig.View;
+            for (var i = 0; i < 15; i++) yield return null;
+            Assert.That(Quaternion.Angle(chosen, rig.View), Is.LessThan(0.1f));
+            for (var i = 0; i < 40; i++) yield return null;
+            Assert.That(Quaternion.Angle(chosen, rig.View), Is.GreaterThan(5));
+
+            Move(Vector2.zero);
+            yield return null;
+            yield return null;
+            var resting = rig.View;
+            for (var i = 0; i < 30; i++) yield return null;
+            Assert.That(Quaternion.Angle(resting, rig.View), Is.LessThan(0.1f), "The view drifts at rest");
         }
 
         [UnityTest]
@@ -569,7 +584,7 @@ namespace Zuppi.Exploration.Tests
                 StandAt(GameObject.Find(name).transform.position - Vector3.forward * 1.8f);
                 yield return null;
                 CheckLabels();
-                Assert.That(Verb(), Is.EqualTo(name == "RiverKeeper" ? "Talk" : "Look"));
+                Assert.That(Verb(), Is.EqualTo(name == "RiverKeeper" ? "Talk" : name == "Work board" ? "Look" : "Uncover"));
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                 yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
@@ -627,77 +642,6 @@ namespace Zuppi.Exploration.Tests
             CheckLabels();
             yield return Tap("Interact");
             CheckLabels();
-        }
-
-        static void CheckLabels()
-        {
-            Canvas.ForceUpdateCanvases();
-            var area = GameObject.Find("Safe area").GetComponent<RectTransform>();
-            var corners = new Vector3[4];
-            var buttons = area.GetComponentsInChildren<Button>();
-            for (var i = 0; i < buttons.Length; i++)
-            {
-                var a = BoundsOf(buttons[i]);
-                for (var j = 0; j < i; j++)
-                    Assert.That(a.Overlaps(BoundsOf(buttons[j])), Is.False,
-                        $"{buttons[i].name} overlaps {buttons[j].name}");
-            }
-
-            Rect BoundsOf(Button button)
-            {
-                button.image.rectTransform.GetWorldCorners(corners);
-                return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
-            }
-
-            foreach (var label in area.GetComponentsInChildren<Text>())
-            {
-                label.rectTransform.GetWorldCorners(corners);
-                foreach (var point in corners)
-                {
-                    Vector2 local = area.InverseTransformPoint(point);
-                    Assert.That(area.rect.Contains(local), $"{label.text} at {local} outside {area.rect}");
-                }
-                Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1),
-                    label.text + " is clipped");
-            }
-        }
-
-        void StandAt(Vector3 position)
-        {
-            var controller = player.GetComponent<CharacterController>();
-            controller.enabled = false;
-            player.SetPositionAndRotation(position, Quaternion.identity);
-            controller.enabled = true;
-            Physics.SyncTransforms();
-            camera.GetComponent<TrailCamera>().SnapTo(player);
-        }
-
-        static string Verb() => GameObject.Find("Interact").GetComponentInChildren<Text>().text;
-
-        static Vector2 Center(string name)
-        {
-            var rect = GameObject.Find(name).GetComponentInParent<Button>().image.rectTransform;
-            return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
-        }
-
-        void Move(Vector2 direction) =>
-            InputSystem.QueueStateEvent(pad, new GamepadState { leftStick = direction });
-
-        void Touch(int id, TouchPhase phase, Vector2 position) =>
-            InputSystem.QueueStateEvent(screen, new TouchState
-            {
-                touchId = id, phase = phase, position = position, pressure = 1
-            });
-
-        IEnumerator Tap(string name)
-        {
-            screen ??= InputSystem.AddDevice<Touchscreen>();
-            var position = Center(name);
-            Touch(3, TouchPhase.Began, position);
-            yield return null;
-            Touch(3, TouchPhase.Ended, position);
-            yield return null;
-            yield return null;
         }
     }
 }

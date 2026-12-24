@@ -1,0 +1,160 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+
+namespace Zuppi.Exploration.Tests
+{
+    // Opens the real scene with an isolated save folder and drives it by touch.
+    public abstract class ForestPlay
+    {
+        protected ForestWalk walk;
+        protected Transform player;
+        protected Camera camera;
+        protected Gamepad pad;
+        protected Touchscreen screen;
+        protected Keyboard keyboard;
+        protected string folder;
+        float previousStep;
+        InputSettings.EditorInputBehaviorInPlayMode previousRouting;
+        InputSettings.BackgroundBehavior previousFocus;
+
+        [UnitySetUp]
+        public IEnumerator OpenForest()
+        {
+            previousStep = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30;
+            // Batch mode has no focused Game view. Route synthetic pointers into the player loop.
+            previousRouting = InputSystem.settings.editorInputBehaviorInPlayMode;
+            previousFocus = InputSystem.settings.backgroundBehavior;
+            if (Application.isEditor && Application.isBatchMode)
+            {
+                InputSystem.settings.editorInputBehaviorInPlayMode =
+                    InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            }
+            // Never read or write a real adventure.
+            folder = Path.Combine(Path.GetTempPath(), "zuppi-play-" + System.Guid.NewGuid().ToString("N"));
+            ForestJournal.Folder = folder;
+            yield return Launch();
+            Assert.That(InputSystem.actions.FindAction("Player/Move", true).enabled);
+            Assert.That(GameObject.Find("Explore"), Is.Not.Null);
+        }
+
+        // Opens the scene from its save, as a relaunch does.
+        protected IEnumerator Launch()
+        {
+            yield return SceneManager.LoadSceneAsync("Assets/Scenes/EnchantedForest.unity");
+            yield return null;
+            walk = Object.FindAnyObjectByType<ForestWalk>();
+            player = Object.FindAnyObjectByType<TrailWalker>().transform;
+            camera = Camera.main;
+            Assert.That(walk.enabled && !walk.Paused);
+        }
+
+        [TearDown]
+        public void RestoreInput()
+        {
+            Time.captureDeltaTime = previousStep;
+            ForestJournal.Folder = null;
+            if (File.Exists(folder)) File.Delete(folder);
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
+            if (screen != null && screen.added) InputSystem.RemoveDevice(screen);
+            if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
+            screen = null;
+            pad = null;
+            keyboard = null;
+            InputSystem.settings.editorInputBehaviorInPlayMode = previousRouting;
+            InputSystem.settings.backgroundBehavior = previousFocus;
+        }
+
+        protected static void CheckLabels()
+        {
+            Canvas.ForceUpdateCanvases();
+            var area = GameObject.Find("Safe area").GetComponent<RectTransform>();
+            var corners = new Vector3[4];
+            var buttons = area.GetComponentsInChildren<Button>();
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                var a = BoundsOf(buttons[i]);
+                for (var j = 0; j < i; j++)
+                    Assert.That(a.Overlaps(BoundsOf(buttons[j])), Is.False,
+                        $"{buttons[i].name} overlaps {buttons[j].name}");
+            }
+
+            Rect BoundsOf(Button button)
+            {
+                button.image.rectTransform.GetWorldCorners(corners);
+                return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            }
+
+            foreach (var label in area.GetComponentsInChildren<Text>())
+            {
+                label.rectTransform.GetWorldCorners(corners);
+                foreach (var point in corners)
+                {
+                    Vector2 local = area.InverseTransformPoint(point);
+                    Assert.That(area.rect.Contains(local), $"{label.text} at {local} outside {area.rect}");
+                }
+                Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1),
+                    label.text + " is clipped");
+            }
+        }
+
+        protected void StandAt(Vector3 position)
+        {
+            var controller = player.GetComponent<CharacterController>();
+            controller.enabled = false;
+            player.SetPositionAndRotation(position, Quaternion.identity);
+            controller.enabled = true;
+            Physics.SyncTransforms();
+            camera.GetComponent<TrailCamera>().SnapTo(player);
+        }
+
+        protected Renderer Part(string name) => System.Array.Find(player.GetComponentsInChildren<Renderer>(true),
+            part => part.name == name);
+
+        protected static string Verb() => GameObject.Find("Interact").GetComponentInChildren<Text>().text;
+
+        protected static Vector2 Center(string name)
+        {
+            var rect = GameObject.Find(name).GetComponentInParent<Button>().image.rectTransform;
+            return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+        }
+
+        protected void Move(Vector2 direction) =>
+            InputSystem.QueueStateEvent(pad, new GamepadState { leftStick = direction });
+
+        protected void Touch(int id, TouchPhase phase, Vector2 position) =>
+            InputSystem.QueueStateEvent(screen, new TouchState
+            {
+                touchId = id, phase = phase, position = position, pressure = 1
+            });
+
+        protected IEnumerator Tap(string name)
+        {
+            screen ??= InputSystem.AddDevice<Touchscreen>();
+            var position = Center(name);
+            Touch(3, TouchPhase.Began, position);
+            yield return null;
+            Touch(3, TouchPhase.Ended, position);
+            yield return null;
+            yield return null;
+        }
+
+        // Hold the stick toward a world direction while the view turns, as a child would.
+        protected void Aim(Vector2 way)
+        {
+            way.Normalize();
+            var local = Quaternion.Inverse(camera.GetComponent<TrailCamera>().Heading) * new Vector3(way.x, 0, way.y);
+            Move(new Vector2(local.x, local.z));
+        }
+    }
+}

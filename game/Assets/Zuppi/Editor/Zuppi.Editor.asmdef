@@ -1,0 +1,10 @@
+{
+    "name": "Zuppi.Editor",
+    "references": [
+        "Zuppi.Exploration",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"]
+}

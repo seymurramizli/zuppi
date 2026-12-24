@@ -1,5 +1,5 @@
 {
     "name": "Zuppi.Exploration",
     "rootNamespace": "Zuppi.Exploration",
-    "references": ["Unity.InputSystem", "UnityEngine.UI"]
+    "references": ["Zuppi.Rules", "Zuppi.Saves", "Unity.InputSystem", "UnityEngine.UI"]
 }

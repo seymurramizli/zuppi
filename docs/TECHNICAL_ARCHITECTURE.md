@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.6 · Playable vertical slice · Forest exploration and bridge rules**
+**Draft 0.7 · Playable vertical slice · Forest, bridge mission and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -37,11 +37,23 @@ Run the [rules tests](../game/Assets/Zuppi/Tests/EditMode/) in the Test Runner's
 
 [ForestWalk](../game/Assets/Zuppi/Exploration/ForestWalk.cs) binds the scene references and coordinates the picker, exploration, messages, settings and pause. Each drag surface accepts one pointer until release or cancellation. Losing focus pauses the walk and clears both gestures. Resume requires fresh gestures and a neutral keyboard or stick before held inputs can move the player again.
 
-[AvatarPicker](../game/Assets/Zuppi/Exploration/AvatarPicker.cs) frames the two forest characters in the safe area with the existing camera. [ExplorerAppearance](../game/Assets/Zuppi/Exploration/ExplorerAppearance.cs) switches hair shapes and shared materials on the explorer. The hairstyle buttons match the prefab's hairstyle groups in order. Settings and suspension preserve these choices. Explore restores the trail camera and enables walking. Each new scene load starts with a complete default avatar until M03 adds saved option IDs.
+[AvatarPicker](../game/Assets/Zuppi/Exploration/AvatarPicker.cs) frames the two forest characters in the safe area with the existing camera. [ExplorerAppearance](../game/Assets/Zuppi/Exploration/ExplorerAppearance.cs) switches hair shapes and shared materials on the explorer. The hairstyle buttons match the prefab's hairstyle groups in order. Settings and suspension preserve these choices. Explore restores the trail camera and enables walking. Saved option IDs restore the last explorer. An ID that no longer exists falls back to the starting choice.
 
-The walker uses a CharacterController on level ground. The camera follows a smoothed pivot, shortens its distance at obstacles and rises in tight spaces. The explorer and invisible boundaries use Unity's Ignore Raycast layer so they block movement without obstructing the camera. Keep the river boundaries separate from the gap barrier when implementing the bridge repair.
+The walker uses a CharacterController on level ground. [TrailCamera](../game/Assets/Zuppi/Exploration/TrailCamera.cs) keeps the walking direction separate from the view. Pulling the stick back turns the walking direction 180° once and the view eases around behind the explorer. Steering sideways turns both together, scaled by the camera speed setting. A look drag pauses that turn for 1.2 seconds. The camera follows a smoothed pivot, shortens its distance at obstacles and rises in tight spaces. The explorer and invisible boundaries use Unity's Ignore Raycast layer so they block movement without obstructing the camera. The river boundaries stay when the gap barrier opens.
 
-[ForestFocus](../game/Assets/Zuppi/Exploration/ForestFocus.cs) chooses the nearest visible landmark within 2 m, measured horizontally from the player to the collider center. It retains that target while visible within 2.5 m. A single gold button and four corners identify the action and its target. [TrailButton](../game/Assets/Zuppi/Exploration/TrailButton.cs) cancels a press on exit or disable. Focus checks the target again after movement before opening a message. The keeper, stack and board offer optional observations. They do not change mission state.
+[TrailWalker](../game/Assets/Zuppi/Exploration/TrailWalker.cs) and [CompanionMotion](../game/Assets/Zuppi/Exploration/CompanionMotion.cs) pass actual travel speed to the Animators. Animation never moves a character. [BuildForest](../game/Assets/Zuppi/Editor/BuildForest.cs) regenerates the visible forest under **Forest art** and leaves colliders on their original roots. Run it after changing the forest kit and expect hand edits under that object to be replaced. [FramePacing](../game/Assets/Zuppi/Exploration/FramePacing.cs) requests 60 FPS and logs frame times in development builds. [AndroidBuild](../game/Assets/Zuppi/Editor/AndroidBuild.cs) writes a test APK to `game/Builds/`. Unity 6000.7.1f1 cannot read the package list from Android command-line tools 24.0 and reports Platform Tools as 0.0. Point its Android SDK setting at an SDK whose `cmdline-tools/latest` is 21.0.
+
+[ForestFocus](../game/Assets/Zuppi/Exploration/ForestFocus.cs) chooses the nearest visible landmark within 2 m, measured horizontally from the player to the collider center. It retains that target while visible within 2.5 m. A single gold button and four corners identify the action and its target. [TrailButton](../game/Assets/Zuppi/Exploration/TrailButton.cs) cancels a press on exit or disable. Focus checks the target again after movement before opening a message. It returns the chosen landmark. [BridgeStory](../game/Assets/Zuppi/Exploration/BridgeStory.cs) decides what the visit does.
+
+### Mission in the forest
+
+[BridgeStory](../game/Assets/Zuppi/Exploration/BridgeStory.cs) is the only scene component that advances the mission. It asks [BridgeSession](../game/Assets/Zuppi/Rules/BridgeSession.cs) for a candidate, saves it through [ForestJournal](../game/Assets/Zuppi/Exploration/ForestJournal.cs) and then updates the scene. If the save fails it keeps the candidate, offers Retry and leaves exploration open.
+
+- [NotePanel](../game/Assets/Zuppi/Exploration/NotePanel.cs) shows messages with one or two answers. [PlanBoard](../game/Assets/Zuppi/Exploration/PlanBoard.cs) shows the activity and reports taps. [BundlePicture](../game/Assets/Zuppi/Exploration/BundlePicture.cs) and [BridgeDeck](../game/Assets/Zuppi/Exploration/BridgeDeck.cs) both draw their counts from the chosen plan.
+- One solid surface carries the child as soon as the bridge is built. Plank animation is decoration. Reduced effects shows the finished deck at once.
+- [BuildMission](../game/Assets/Zuppi/Editor/BuildMission.cs) places these objects and can run again. Expect hand edits to the objects it makes to be replaced. Rebuilding the forest art runs it too.
+- The bundled [activity](../game/Assets/Zuppi/Content/equal-groups.json) is a copy of the reviewed [fixture](examples/equal-groups.json). A test fails if they differ.
+- Tests set `ForestJournal.Folder` to a temporary folder. Never run them against a real save.
 
 [TrailCompanion](../game/Assets/Zuppi/Exploration/TrailCompanion.cs) turns toward the focused landmark or a nearby fern in the clearing. The fern has no interaction button. Zuppi checks for free space on either side and glides behind the explorer when changing sides. If separated by more than 3 m and out of sight, Zuppi rejoins from behind the explorer. The glider has no collider and cannot push the player or activate a discovery.
 
@@ -71,7 +83,7 @@ Only one input context owns a gesture. Exploration allows movement and a focused
 
 [BridgeSession](../game/Assets/Zuppi/Rules/BridgeSession.cs) coordinates [BridgeMission](../game/Assets/Zuppi/Rules/BridgeMission.cs) and [EqualGroupsSession](../game/Assets/Zuppi/Rules/EqualGroupsSession.cs) in the plain C# `Zuppi.Rules` assembly. The prototype binds `forest.repair-the-bridge` to `math.equal-groups.total` revision 1 and the reward `patch.bridge`. The adventure derives the objective from discovery, acceptance, resolution and completion. Only the learning rules inspect hint and error counts.
 
-Actions return a new session when something changes. Invalid actions return the current session. Keep the candidate separate until saving succeeds. Only an open board accepts answers or Build. The forest scene still shows observations until M04 connects its interactions.
+Actions return a new session when something changes. Invalid actions return the current session. Keep the candidate separate until saving succeeds. Only an open board accepts answers or Build. The [forest scene](#mission-in-the-forest) follows this rule.
 
 | Action | Precondition | Durable change |
 | --- | --- | --- |
@@ -89,7 +101,7 @@ The walkable deck, its plank pattern, keeper dialogue and visible patch are proj
 
 ## Saving and recovery
 
-`BridgeSession.Record` captures the mission, board and learning state in memory. `TryResume` validates the binding, evidence and reward together before returning a session. An interrupted offer returns to exploration. Edit Mode tests serialize and restore these records in memory. M03 will add the versioned storage and recovery behavior below.
+`BridgeSession.Record` captures the mission, board and learning state. `TryResume` validates the binding, evidence and reward together before returning a session. An interrupted offer returns to exploration. [SaveStore](../game/Assets/Zuppi/Saves/SaveStore.cs) keeps the snapshot in two JSON slots under the app's private `Saves` folder. [SnapshotCodec](../game/Assets/Zuppi/Saves/SnapshotCodec.cs) reads and writes each field explicitly and rejects unknown values. Writes run on the main thread at each checkpoint. Measure their cost on the phone.
 
 Use one anonymous local save for the prototype. Keep data in app-private storage. Never write it to project assets or diagnostics. A later parent-managed profile model needs its own migration and privacy review.
 
@@ -125,6 +137,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.7** — Documented the connected mission, save slots and mission builder.
 - **0.6** — Documented the bridge and learning rules, in-memory recovery and Edit Mode setup.
 - **0.5** — Added the avatar preview, transition to exploration and companion behavior.
 - **0.4** — Documented focus, discovery messages, input cancellation and session settings.

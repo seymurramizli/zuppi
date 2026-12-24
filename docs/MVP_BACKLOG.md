@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.8 · First milestone · Repair the Bridge**
+**Draft 0.10 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -16,8 +16,12 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 - **M01** implements [bridge rules](TECHNICAL_ARCHITECTURE.md#mission-rules) for either discovery order, Later, leaving and returning, guided completion and one patch. [Mission tests](../game/Assets/Zuppi/Tests/EditMode/BridgeSessionTests.cs) also reject early builds and inconsistent records.
 - **M02** implements both [equal-groups plans](LEARNING_ARCHITECTURE.md#deterministic-evaluation). The draft passed its [JSON Schema check](LEARNING_ARCHITECTURE.md#check-the-fixture). All 42 [Edit Mode tests](../game/Assets/Zuppi/Tests/EditMode/) and 15 forest Play Mode tests passed on a clean Unity 6000.7.1f1 import on macOS. The larger plan kept the pending 12 after checking 7 and asking for a hint. Restoring the record, checking and building produced one sum error, two submissions, a hinted result and one patch. This check used in-memory records.
 - **V01 / V02** — Reproduced the [five baseline views](art/reviews/v01/README.md). The [bridge and lighting comparison](art/reviews/v02/README.md) shows uneven cedar ends, a higher river, a recessed landing and a sunlit keeper. Both Mobile renderer preview walks stopped at Z = 12.49 m before and after. Reviewed normal and reduced captures and all five skin tones in shade and sun. The gap is less distinct in grayscale. A fresh source import with the final scene and meshes passed 15/15 Play Mode and 42/42 Edit Mode tests in Unity 6000.7.1f1 on macOS.
-- **F06** — No phone detected by ADB or Xcode. Unity has neither mobile build module installed. Choose a reference phone and profile the original blockout at `61a2adb`, then the updated scene, before detailed art.
-- **Next** — For graphics, follow the [visual handoff](VISUAL_DIRECTION.md#where-to-resume). The next gameplay task is M03, versioned local checkpoints including avatar and settings, plus recovery and retry tests. The forest interactions remain observations pending M04.
+- **V03** — Replaced the blockout's visible layer with [sculpted characters and forest](art/reviews/v03/README.md). The creator approved the look. The final scene passed 15/15 Play Mode and 42/42 Edit Mode tests in an isolated Unity 6000.7.1f1 copy on macOS. The avatar test now reads the new model's parts. Reduced effects also stops wind, water and rays.
+- **F06** — Reference phone chosen: Samsung Galaxy S25 FE. Android builds now target ARM64 with IL2CPP, because the previous 32-bit setting cannot install on it. The creator chose to replace the art before the phone baseline, so profile the new scene first. Android Build Support is installed and a 52 MB ARM64 development APK builds on macOS. The Medium_Phone_API_36.1 emulator installs it but cannot run it. Its `vulkan.ranchu.so` driver crashes while Unity starts, before the scene loads, and its OpenGL ES 3.0 is below the build's requirement. On the S25 FE it installed, accepted stick input and [held 60 FPS for 90 seconds](art/reviews/v03/README.md#cost). The creator then walked both trails without getting stuck and reported no heat or slowdown. They asked for the world to turn with the explorer, which the camera now does. It passed 17/17 Play Mode and 42/42 Edit Mode tests on macOS. On the phone they found the turning comfortable and chose to keep the current controls for now. Both landscape rotations, a timed heat reading and a slower phone are open. The iOS module is not installed.
+- **F05 pictures** — The picker's hair and coat pictures are now drawn from the current models by [PickerPictures](../game/Assets/Zuppi/Editor/PickerPictures.cs). [Preview](art/reviews/v03/picker.png).
+- **M03** — [Zuppi.Saves](../game/Assets/Zuppi/Saves/) keeps two versioned save slots. [Save tests](../game/Assets/Zuppi/Tests/Saves/SaveStoreTests.cs) cover first launch, a cut-off newest file, an unfinished draft, altered fields, a newer version, a blocked folder and retry. Full storage was simulated by blocking the folder. Android and iOS storage are untested.
+- **M04–M06** — The keeper, stack and board drive the [bridge rules](TECHNICAL_ARCHITECTURE.md#mission-in-the-forest). [Mission tests](../game/Assets/Zuppi/Tests/PlayMode/BridgeMissionTests.cs) play both discovery orders, Later, a retry with a hint, guided work, leaving and returning, both plans, crossing in both directions, relaunch mid-plan and after completion, a failed save and an unreadable save. They run at 100% and at 150% text with large controls and reduced effects. A clone of the project passed 22/22 Play Mode and 54/54 Edit Mode tests in Unity 6000.7.1f1 on macOS. Views are in [V04](art/reviews/v04/README.md). On the Galaxy S25 FE the creator finished the two-bundle plan and reached the far bank. Both save slots were written with one patch. The game held 60 FPS after loading (median 16.7 ms, one 33.3 ms frame in the last 70 seconds sampled) with no logged errors. Open: phone relaunch, airplane mode, rotations, instruction audio and child testing.
+- **Next** — Walk the [recovery matrix](#recovery-matrix) on the Galaxy S25 FE, including relaunch and airplane mode. Then E01.
 
 ## Priorities and dependencies
 
@@ -96,6 +100,8 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.10** — Recorded the picker pictures, local saves and the connected bridge mission.
+- **0.9** — Recorded the approved V03 forest, the reference phone and 64-bit Android builds.
 - **0.8** — Added the bridge and lighting review, route comparison and F06 baseline revision.
 - **0.7** — Recorded the first Git checkout verification and V01 Editor comparison. Device testing remains open.
 - **0.6** — Recorded M01 and M02 rules, fixture validation and Editor verification.

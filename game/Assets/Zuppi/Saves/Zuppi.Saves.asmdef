@@ -1,0 +1,6 @@
+{
+    "name": "Zuppi.Saves",
+    "rootNamespace": "Zuppi.Saves",
+    "references": ["Zuppi.Rules"],
+    "noEngineReferences": true
+}

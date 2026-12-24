@@ -1,0 +1,6 @@
+{
+    "name": "Zuppi.Saves.Tests",
+    "references": ["Zuppi.Saves", "Zuppi.Rules"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

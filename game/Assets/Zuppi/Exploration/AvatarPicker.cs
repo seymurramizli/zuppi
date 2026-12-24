@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
+using Zuppi.Saves;
 
 namespace Zuppi.Exploration
 {
@@ -9,9 +11,10 @@ namespace Zuppi.Exploration
         class Swatch
         {
             public TrailButton button;
+            public string id;
             public Material material;
 
-            public bool Ready => material && ChoiceRow.Valid(button);
+            public bool Ready => material && !string.IsNullOrEmpty(id) && ChoiceRow.Valid(button);
         }
 
         [Serializable]
@@ -23,34 +26,61 @@ namespace Zuppi.Exploration
         [SerializeField] RectTransform portrait;
         [SerializeField] TrailButton settings;
         [SerializeField] TrailButton explore;
+        [SerializeField] Text exploreLabel;
         [SerializeField] Swatch[] skin;
         [SerializeField] TrailButton[] styles;
+        [SerializeField] string[] styleIds;
         [SerializeField] Swatch[] colors;
         [SerializeField] Outfit[] outfits;
 
         Canvas canvas;
+        AvatarChoice choice;
+
+        public AvatarChoice Choice => choice;
 
         public bool ReadyFor(ExplorerAppearance explorer) => explorer && explorer.Ready &&
-            portrait && portrait.GetComponentInParent<Canvas>(true) && settings && explore &&
+            portrait && portrait.GetComponentInParent<Canvas>(true) && settings && explore && exploreLabel &&
             Valid(skin) && Valid(colors) && Valid(outfits) &&
             Array.TrueForAll(outfits, outfit => outfit.scarf) &&
-            styles != null && styles.Length == explorer.StyleCount && ChoiceRow.Valid(styles);
+            styles != null && styles.Length == explorer.StyleCount && ChoiceRow.Valid(styles) &&
+            styleIds != null && styleIds.Length == styles.Length && !Array.Exists(styleIds, string.IsNullOrEmpty);
 
         static bool Valid(Swatch[] row) => row != null && row.Length > 0 &&
             Array.TrueForAll(row, item => item != null && item.Ready);
 
-        public void Bind(ExplorerAppearance explorer, Action openSettings, Action start)
+        public void Bind(ExplorerAppearance explorer, AvatarChoice? saved, Action openSettings, Action start)
         {
             canvas = portrait.GetComponentInParent<Canvas>(true);
             settings.onClick.AddListener(() => openSettings());
             explore.onClick.AddListener(() => start());
-            ChoiceRow.Bind(Array.ConvertAll(skin, item => item.button), skin.Length / 2,
-                index => explorer.SetSkin(skin[index].material));
-            ChoiceRow.Bind(styles, 0, explorer.SetStyle);
-            ChoiceRow.Bind(Array.ConvertAll(colors, item => item.button), 0,
-                index => explorer.SetHair(colors[index].material));
-            ChoiceRow.Bind(Array.ConvertAll(outfits, item => item.button), 0,
-                index => explorer.SetOutfit(outfits[index].material, outfits[index].scarf));
+            exploreLabel.text = saved.HasValue ? "Continue" : "Explore";
+            ChoiceRow.Bind(Array.ConvertAll(skin, item => item.button), Find(skin, saved?.Skin, skin.Length / 2), index =>
+            {
+                choice.Skin = skin[index].id;
+                explorer.SetSkin(skin[index].material);
+            });
+            ChoiceRow.Bind(styles, Mathf.Max(0, Array.IndexOf(styleIds, saved?.Style)), index =>
+            {
+                choice.Style = styleIds[index];
+                explorer.SetStyle(index);
+            });
+            ChoiceRow.Bind(Array.ConvertAll(colors, item => item.button), Find(colors, saved?.Hair, 0), index =>
+            {
+                choice.Hair = colors[index].id;
+                explorer.SetHair(colors[index].material);
+            });
+            ChoiceRow.Bind(Array.ConvertAll(outfits, item => item.button), Find(outfits, saved?.Outfit, 0), index =>
+            {
+                choice.Outfit = outfits[index].id;
+                explorer.SetOutfit(outfits[index].material, outfits[index].scarf);
+            });
+        }
+
+        // An option that no longer exists falls back to the starting look.
+        static int Find(Swatch[] row, string id, int fallback)
+        {
+            var index = Array.FindIndex(row, item => item.id == id);
+            return index < 0 ? fallback : index;
         }
 
         // Frame the actual actors in the free part of the safe area. No second camera or texture.
@@ -68,7 +98,7 @@ namespace Zuppi.Exploration
             lens.transform.rotation = Quaternion.Euler(9, 0, 0);
             lens.transform.position += target - lens.ScreenToWorldPoint(new Vector3(center.x, center.y, distance));
             player.rotation = Quaternion.Euler(0, 160, 0);
-            companion.SetPositionAndRotation(player.position + new Vector3(-0.72f, 0.58f, 0.04f),
+            companion.SetPositionAndRotation(player.position + new Vector3(-0.72f, 0.52f, 0.04f),
                 Quaternion.Euler(0, 145, 0));
         }
     }

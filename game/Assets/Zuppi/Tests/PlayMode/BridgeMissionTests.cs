@@ -1,0 +1,297 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Zuppi.Exploration.Tests
+{
+    public class BridgeMissionTests : ForestPlay
+    {
+        [UnityTest]
+        public IEnumerator PlanksFirstThenRetryBuildCrossAndKeepOnePatch()
+        {
+            yield return Tap("Explore");
+            Assert.That(GameObject.Find("Goal"), Is.Null, "Exploring needs no mission");
+            Assert.That(GameObject.Find("PlankCover"), Is.Not.Null);
+            yield return Visit("Covered planks", "Uncover");
+            Assert.That(Words("Observation"), Is.EqualTo("The keeper might need these."));
+            Assert.That(GameObject.Find("PlankCover"), Is.Null);
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Goal"), Is.Null);
+
+            yield return Visit("RiverKeeper", "Talk");
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Goal"), Is.Null, "Later leaves the mission alone");
+            yield return Visit("RiverKeeper", "Talk");
+            yield return Tap("Answer");
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Goal").GetComponentInChildren<Text>().text, Does.StartWith("Plan the bridge"));
+
+            yield return Visit("Work board", "Plan");
+            Assert.That(GameObject.Find("Stick"), Is.Null);
+            CheckLabels();
+            yield return Tap("Plan 2");
+            yield return Tap("Change plan");
+            yield return Tap("Plan 1");
+            Assert.That(Planks("Bundles"), Is.EqualTo(6));
+            Assert.That(Button("Check").interactable, Is.False);
+            yield return Tap("Answer 3");
+            yield return Tap("Check");
+            Assert.That(Words("Cue"), Is.EqualTo("What about the other bundles?"));
+            Assert.That(Outlined(), Is.EqualTo(new[] { false, true }));
+            Assert.That(Button("Check").interactable, Is.False);
+            yield return Tap("Hint");
+            yield return Tap("Answer 2");
+            yield return Tap("Leave");
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+            yield return Visit("Work board", "Continue");
+            Assert.That(GameObject.Find("Answer 2").GetComponent<Outline>().enabled, "The chosen answer waits");
+            yield return Tap("Check");
+            Assert.That(Words("Question"), Is.EqualTo("3 + 3 = 6"));
+            Assert.That(GameObject.Find("Hint"), Is.Null);
+            CheckLabels();
+            Assert.That(Deck(), Is.Zero);
+            yield return Tap("Build");
+            Assert.That(Words("Observation"), Does.StartWith("We can cross again!"));
+            Assert.That(GameObject.Find("Reward"), Is.Not.Null);
+            CheckLabels();
+            Assert.That(Deck(), Is.EqualTo(6));
+            Assert.That(Part("Bridge patch").gameObject.activeSelf);
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Goal"), Is.Null);
+
+            yield return Cross();
+
+            yield return Visit("Work board", "Look");
+            Assert.That(Words("Observation"), Is.EqualTo("2 bundles of 3. 3 + 3 = 6"));
+            yield return Tap("Back");
+            yield return Visit("RiverKeeper", "Talk");
+            Assert.That(GameObject.Find("Answer"), Is.Null, "The finished mission is not offered again");
+            yield return Tap("Back");
+
+            yield return Launch();
+            Assert.That(Deck(), Is.EqualTo(6));
+            Assert.That(Object.FindAnyObjectByType<BridgeDeck>().Settled);
+            Assert.That(Part("Bridge patch").gameObject.activeSelf);
+            Assert.That(Words("Explore"), Is.EqualTo("Continue"));
+            yield return Tap("Explore");
+            yield return Cross();
+        }
+
+        [UnityTest]
+        public IEnumerator KeeperFirstWithGuidanceLargeTextAndReducedEffects()
+        {
+            yield return Tap("Settings");
+            foreach (var choice in new[] { "150%", "Large", "Reduced", "Done" }) yield return Tap(choice);
+            yield return Tap("Explore");
+            yield return Visit("RiverKeeper", "Talk");
+            CheckLabels();
+            yield return Tap("Answer");
+            CheckLabels();
+            yield return Tap("Back");
+            CheckLabels();
+            Assert.That(GameObject.Find("Goal").GetComponentInChildren<Text>().text, Is.EqualTo("Find the planks by the ferns."));
+            yield return Visit("Work board", "Look");
+            yield return Tap("Back");
+            yield return Visit("Covered planks", "Uncover");
+            CheckLabels();
+            yield return Tap("Back");
+            yield return Visit("Work board", "Plan");
+            foreach (var inset in new[] { 0f, 0.09f })
+            {
+                var area = GameObject.Find("Safe area").GetComponent<RectTransform>();
+                area.anchorMin = new Vector2(inset, 0);
+                area.anchorMax = new Vector2(1 - inset / 2, 1);
+                yield return null;
+                CheckLabels();
+            }
+            yield return Tap("Plan 2");
+            CheckLabels();
+            Assert.That(Planks("Bundles"), Is.EqualTo(12));
+            yield return Tap("Answer 3");
+            yield return Tap("Check");
+            Assert.That(Words("Cue"), Is.EqualTo("Each bundle has the same number of planks."));
+            CheckLabels();
+            yield return Tap("Hint");
+            Assert.That(Words("Cue"), Is.EqualTo("This bundle has four planks."));
+            yield return Tap("Hint");
+            Assert.That(Words("Cue"), Is.EqualTo("4 + 4 + 4 = ?"));
+            yield return Tap("Pause");
+            Assert.That(GameObject.Find("Plan board"), Is.Null);
+            CheckLabels();
+            yield return Tap("Resume");
+            yield return Tap("Show me");
+            Assert.That(Words("Question"), Is.EqualTo("4 + 4 + 4 = 12"));
+            CheckLabels();
+            yield return Tap("Build");
+            Assert.That(Deck(), Is.EqualTo(12));
+            Assert.That(Object.FindAnyObjectByType<BridgeDeck>().Settled, "Reduced effects shows the finished deck");
+            Assert.That(Part("Bridge patch").gameObject.activeSelf, "Guided work earns the same patch");
+            CheckLabels();
+            yield return Tap("Back");
+            yield return Cross();
+        }
+
+        [UnityTest]
+        public IEnumerator RelaunchKeepsTheExplorerSettingsPlaceAndUnfinishedPlan()
+        {
+            foreach (var choice in new[] { "Tone 5", "Style Curls", "Hair Honey", "Outfit Berry" }) yield return Tap(choice);
+            yield return Tap("Settings");
+            foreach (var choice in new[] { "125%", "Fast", "Done" }) yield return Tap(choice);
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Answer 1");
+
+            yield return Launch();
+            Assert.That(GameObject.Find("Style Curls").GetComponent<Outline>().enabled);
+            Assert.That(Part("Jacket").sharedMaterial.name, Is.EqualTo("Coat Berry"));
+            Assert.That(Part("Curls").sharedMaterial.name, Is.EqualTo("Hair Honey"));
+            Assert.That(Part("Skin").sharedMaterial.name, Is.EqualTo("Skin 5"));
+            Assert.That(walk.GetComponent<ForestSettings>().Sensitivity, Is.EqualTo(1.4f));
+            yield return Tap("Explore");
+            Assert.That(Words("Observation"), Is.EqualTo("Your bridge plan is waiting."));
+            CheckLabels();
+            Assert.That(Vector3.Distance(player.position, GameObject.Find("Work board").transform.position), Is.LessThan(2.5f));
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+            yield return Visit("Work board", "Continue");
+            Assert.That(GameObject.Find("Answer 1").GetComponent<Outline>().enabled);
+
+            yield return Launch();
+            yield return Tap("Explore");
+            yield return Tap("Answer");
+            Assert.That(GameObject.Find("Answer 1").GetComponent<Outline>().enabled);
+            yield return Tap("Check");
+            Assert.That(Words("Cue"), Is.EqualTo("Each bundle has the same number of planks."));
+        }
+
+        [UnityTest]
+        public IEnumerator AFailedSaveIsVisibleAndNeverGrantsProgress()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Show me");
+            var kept = folder + "-kept";
+            Directory.Move(folder, kept);
+            File.WriteAllText(folder, "");
+
+            yield return Tap("Build");
+            Assert.That(Words("Observation"), Is.EqualTo("We couldn't save yet."));
+            Assert.That(Deck(), Is.Zero);
+            Assert.That(Part("Bridge patch").gameObject.activeSelf, Is.False);
+            yield return Tap("Answer");
+            Assert.That(Words("Observation"), Is.EqualTo("We couldn't save yet."), "Still blocked");
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null, "Exploring stays open");
+            Assert.That(GameObject.Find("Save again"), Is.Not.Null);
+            CheckLabels();
+
+            File.Delete(folder);
+            Directory.Move(kept, folder);
+            yield return Tap("Save again");
+            Assert.That(Deck(), Is.EqualTo(6));
+            Assert.That(Part("Bridge patch").gameObject.activeSelf);
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Save again"), Is.Null);
+            yield return Launch();
+            Assert.That(Deck(), Is.EqualTo(6));
+        }
+
+        [UnityTest]
+        public IEnumerator AnUnreadableSaveIsKeptAndExplained()
+        {
+            Directory.CreateDirectory(folder);
+            var file = Path.Combine(folder, "zuppi-save-a.json");
+            File.WriteAllText(file, "{\"schemaVersion\": 99}");
+            yield return Launch();
+            Assert.That(GameObject.Find("Explore"), Is.Null);
+            Assert.That(Words("Observation"), Does.StartWith("We can't open your adventure yet."));
+            CheckLabels();
+            yield return Tap("Answer");
+            yield return null;
+            Assert.That(Words("Observation"), Does.StartWith("We can't open your adventure yet."));
+            Assert.That(File.ReadAllText(file), Does.Contain("99"));
+            File.Delete(file);
+            yield return Tap("Answer");
+            yield return null;
+            Assert.That(GameObject.Find("Explore"), Is.Not.Null);
+        }
+
+        // Accept the mission, uncover the planks and open the board.
+        IEnumerator Accept()
+        {
+            yield return Visit("RiverKeeper", "Talk");
+            yield return Tap("Answer");
+            yield return Tap("Back");
+            yield return Visit("Covered planks", "Uncover");
+            yield return Tap("Back");
+            yield return Visit("Work board", "Plan");
+        }
+
+        IEnumerator Visit(string place, string verb)
+        {
+            StandAt(GameObject.Find(place).transform.position - Vector3.forward * 1.8f);
+            yield return null;
+            yield return null;
+            Assert.That(Verb(), Is.EqualTo(verb));
+            yield return Tap("Interact");
+        }
+
+        // Walk over the new deck, push against every side and come back.
+        IEnumerator Cross()
+        {
+            var friend = Object.FindAnyObjectByType<TrailCompanion>().transform;
+            if (pad == null || !pad.added) pad = InputSystem.AddDevice<Gamepad>();
+            StandAt(new Vector3(0, 0, 11));
+            yield return null;
+            yield return WalkTo(new Vector2(0, 15));
+            foreach (var side in new[] { Vector2.left, Vector2.right })
+            {
+                for (var i = 0; i < 25; i++) { Aim(side); yield return null; }
+                Assert.That(Mathf.Abs(player.position.x), Is.LessThan(1.3f));
+                Assert.That(player.position.y, Is.EqualTo(0).Within(0.06f));
+            }
+            yield return WalkTo(new Vector2(0, 15));
+            yield return WalkTo(new Vector2(0, 20.5f));
+            foreach (var side in new[] { new Vector2(1, -0.6f), Vector2.up, new Vector2(-1, 0.2f), new Vector2(-1, -1) })
+                for (var i = 0; i < 40; i++)
+                {
+                    Aim(side);
+                    yield return null;
+                    Assert.That(player.position.y, Is.EqualTo(0).Within(0.06f), $"Left the ground at {player.position}");
+                    Assert.That(player.position.z, Is.LessThan(23));
+                }
+            Assert.That(Vector3.Distance(friend.position, player.position), Is.LessThan(2));
+            yield return WalkTo(new Vector2(0, 20));
+            yield return WalkTo(new Vector2(0, 11));
+            Move(Vector2.zero);
+            yield return null;
+        }
+
+        IEnumerator WalkTo(Vector2 target)
+        {
+            for (var i = 0; i < 200; i++)
+            {
+                var offset = target - new Vector2(player.position.x, player.position.z);
+                if (offset.magnitude < 0.24f) yield break;
+                Aim(offset);
+                yield return null;
+            }
+            Assert.Fail($"Blocked on the way to {target} at {player.position}");
+        }
+
+        static string Words(string name) => GameObject.Find(name).GetComponentInChildren<Text>().text;
+        static Button Button(string name) => GameObject.Find(name).GetComponent<Button>();
+        static int Planks(string name) => GameObject.Find(name).GetComponentsInChildren<Image>().Count(part => part.name == "Plank");
+        static bool[] Outlined() => GameObject.Find("Bundles").GetComponentsInChildren<Image>()
+            .Where(part => part.name == "Outline").Select(part => part.enabled).ToArray();
+        static int Deck() => Object.FindAnyObjectByType<BridgeDeck>().transform.Cast<Transform>()
+            .Count(part => part.name == "Plank" && part.gameObject.activeSelf);
+    }
+}

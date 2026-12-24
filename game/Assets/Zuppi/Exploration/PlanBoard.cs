@@ -1,0 +1,188 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+using Zuppi.Rules.Learning;
+
+namespace Zuppi.Exploration
+{
+    // Shows the current plan and reports taps. All scoring stays in the learning rules.
+    public sealed class PlanBoard : MonoBehaviour
+    {
+        [Serializable]
+        class PlanChoice
+        {
+            public TrailButton button;
+            public BundlePicture picture;
+            public Text caption;
+
+            public bool Ready => button && picture && picture.Ready && caption;
+        }
+
+        [Serializable]
+        class Answer
+        {
+            public TrailButton button;
+            public Text label;
+
+            public bool Ready => label && ChoiceRow.Valid(button);
+        }
+
+        [SerializeField] GameObject panel;
+        [SerializeField] Text question;
+        [SerializeField] Text cue;
+        [SerializeField] BundlePicture bundles;
+        [SerializeField] PlanChoice[] plans;
+        [SerializeField] Answer[] answers;
+        [SerializeField] TrailButton leave;
+        [SerializeField] TrailButton change;
+        [SerializeField] TrailButton hint;
+        [SerializeField] TrailButton showMe;
+        [SerializeField] TrailButton check;
+        [SerializeField] TrailButton build;
+
+        static readonly string[] Words =
+        {
+            "zero", "one", "two", "three", "four", "five", "six",
+            "seven", "eight", "nine", "ten", "eleven", "twelve"
+        };
+
+        EqualGroupsSession session;
+        bool changing;
+        bool open;
+        bool allowed = true;
+
+        public bool Open => open;
+        public bool Ready => panel && question && cue && bundles && bundles.Ready &&
+            plans != null && plans.Length == 2 && Array.TrueForAll(plans, item => item != null && item.Ready) &&
+            answers != null && answers.Length == 3 && Array.TrueForAll(answers, item => item != null && item.Ready) &&
+            leave && change && hint && showMe && check && build;
+
+        public void Bind(Action<string> choosePlan, Action<int> select, Action onCheck, Action onHint,
+            Action onShowMe, Action onLeave, Action onBuild)
+        {
+            for (var i = 0; i < plans.Length; i++)
+            {
+                var index = i;
+                plans[i].button.onClick.AddListener(() =>
+                {
+                    changing = false;
+                    choosePlan(session.Definition.Plans[index].Id);
+                });
+            }
+            for (var i = 0; i < answers.Length; i++)
+            {
+                var index = i;
+                answers[i].button.onClick.AddListener(() => select(session.Plan.Choices[index]));
+            }
+            check.onClick.AddListener(() => onCheck());
+            hint.onClick.AddListener(() => onHint());
+            showMe.onClick.AddListener(() => onShowMe());
+            leave.onClick.AddListener(() => onLeave());
+            build.onClick.AddListener(() => onBuild());
+            change.onClick.AddListener(() =>
+            {
+                changing = true;
+                Render();
+            });
+            Refresh();
+        }
+
+        public void Show(EqualGroupsSession activity)
+        {
+            if (!open) changing = false;
+            session = activity;
+            open = true;
+            Refresh();
+            Render();
+        }
+
+        public void Hide()
+        {
+            open = false;
+            Refresh();
+        }
+
+        public void Allow(bool visible)
+        {
+            allowed = visible;
+            Refresh();
+        }
+
+        void Refresh() => panel.SetActive(open && allowed);
+
+        void Render()
+        {
+            var plan = session.Plan;
+            var choosing = plan == null || changing && session.CanChangePlan;
+            var solving = !choosing && !session.Resolved;
+            for (var i = 0; i < plans.Length; i++)
+            {
+                plans[i].button.gameObject.SetActive(choosing);
+                if (!choosing) continue;
+                var option = session.Definition.Plans[i];
+                plans[i].picture.Draw(option.Groups, option.PerGroup);
+                plans[i].caption.text = Describe(option);
+            }
+            bundles.gameObject.SetActive(!choosing);
+            cue.gameObject.SetActive(!choosing);
+            change.gameObject.SetActive(solving && session.CanChangePlan);
+            hint.gameObject.SetActive(solving);
+            showMe.gameObject.SetActive(solving);
+            check.gameObject.SetActive(solving);
+            check.interactable = session.CanCheck;
+            build.gameObject.SetActive(!choosing && session.Resolved);
+            for (var i = 0; i < answers.Length; i++)
+            {
+                answers[i].button.gameObject.SetActive(solving);
+                if (!solving) continue;
+                answers[i].label.text = plan.Choices[i].ToString();
+                ChoiceRow.Mark(answers[i].button, session.Record.Selection == plan.Choices[i]);
+            }
+
+            if (choosing)
+            {
+                question.text = "Pick a plan for the bridge";
+                return;
+            }
+            bundles.Draw(plan.Groups, plan.PerGroup);
+            question.text = session.Resolved ? Equation(plan) : "How many planks are there altogether?";
+            cue.text = session.Resolved ? Explain(plan) : Prompt(session.Record.Feedback, plan);
+            bundles.Outline(Marked(session.Resolved ? Cue.None : session.Record.Feedback));
+        }
+
+        static Predicate<int> Marked(Cue cue) => cue switch
+        {
+            Cue.OutlineOneGroup => group => group == 0,
+            Cue.SingleGroup => group => group > 0,
+            Cue.Sum => _ => true,
+            Cue.RepeatedAddition => _ => true,
+            _ => null
+        };
+
+        static string Prompt(Cue cue, EqualGroupsPlan plan) => cue switch
+        {
+            Cue.OutlineOneGroup => $"This bundle has {Words[plan.PerGroup]} planks.",
+            Cue.RepeatedAddition => Repeat(plan, plan.PerGroup.ToString(), " + ") + " = ?",
+            Cue.SingleGroup => "What about the other bundles?",
+            Cue.Sum => "Each bundle has the same number of planks.",
+            _ => "Count the planks in every bundle."
+        };
+
+        public static string Describe(EqualGroupsPlan plan) => $"{plan.Groups} bundles of {plan.PerGroup}";
+        public static string Equation(EqualGroupsPlan plan) =>
+            Repeat(plan, plan.PerGroup.ToString(), " + ") + " = " + plan.Total;
+
+        static string Explain(EqualGroupsPlan plan)
+        {
+            var sentence = Repeat(plan, Words[plan.PerGroup], " and ") + " make " + Words[plan.Total] + ".";
+            return char.ToUpperInvariant(sentence[0]) + sentence.Substring(1);
+        }
+
+        static string Repeat(EqualGroupsPlan plan, string part, string joint)
+        {
+            var parts = new string[plan.Groups];
+            Array.Fill(parts, part);
+            return string.Join(joint, parts);
+        }
+    }
+}

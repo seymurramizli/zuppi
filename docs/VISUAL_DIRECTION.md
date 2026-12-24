@@ -48,9 +48,9 @@ Two earlier studies preserve the alternatives we considered. [B, hand-painted fa
 
 The [MVP backlog](MVP_BACKLOG.md) tracks implementation. The first milestone stays in the Enchanted Forest. The home and other destinations guide the mood without expanding that milestone.
 
-For the next **graphics session**, open the [bridge and lighting review](art/reviews/v02/README.md) beside A. Check the gap in grayscale and the wings in shade. For V03 try one worn edge at the fork. Keep the center of the trail quiet and preserve the camera, collision and interaction zones. Follow the [visual review workflow](GRAPHICS_ROADMAP.md#visual-review-workflow) and walk both branches in both directions.
+For the next **graphics session**, open the [approved forest review](art/reviews/v03/README.md) beside A and the [mission views](art/reviews/v04/README.md) beside the [work board study](art/concepts-v1/bridge-board.png). The picker's pictures match the current models. The creator chose to keep the walking controls as they are. Keep the center of the trail quiet and preserve the camera, collision and interaction zones. Follow the [visual review workflow](GRAPHICS_ROADMAP.md#visual-review-workflow) and walk both branches in both directions.
 
-Use the [art bible](ART_BIBLE.md#asset-workflow-and-review) for asset tests. Record the F06 phone baseline before detailed art. The images establish no performance results. Check the real mobile renderer and reduced effects before judging the result.
+Use the [art bible](ART_BIBLE.md#asset-workflow-and-review) for asset tests. Measure the new forest on the Galaxy S25 FE before adding more detail. The images establish no performance results. Check the real mobile renderer and reduced effects before judging the result.
 
 ## Sources and use
 

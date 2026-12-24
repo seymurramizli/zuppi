@@ -1,0 +1,39 @@
+using Zuppi.Rules;
+
+namespace Zuppi.Saves
+{
+    // Option IDs from the picker. No name or other personal detail.
+    public struct AvatarChoice
+    {
+        public string Skin;
+        public string Style;
+        public string Hair;
+        public string Outfit;
+    }
+
+    public struct Preferences
+    {
+        public int TextSize;
+        public bool LargeControls;
+        public int CameraSpeed;
+        public bool ReducedEffects;
+
+        public static Preferences Default => new Preferences { CameraSpeed = 1 };
+    }
+
+    // Everything needed to return to the forest. The generation orders the two save slots.
+    public struct GameSnapshot
+    {
+        public long Generation;
+        public AvatarChoice? Avatar;
+        public Preferences Preferences;
+        public string Landmark;
+        public BridgeRecord Bridge;
+
+        public static GameSnapshot New => new GameSnapshot
+        {
+            Preferences = Preferences.Default,
+            Bridge = new BridgeSession().Record
+        };
+    }
+}

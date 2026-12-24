@@ -5,22 +5,27 @@ namespace Zuppi.Exploration
     [RequireComponent(typeof(CharacterController))]
     public sealed class TrailWalker : MonoBehaviour
     {
-        [SerializeField] Transform leftLeg;
-        [SerializeField] Transform rightLeg;
-        [SerializeField] Transform leftArm;
-        [SerializeField] Transform rightArm;
+        static readonly int Speed = Animator.StringToHash("Speed");
+
+        [SerializeField] Animator animator;
         [SerializeField, Min(0.1f)] float runSpeed = 3.8f;
         [SerializeField, Min(1)] float turnSpeed = 540;
-        [SerializeField, Min(0.1f)] float strideLength = 1.45f;
-        [SerializeField, Range(0, 50)] float strideAngle = 32;
+        [SerializeField, Min(0.01f)] float settleTime = 0.08f;
 
         CharacterController body;
-        float phase;
-        float swing;
 
-        public bool Ready => body && leftLeg && rightLeg && leftArm && rightArm;
+        public bool Ready => body && animator && animator.runtimeAnimatorController;
 
         void Awake() => body = GetComponent<CharacterController>();
+
+        // The controller overrides direct moves while it is enabled.
+        public void Place(Vector3 position, float yaw)
+        {
+            body.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            body.enabled = true;
+            Physics.SyncTransforms();
+        }
 
         public void Walk(Vector3 direction)
         {
@@ -34,12 +39,9 @@ namespace Zuppi.Exploration
             body.Move((velocity + Vector3.down) * Time.deltaTime);
             var travel = Vector3.ProjectOnPlane(transform.position - start, Vector3.up).magnitude;
 
-            // Drive the blockout's stride from actual travel so the feet stop at obstacles.
-            phase += travel * (2 * Mathf.PI / strideLength);
-            var target = travel > 0.0001f ? Mathf.Sin(phase) * strideAngle : 0;
-            swing = Mathf.MoveTowards(swing, target, turnSpeed * Time.deltaTime);
-            leftLeg.localRotation = rightArm.localRotation = Quaternion.Euler(swing, 0, 0);
-            rightLeg.localRotation = leftArm.localRotation = Quaternion.Euler(-swing, 0, 0);
+            // Drive the stride from actual travel so the feet stop at obstacles.
+            if (Time.deltaTime > 0)
+                animator.SetFloat(Speed, travel / Time.deltaTime, settleTime, Time.deltaTime);
         }
     }
 }

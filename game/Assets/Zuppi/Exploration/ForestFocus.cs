@@ -10,13 +10,11 @@ namespace Zuppi.Exploration
         class Landmark
         {
             public BoxCollider bounds;
+            public string id;
             public string verb;
-            public string title;
-            [TextArea] public string message;
 
             public Vector3 Center => bounds.bounds.center;
-            public bool Ready => bounds && !string.IsNullOrWhiteSpace(verb) &&
-                !string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(message);
+            public bool Ready => bounds && !string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(verb);
         }
 
         [SerializeField] Landmark[] landmarks;
@@ -27,26 +25,27 @@ namespace Zuppi.Exploration
         [SerializeField] RectTransform frame;
         [SerializeField] TrailButton action;
         [SerializeField] Text verb;
-        [SerializeField] GameObject note;
-        [SerializeField] Text title;
-        [SerializeField] Text message;
-        [SerializeField] TrailButton back;
 
         Landmark current;
         Landmark requested;
 
         public bool Ready => fern && fernReach > 0 && landmarks != null && landmarks.Length > 0 &&
             Array.TrueForAll(landmarks, item => item != null && item.Ready) &&
-            reach > 0 && release >= reach && frame && action && verb && note && title && message && back;
+            reach > 0 && release >= reach && frame && action && verb;
 
-        public void Bind(Action close)
+        public void Bind()
         {
             action.onClick.AddListener(Request);
-            back.onClick.AddListener(() => close());
             Clear();
         }
 
-        public void ShowNote(bool visible) => note.SetActive(visible);
+        public void SetVerb(string id, string text)
+        {
+            var item = Array.Find(landmarks, landmark => landmark.id == id);
+            if (item == null) throw new ArgumentException("Unknown landmark " + id);
+            item.verb = text;
+            if (item == current) verb.text = text;
+        }
 
         public void Clear()
         {
@@ -58,7 +57,8 @@ namespace Zuppi.Exploration
         public void Request() => requested = current;
 
         // Recheck reach and sight after this frame's movement, before honoring a tap.
-        public bool Refresh(Vector3 position, Camera camera, out Vector3? discovery)
+        // Returns the landmark the child chose to visit, if any.
+        public string Refresh(Vector3 position, Camera camera, out Vector3? discovery)
         {
             var next = Pick(position, camera);
             discovery = next?.Center ?? NearbyFern(position);
@@ -74,14 +74,13 @@ namespace Zuppi.Exploration
                 }
             }
 
-            if (current == null) return false;
+            if (current == null) return null;
             FrameTarget(camera, current.bounds);
-            if (requested != current) return false;
+            if (requested != current) return null;
 
-            title.text = current.title;
-            message.text = current.message;
+            var visited = current.id;
             Clear();
-            return true;
+            return visited;
         }
 
         Vector3? NearbyFern(Vector3 position)
