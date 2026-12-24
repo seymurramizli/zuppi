@@ -1,5 +1,7 @@
 # Zuppi project documentation
 
+**Resuming work?** Open [project status](PROJECT_STATUS.md) for the next action and the [trailhead review](art/reviews/v01/README.md) for the latest Unity captures.
+
 Start with the [repository instructions](../AGENTS.md), [product requirements](PRD.md) and [game design](GDD.md). The first milestone is **[Repair the Bridge](GDD.md#repair-the-bridge-walkthrough)** in a small section of the Enchanted Forest. It tests whether a child enjoys exploring and helping the keeper even when they need help counting the planks.
 
 For the look and feel of Zuppi, open the [visual direction and concept gallery](VISUAL_DIRECTION.md). Start with [forest A](art/concepts-v1/forest-a.png) and the explorer's home [by day](art/concepts-v1/home-day.png) and [on a rainy night](art/concepts-v1/home-rain.png).
@@ -31,17 +33,20 @@ Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 12
 | Document | Status | Use it to answer |
 | --- | --- | --- |
 | [Product requirements](PRD.md) | Baseline 1.2 | Who is the game for and which features belong in each milestone? |
-| [Game design](GDD.md) | Baseline 1.1 | How does the world feel and what does a complete first mission include? |
+| [Game design](GDD.md) | Baseline 1.2 | How does the world feel and what does a complete first mission include? |
 | [Technical architecture](TECHNICAL_ARCHITECTURE.md) | Draft 0.6 | How do the Unity client, rules, content and recovery fit together? |
 | [Learning architecture](LEARNING_ARCHITECTURE.md) | Draft 0.2 | What does the child practice and what evidence can one activity provide? |
-| [Art bible](ART_BIBLE.md) | Draft 0.5 | What should the [companion](art/zuppi-seed-glider-v1.png), characters, path and bridge look like on a phone? |
+| [Art bible](ART_BIBLE.md) | Draft 0.6 | What should the [companion](art/zuppi-seed-glider-v1.png), characters, path and bridge look like on a phone? |
+| [Graphics roadmap](GRAPHICS_ROADMAP.md) | Draft 0.1 | Which views, measurements and play checks will show whether each change helps? |
+| [Asset pipeline](ASSET_PIPELINE.md) | Draft 0.1 | How do we take a reference through Blender, Unity import, measurement and approval? |
 | [Mobile UX specification](UX_SPECIFICATION.md) | Draft 0.1 | What happens on each screen, when the player asks for help or when play is interrupted? |
-| [MVP backlog](MVP_BACKLOG.md) | Draft 0.6 | What should be built first and what evidence will demonstrate readiness? |
+| [MVP backlog](MVP_BACKLOG.md) | Draft 0.7 | What should be built first and what evidence will demonstrate readiness? |
 
 The [equal-groups example](examples/equal-groups.json) and its [schema](examples/equal-groups.schema.json) support design review and [automated checks](LEARNING_ARCHITECTURE.md#check-the-fixture). They are unpublished teaching material. The [art study and prompt](ART_BIBLE.md#provenance) are for prototype review.
 
 ## Decision record
 
+- **Visual preparation · 2026-12-24** — Review adventure, companionship, discovery and belonging in the forest. Use matched gameplay captures and an F06 phone baseline to guide art. The [sample workflow](ASSET_PIPELINE.md#first-import) and production budgets await testing.
 - **Accepted scope** — One offline forest mission, a customizable avatar, Zuppi, one NPC, mobile third-person exploration, one mathematics activity with two levels and hints, one reward and local recovery.
 - **Visual preference · 2026-12-24** — Use [A's warm, cinematic forest](VISUAL_DIRECTION.md) as the visual benchmark. The home scenes guide the sense of belonging. The first milestone stays in the forest.
 - **Proposed for testing** — The seed glider, otter keeper, discovery loop, work board, group sizes, worked solution, bridge patch, controls and save design. Review these against the playable experience.

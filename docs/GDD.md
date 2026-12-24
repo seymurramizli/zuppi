@@ -1,6 +1,6 @@
 # Zuppi — Game Design Document (GDD)
 
-**Version:** 1.1  
+**Version:** 1.2<br>
 **Status:** Initial game design specification  
 **Genre:** 3D educational adventure  
 **Platform:** Mobile  
@@ -24,25 +24,16 @@ The educational activities should feel like natural parts of the adventure. The 
 
 ## 2. Core experience pillars
 
-### Pillar 1 — Adventure
+Use these four questions when reviewing a playable scene. A child who takes the long way round should still have a story to tell.
 
-The world should feel alive. Children should enjoy walking around, discovering hidden objects, meeting characters, exploring different locations, finding secrets and customizing their character.
+| Pillar | What the child might say | What to look for in the forest |
+| --- | --- | --- |
+| Adventure | “I want to explore this world.” | Does the fork invite a detour to the ferns even if the child walks past the keeper? |
+| Companionship | “I care about Zuppi.” | Does the child notice Zuppi turning toward the clearing and have room to follow or go their own way? |
+| Discovery | “I enjoy learning new things.” | Can the child see how the grouped planks on the board become a way across the river, including after guided help? |
+| Belonging | “This is my little world, and I want to come home.” | Can the child recognize their chosen explorer, the patch on their bag and the crossing they helped restore on return? |
 
-### Pillar 2 — Discovery
-
-Learning should happen through exploration and experimentation. Children should encounter situations that encourage curiosity.
-
-### Pillar 3 — Learning
-
-Every educational activity should have a meaningful learning objective. Activities should provide constructive feedback and opportunities to try different approaches.
-
-### Pillar 4 — Personal expression
-
-Children should feel that their character and their journey belong to them. Customization, collections and personal spaces should support this feeling.
-
-### Pillar 5 — Accessibility
-
-The experience should accommodate different learning styles, abilities and sensory preferences without making children feel different or excluded.
+Learning and accessibility apply across all four pillars. Give every learning activity a clear objective, constructive feedback and more than one way forward. A child can ask for help, use quieter settings, express themselves through their explorer and earn the same adventure reward. Keep [learning evidence](LEARNING_ARCHITECTURE.md) separate from adventure progress.
 
 ## 3. World design
 
@@ -74,6 +65,17 @@ Allows children to spend earned in-game currency on cosmetic items.
 A gradual progression area where children can build, plant and customize their own space.
 
 The village should evolve as the player unlocks new features.
+
+#### The explorer's home
+
+*Future design study for the village.* See the [daylight and rainy home](VISUAL_DIRECTION.md#the-feeling-of-coming-home). In the first milestone, the child returns to the forest and recognizes their own patch and the bridge they repaired.
+
+Imagine coming back with Zuppi after helping the keeper. The child drops the backpack beside the desk. A little wooden bridge sits below the map. Through the round window they can see the same winged clock they passed on the way in.
+
+- **Souvenirs.** Try a model of a crossing the child remembers. Let them choose whether to display it. Every way of finishing the repair deserves the same keepsake. Keep scores and empty checklist slots off the shelf.
+- **Personalization.** Let the child rearrange a shelf, choose a quilt or change outfits. Keep the map, window and wardrobe easy to find. Zuppi could have a seed bed beside the wardrobe when visiting. The separate companion home remains part of the village concept.
+- **A changing view.** Try rain on the glass, lights in the village or a newly sketched path on the map. Keep familiar landmarks and controls in place. Let the child enjoy a quiet, still room with effects reduced.
+- **Bedtime.** A child could settle Zuppi into the moss cushion and say goodnight. Make the moment optional and skippable. Saving and stopping work anywhere. There is no bedtime deadline, missed-visit penalty or need to care for Zuppi on a schedule.
 
 ### 3.2 Enchanted Forest
 
@@ -477,5 +479,6 @@ The vertical slice is ready for evaluation when:
 
 ## Version history
 
+- **1.2** — Connected the four experience pillars to the forest walkthrough and added the future home study. The first mission, learning objective and accessibility commitments stay the same.
 - **1.1** — Selected Repair the Bridge, specified one equal-groups activity and added a proposed playable route and recovery behavior.
 - **1.0** — Initial game design baseline.

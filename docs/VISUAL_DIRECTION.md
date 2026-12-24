@@ -48,7 +48,7 @@ Two earlier studies preserve the alternatives we considered. [B, hand-painted fa
 
 The [MVP backlog](MVP_BACKLOG.md) tracks implementation. The first milestone stays in the Enchanted Forest. The home and other destinations guide the mood without expanding that milestone.
 
-For the next **graphics session**, start with one comparison. Capture the current Unity trailhead at the normal walking camera height and put it beside A at phone size. Can someone spot the broken span, the keeper and the optional trail without a prompt? Identify the biggest difference in framing, light or shape. Try one small change, walk both branches and compare again. Preserve the existing camera, controls and accessibility behavior during the comparison.
+For the next **graphics session**, open the [first Unity comparison](art/reviews/v01/README.md) beside A. The keeper and side trail are visible. Delaying the fog left the gap difficult to read. Try one small change to the broken timber outline so water separates the two ends. Keep the camera, collision, interaction zones and controls intact. Follow the [visual review workflow](GRAPHICS_ROADMAP.md#visual-review-workflow) and walk both branches.
 
 Use the [art bible](ART_BIBLE.md#asset-workflow-and-review) for asset tests. Record the F06 phone baseline before detailed art. The images establish no performance results. Check the real mobile renderer and reduced effects before judging the result.
 

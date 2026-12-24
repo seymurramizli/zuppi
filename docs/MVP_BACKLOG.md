@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.6 · First milestone · Repair the Bridge**
+**Draft 0.7 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -8,14 +8,15 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 
 ### Prototype status · 2026-12-24
 
-- **F01** passed [first import, package resolution, sample Play Mode and reopen](TECHNICAL_ARCHITECTURE.md#first-import-and-verification) on macOS. A fresh source copy also ran the forest tests without changes to assets, packages or settings. Repeat from a Git checkout once the project has its first commit.
+- **F01** passed [first import, package resolution, sample Play Mode and reopen](TECHNICAL_ARCHITECTURE.md#first-import-and-verification) on macOS. A fresh local Git clone of `2a1e94f` passed the JSON Schema fixture check, 42/42 Edit Mode tests and 15/15 Play Mode tests in Unity 6000.7.1f1 on macOS. Git status stayed clean after both runs.
 - **F02** has a [walkable blockout](README.md#play-the-forest-prototype). The route test takes both branches and stops on the near deck. Camera views were inspected at the trailhead, ferns, bridge, bank, board and trees.
 - **F03** has four passing [Play Mode tests](../game/Assets/Zuppi/Tests/PlayMode/ForestWalkTests.cs) covering traversal, camera obstruction and recentering, simulated two-thumb movement and pause, and keyboard speeds and focus loss. Physical touch, comfort and device performance remain open.
 - **F04** adds [Talk, Look and Settings](README.md#play-the-forest-prototype). All 11 forest Play Mode tests passed on a clean source import in Unity 6000.7.1f1 on macOS. The seven new checks cover reach and visibility, overlapping targets, cancelled taps, pausing during a message, settings, simulated screen insets and suspension, and the walking route with 150% text, large controls and reduced effects. Offscreen renders were inspected at 960 × 720, 1280 × 720 and 1560 × 720. Verify physical target size and comfort on a phone. In the Editor, double-tapping with a third finger can open Unity's rendering debugger.
 - **F05** adds the [explorer picker](art/explorer-picker-prototype.png) and Zuppi's discovery reactions. Mix five skin tones, three hairstyles, four hair colors and three outfits. All 15 [Play Mode tests](../game/Assets/Zuppi/Tests/PlayMode/ForestWalkTests.cs) passed on a clean Unity 6000.7.1f1 import on macOS. New checks cover appearance changes, picker layout and interruptions, attention at the clearing and board, obstacle avoidance and offscreen recovery. Both walking routes check for sudden jumps and crossing in front of the backpack. Inspected offscreen picker renders at 960 × 720, 1280 × 720 and 1560 × 720.
 - **M01** implements [bridge rules](TECHNICAL_ARCHITECTURE.md#mission-rules) for either discovery order, Later, leaving and returning, guided completion and one patch. [Mission tests](../game/Assets/Zuppi/Tests/EditMode/BridgeSessionTests.cs) also reject early builds and inconsistent records.
 - **M02** implements both [equal-groups plans](LEARNING_ARCHITECTURE.md#deterministic-evaluation). The draft passed its [JSON Schema check](LEARNING_ARCHITECTURE.md#check-the-fixture). All 42 [Edit Mode tests](../game/Assets/Zuppi/Tests/EditMode/) and 15 forest Play Mode tests passed on a clean Unity 6000.7.1f1 import on macOS. The larger plan kept the pending 12 after checking 7 and asking for a hint. Restoring the record, checking and building produced one sum error, two submissions, a hinted result and one patch. This check used in-memory records.
-- **Next** — M03 adds versioned local checkpoints, including avatar and settings, plus recovery and retry tests. The forest interactions remain observations pending M04. F06 still needs a named phone and platform module for touch, comfort and performance checks.
+- **V01 / F06** — [Five fixed views and a fog comparison](art/reviews/v01/README.md) captured in a separate Editor clone with the Mobile URP asset. The trailhead gap is hard to see. The trial was discarded. F06 still needs a named phone and platform module for touch, comfort and performance checks before detailed art.
+- **Next** — For graphics, follow the [visual handoff](VISUAL_DIRECTION.md#where-to-resume). The next gameplay task is M03, versioned local checkpoints including avatar and settings, plus recovery and retry tests. The forest interactions remain observations pending M04.
 
 ## Priorities and dependencies
 
@@ -94,6 +95,7 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.7** — Recorded the first Git checkout verification and V01 Editor comparison. Device testing remains open.
 - **0.6** — Recorded M01 and M02 rules, fixture validation and Editor verification.
 - **0.5** — Recorded F05 customization, companion behavior and Editor verification.
 - **0.4** — Recorded F04 controls, Play Mode checks and remaining device verification.
