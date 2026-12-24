@@ -17,8 +17,15 @@ namespace Zuppi.Saves
         public bool LargeControls;
         public int CameraSpeed;
         public bool ReducedEffects;
+        // Each level runs from 0, off, to 10.
+        public int MusicVolume;
+        public int EffectsVolume;
+        public int VoiceVolume;
 
-        public static Preferences Default => new Preferences { CameraSpeed = 1 };
+        public static Preferences Default => new Preferences
+        {
+            CameraSpeed = 1, MusicVolume = 6, EffectsVolume = 7, VoiceVolume = 10
+        };
     }
 
     // Everything needed to return to the forest. The generation orders the two save slots.

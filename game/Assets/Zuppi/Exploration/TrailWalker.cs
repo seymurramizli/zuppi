@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Zuppi.Exploration
@@ -12,7 +13,14 @@ namespace Zuppi.Exploration
         [SerializeField, Min(1)] float turnSpeed = 540;
         [SerializeField, Min(0.01f)] float settleTime = 0.08f;
 
+        // Slower drifting, such as sliding along a wall, makes no footsteps.
+        const float SlowestStep = 0.5f;
+
         CharacterController body;
+        int stride;
+
+        // A foot touches the ground. The pace runs from 0 to 1 at full speed.
+        public event Action<float> Stepped;
 
         public bool Ready => body && animator && animator.runtimeAnimatorController;
 
@@ -42,6 +50,13 @@ namespace Zuppi.Exploration
             // Drive the stride from actual travel so the feet stop at obstacles.
             if (Time.deltaTime > 0)
                 animator.SetFloat(Speed, travel / Time.deltaTime, settleTime, Time.deltaTime);
+
+            // Both walk and run plant the left foot as the cycle starts and the right foot halfway through.
+            var foot = Mathf.FloorToInt(animator.GetCurrentAnimatorStateInfo(0).normalizedTime * 2);
+            if (foot == stride) return;
+            stride = foot;
+            var pace = animator.GetFloat(Speed);
+            if (pace > SlowestStep) Stepped?.Invoke(Mathf.Clamp01(pace / runSpeed));
         }
     }
 }

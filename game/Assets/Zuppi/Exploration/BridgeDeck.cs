@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,7 +25,11 @@ namespace Zuppi.Exploration
         readonly List<Transform> pieces = new List<Transform>();
         readonly List<Vector3> homes = new List<Vector3>();
         readonly List<Vector3> sizes = new List<Vector3>();
+        readonly List<int> planks = new List<int>();
         float clock = float.PositiveInfinity;
+
+        // Called with 0 for the first plank to settle, 1 for the next and so on. A finished deck appears without calls.
+        public event Action<int> Landed;
 
         public bool Built { get; private set; }
         public bool Settled => float.IsPositiveInfinity(clock);
@@ -58,6 +63,7 @@ namespace Zuppi.Exploration
                     // Leave a visible seam between planks, so a child can count them.
                     plank.localScale = new Vector3(1, 1, depth * 0.93f / (broad ? broadDepth : narrowDepth));
                     sizes.Add(plank.localScale);
+                    planks.Add(pieces.Count - 1);
                 }
                 foreach (var side in new[] { -bandOffset, bandOffset })
                 {
@@ -82,7 +88,15 @@ namespace Zuppi.Exploration
 
         void Update()
         {
-            if (!Settled) Place(clock + Time.deltaTime);
+            if (Settled) return;
+            var before = clock;
+            var now = clock + Time.deltaTime;
+            Place(now);
+            for (var i = 0; i < planks.Count; i++)
+            {
+                var landed = planks[i] * interval + landing;
+                if (landed > before && landed <= now) Landed?.Invoke(i);
+            }
         }
 
         void Place(float time)

@@ -30,6 +30,9 @@ namespace Zuppi.Exploration
         [SerializeField] ForestFocus focus;
         [SerializeField] ForestSettings settings;
         [SerializeField] BridgeStory story;
+        [SerializeField] ForestSounds sounds;
+        [SerializeField] ForestMusic music;
+        [SerializeField] BoardVoice voice;
         [SerializeField] Transform workBoard;
         [SerializeField] SafePlace[] places;
         [SerializeField, Min(0.1f)] float placeReach = 1.6f;
@@ -64,7 +67,7 @@ namespace Zuppi.Exploration
                 !moveZone || !moveZone.HasStick || !lookZone || !lookZone.IsLookSurface ||
                 !recenter || !pause || !resume || !pausePanel ||
                 !focus || !focus.Ready || !settings || !settings.Ready || !worldCamera ||
-                !story || !story.Ready || !workBoard || places == null || places.Length == 0 ||
+                !story || !story.Ready || !voice || !voice.Ready || !workBoard || places == null || places.Length == 0 ||
                 move == null || look == null || interact == null || cancel == null)
             {
                 Debug.LogError("Check the forest walker, avatar, camera, companion, controls, landmarks, " +
@@ -76,12 +79,24 @@ namespace Zuppi.Exploration
                 return;
             }
 
+            // The forest works in silence, so missing sounds never stop play.
+            if (!sounds || !sounds.Ready)
+            {
+                Debug.LogWarning("Check the forest sounds. Playing without them.", this);
+                sounds = null;
+            }
+            if (!music || !music.Ready)
+            {
+                Debug.LogWarning("Check the forest music. Playing without it.", this);
+                music = null;
+            }
+
             recenter.onClick.AddListener(Recenter);
             pause.onClick.AddListener(Pause);
             resume.onClick.AddListener(Resume);
             focus.Bind();
             ready = true;
-            story.Bind(UpdatePanels, FaceTheBridge, () => settings.ReducedEffects);
+            story.Bind(UpdatePanels, () => { if (sounds) sounds.Uncover(); }, FaceTheBridge, () => settings.ReducedEffects);
             var saved = story.Journal.Current;
             picker.Bind(appearance, saved.Avatar, () => ShowSettings(true), Explore);
             settings.Bind(safeArea, moveZone, new[] { picker.transform, workBoard }, ShowSettings, saved.Preferences,
@@ -89,7 +104,10 @@ namespace Zuppi.Exploration
                 {
                     save.Preferences = chosen;
                     return save;
-                }));
+                }), music ? HearMusic : null, sounds ? HearSounds : null, voice.HasLines ? HearVoice : null);
+            if (sounds) sounds.Bind(saved.Preferences.EffectsVolume);
+            if (music) music.Bind(saved.Preferences.MusicVolume);
+            voice.SetVolume(saved.Preferences.VoiceVolume);
             UpdatePanels();
             FitSafeArea();
         }
@@ -163,7 +181,31 @@ namespace Zuppi.Exploration
         }
 
         // The board covers this step, so the child looks up to see the finished crossing.
-        void FaceTheBridge() => StandAt(Array.Find(places, item => item.id == "bridge"));
+        void FaceTheBridge()
+        {
+            StandAt(Array.Find(places, item => item.id == "bridge"));
+            // Reduced effects skips the falling planks and their knocks. One knock marks the finished bridge.
+            if (sounds && settings.ReducedEffects) sounds.Knock();
+        }
+
+        // Let the child hear each new level.
+        void HearMusic(int volume)
+        {
+            music.SetVolume(volume);
+            music.Preview();
+        }
+
+        void HearSounds(int volume)
+        {
+            sounds.SetVolume(volume);
+            sounds.Knock();
+        }
+
+        void HearVoice(int volume)
+        {
+            voice.SetVolume(volume);
+            voice.Sample();
+        }
 
         void RememberPlace()
         {
@@ -228,6 +270,9 @@ namespace Zuppi.Exploration
             pause.gameObject.SetActive(!Paused && !choosing);
             pausePanel.SetActive(paused && !settings.Open);
             story.Allow(!Paused, !choosing);
+            if (sounds) sounds.Hold(paused && !settings.Open);
+            if (music) music.Hold(paused && !settings.Open);
+            voice.Hold(Paused);
         }
 
         void OnApplicationPause(bool suspended)

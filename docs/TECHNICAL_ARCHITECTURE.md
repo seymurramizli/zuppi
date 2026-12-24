@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.7 · Playable vertical slice · Forest, bridge mission and local saves**
+**Draft 0.8 · Playable vertical slice · Forest, bridge mission and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -58,6 +58,18 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 [TrailCompanion](../game/Assets/Zuppi/Exploration/TrailCompanion.cs) turns toward the focused landmark or a nearby fern in the clearing. The fern has no interaction button. Zuppi checks for free space on either side and glides behind the explorer when changing sides. If separated by more than 3 m and out of sight, Zuppi rejoins from behind the explorer. The glider has no collider and cannot push the player or activate a discovery.
 
 [ForestSettings](../game/Assets/Zuppi/Exploration/ForestSettings.cs) applies text size, target size, camera sensitivity and effects for this session. Opening Settings or reading a message clears walking and camera gestures. Pause preserves an open message. Backgrounding from Settings returns to Pause and requires a fresh Resume. Preference persistence and scene integration are pending.
+
+### Sound
+
+Sound never changes the game. If a sound is missing, the game logs a warning, hides that level and plays on.
+
+- [ForestSounds](../game/Assets/Zuppi/Exploration/ForestSounds.cs) plays the dawn background, river, birds, footsteps and planks. The river source stays at the point of the water nearest the camera. TrailWalker reports a step each time the walk or run animation plants a foot, and BridgeDeck reports each plank as it settles.
+- [ForestMusic](../game/Assets/Zuppi/Exploration/ForestMusic.cs) plays the harp tune once, rests for a minute and plays it again. It is softer while the board is open.
+- [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's current words when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. Music and forest sounds step back while it speaks. Listening is not a hint and is not recorded.
+- Pause and backgrounding are quiet and freeze a spoken line. Settings keeps the forest audible so a child can hear the level they choose. Sounds ease in at launch and after a pause.
+- The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Saves from before sound load with the starting levels, so the schema version stays at 1.
+- [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources, sliders and Listen button. It can run again.
+- The manifest now includes Unity's built-in `com.unity.modules.audio`. Without it the project cannot play sound. No third-party package was added.
 
 ## Responsibilities and dependencies
 
@@ -137,6 +149,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.8** — Added forest sounds, music, the board voice, their saved levels and the built-in audio module.
 - **0.7** — Documented the connected mission, save slots and mission builder.
 - **0.6** — Documented the bridge and learning rules, in-memory recovery and Edit Mode setup.
 - **0.5** — Added the avatar preview, transition to exploration and companion behavior.

@@ -7,6 +7,37 @@ namespace Zuppi.Exploration
 {
     public sealed class ForestSettings : MonoBehaviour
     {
+        [Serializable]
+        class SoundRow
+        {
+            public GameObject row;
+            public Slider slider;
+            public Text number;
+
+            public bool Ready => row && slider && number;
+            public Action<int> Hear { get; private set; }
+
+            // Without anything to hear there is no level to choose.
+            public void Bind(int saved, Action<int> hear, Action<int> chosen)
+            {
+                Hear = hear;
+                slider.minValue = 0;
+                slider.maxValue = ForestSounds.Loudest;
+                slider.wholeNumbers = true;
+                slider.SetValueWithoutNotify(saved);
+                Write(saved);
+                slider.onValueChanged.AddListener(value =>
+                {
+                    var volume = Mathf.RoundToInt(value);
+                    Write(volume);
+                    chosen(volume);
+                    Hear?.Invoke(volume);
+                });
+            }
+
+            void Write(int volume) => number.text = volume == 0 ? "Off" : volume.ToString();
+        }
+
         [SerializeField] GameObject panel;
         [SerializeField] TrailButton fromWalk;
         [SerializeField] TrailButton fromPause;
@@ -15,6 +46,12 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton[] controlSizes;
         [SerializeField] TrailButton[] cameraSpeeds;
         [SerializeField] TrailButton[] effects;
+        [SerializeField] TrailButton turnPage;
+        [SerializeField] Text turnPageLabel;
+        [SerializeField] GameObject[] displayRows;
+        [SerializeField] SoundRow music;
+        [SerializeField] SoundRow sounds;
+        [SerializeField] SoundRow voice;
         [SerializeField] Renderer[] ripples;
 
         static readonly int Still = Shader.PropertyToID("_ForestStill");
@@ -26,6 +63,9 @@ namespace Zuppi.Exploration
         DragSurface movement;
         Transform[] reserved;
         Preferences chosen;
+        Action<Preferences> keepChosen;
+        bool levelMoved;
+        bool soundPage;
         float textScale = 1;
         bool large;
 
@@ -34,17 +74,22 @@ namespace Zuppi.Exploration
         public bool Open => panel && panel.activeSelf;
         public bool Ready => panel && fromWalk && fromPause && done &&
             Valid(textSizes, 3) && Valid(controlSizes, 2) && Valid(cameraSpeeds, 3) && Valid(effects, 2) &&
+            turnPage && turnPageLabel && displayRows != null && displayRows.Length > 0 &&
+            Array.TrueForAll(displayRows, row => row) &&
+            music != null && music.Ready && sounds != null && sounds.Ready && voice != null && voice.Ready &&
             ripples != null && ripples.Length > 0 && Array.TrueForAll(ripples, ripple => ripple);
 
         static bool Valid(TrailButton[] row, int count) => row != null && row.Length == count &&
             ChoiceRow.Valid(row);
 
         public void Bind(RectTransform area, DragSurface stick, Transform[] fixedLayouts, Action<bool> show,
-            Preferences saved, Action<Preferences> keep)
+            Preferences saved, Action<Preferences> keep,
+            Action<int> hearMusic, Action<int> hearSounds, Action<int> hearVoice)
         {
             movement = stick;
             reserved = fixedLayouts;
             chosen = saved;
+            keepChosen = keep;
             // Applying the saved choices below must not write them again.
             var bound = false;
             void Keep()
@@ -101,9 +146,44 @@ namespace Zuppi.Exploration
                 Keep();
             });
             bound = true;
+
+            music.Bind(saved.MusicVolume, hearMusic, volume =>
+            {
+                chosen.MusicVolume = volume;
+                levelMoved = true;
+            });
+            sounds.Bind(saved.EffectsVolume, hearSounds, volume =>
+            {
+                chosen.EffectsVolume = volume;
+                levelMoved = true;
+            });
+            voice.Bind(saved.VoiceVolume, hearVoice, volume =>
+            {
+                chosen.VoiceVolume = volume;
+                levelMoved = true;
+            });
+            turnPage.gameObject.SetActive(hearMusic != null || hearSounds != null || hearVoice != null);
+            turnPage.onClick.AddListener(() => Turn(!soundPage));
+            Turn(false);
         }
 
-        public void Show(bool visible) => panel.SetActive(visible);
+        void Turn(bool toSound)
+        {
+            soundPage = toSound;
+            turnPageLabel.text = toSound ? "Display" : "Sound";
+            foreach (var row in displayRows) row.SetActive(!toSound);
+            foreach (var level in new[] { music, sounds, voice }) level.row.SetActive(toSound && level.Hear != null);
+        }
+
+        public void Show(bool visible)
+        {
+            if (visible && !Open) Turn(false);
+            panel.SetActive(visible);
+            // A drag passes many levels. Save the last one when the panel closes, including when the app is suspended.
+            if (visible || !levelMoved) return;
+            levelMoved = false;
+            keepChosen(chosen);
+        }
 
         void Resize()
         {

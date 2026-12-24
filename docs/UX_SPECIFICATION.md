@@ -68,7 +68,7 @@ This is the smaller plan after selecting an answer. Each pair of brackets in the
 | Preference | Behavior to verify |
 | --- | --- |
 | Text size and subtitles | Start with subtitles on. Test 100%, 125% and 150% text. Reflow labels, allow extra lines and keep essential controls reachable |
-| Sound | Independent music, effects and voice sliders including zero. Replay on request. Written instructions, picture cues and feedback work with all three muted |
+| Sound | Independent music, effects and voice sliders including zero. Replay on request. Written instructions, picture cues and feedback work with all three muted. The levels share a second Settings page. Effects are named **Sounds** there because **Effects** already means visual effects. A level is hidden while there is nothing to hear |
 | Reduced motion and effects | Independent toggles. Replace camera flourishes, bouncing hints, particles and the build sequence with still highlights and the finished deck. Preserve ordinary locomotion and a steady follow camera |
 | Simplified display | Suppress ambient callouts and decorative movement. Keep one objective, the current verb, pause, help and essential feedback |
 | Controls | Larger targets, camera sensitivity, recenter and the assisted navigation trial. Settings are reachable from the first screen and Pause |

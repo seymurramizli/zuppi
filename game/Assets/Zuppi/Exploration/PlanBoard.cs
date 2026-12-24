@@ -39,6 +39,8 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton showMe;
         [SerializeField] TrailButton check;
         [SerializeField] TrailButton build;
+        [SerializeField] TrailButton listen;
+        [SerializeField] BoardVoice voice;
 
         static readonly string[] Words =
         {
@@ -47,6 +49,8 @@ namespace Zuppi.Exploration
         };
 
         EqualGroupsSession session;
+        // Names the spoken version of the words on the board.
+        string line;
         bool changing;
         bool open;
         bool allowed = true;
@@ -55,7 +59,7 @@ namespace Zuppi.Exploration
         public bool Ready => panel && question && cue && bundles && bundles.Ready &&
             plans != null && plans.Length == 2 && Array.TrueForAll(plans, item => item != null && item.Ready) &&
             answers != null && answers.Length == 3 && Array.TrueForAll(answers, item => item != null && item.Ready) &&
-            leave && change && hint && showMe && check && build;
+            leave && change && hint && showMe && check && build && listen && voice;
 
         public void Bind(Action<string> choosePlan, Action<int> select, Action onCheck, Action onHint,
             Action onShowMe, Action onLeave, Action onBuild)
@@ -79,6 +83,7 @@ namespace Zuppi.Exploration
             showMe.onClick.AddListener(() => onShowMe());
             leave.onClick.AddListener(() => onLeave());
             build.onClick.AddListener(() => onBuild());
+            listen.onClick.AddListener(() => voice.Say(line));
             change.onClick.AddListener(() =>
             {
                 changing = true;
@@ -99,6 +104,7 @@ namespace Zuppi.Exploration
         public void Hide()
         {
             open = false;
+            voice.Stop();
             Refresh();
         }
 
@@ -139,6 +145,11 @@ namespace Zuppi.Exploration
                 ChoiceRow.Mark(answers[i].button, session.Record.Selection == plan.Choices[i]);
             }
 
+            var words = Spoken(plan, choosing);
+            if (words != line) voice.Stop();
+            line = words;
+            listen.gameObject.SetActive(voice.Has(line));
+
             if (choosing)
             {
                 question.text = "Pick a plan for the bridge";
@@ -149,6 +160,17 @@ namespace Zuppi.Exploration
             cue.text = session.Resolved ? Explain(plan) : Prompt(session.Record.Feedback, plan);
             bundles.Outline(Marked(session.Resolved ? Cue.None : session.Record.Feedback));
         }
+
+        // Listening is never counted as a hint. It repeats what is already written.
+        string Spoken(EqualGroupsPlan plan, bool choosing) => choosing ? "choose-plan" :
+            session.Resolved ? "answer-" + plan.Id : session.Record.Feedback switch
+            {
+                Cue.OutlineOneGroup => "one-bundle-" + plan.Id,
+                Cue.RepeatedAddition => "add-" + plan.Id,
+                Cue.SingleGroup => "other-bundles",
+                Cue.Sum => "same-number",
+                _ => "count"
+            };
 
         static Predicate<int> Marked(Cue cue) => cue switch
         {

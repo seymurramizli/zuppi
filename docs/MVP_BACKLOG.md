@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.10 · First milestone · Repair the Bridge**
+**Draft 0.11 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -21,6 +21,7 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 - **F05 pictures** — The picker's hair and coat pictures are now drawn from the current models by [PickerPictures](../game/Assets/Zuppi/Editor/PickerPictures.cs). [Preview](art/reviews/v03/picker.png).
 - **M03** — [Zuppi.Saves](../game/Assets/Zuppi/Saves/) keeps two versioned save slots. [Save tests](../game/Assets/Zuppi/Tests/Saves/SaveStoreTests.cs) cover first launch, a cut-off newest file, an unfinished draft, altered fields, a newer version, a blocked folder and retry. Full storage was simulated by blocking the folder. Android and iOS storage are untested.
 - **M04–M06** — The keeper, stack and board drive the [bridge rules](TECHNICAL_ARCHITECTURE.md#mission-in-the-forest). [Mission tests](../game/Assets/Zuppi/Tests/PlayMode/BridgeMissionTests.cs) play both discovery orders, Later, a retry with a hint, guided work, leaving and returning, both plans, crossing in both directions, relaunch mid-plan and after completion, a failed save and an unreadable save. They run at 100% and at 150% text with large controls and reduced effects. A clone of the project passed 22/22 Play Mode and 54/54 Edit Mode tests in Unity 6000.7.1f1 on macOS. Views are in [V04](art/reviews/v04/README.md). On the Galaxy S25 FE the creator finished the two-bundle plan and reached the far bank. Both save slots were written with one patch. The game held 60 FPS after loading (median 16.7 ms, one 33.3 ms frame in the last 70 seconds sampled) with no logged errors. Open: phone relaunch, airplane mode, rotations, instruction audio and child testing.
+- **E02 sound, started** — The creator judged the first calculated sounds artificial and a bit annoying. They were replaced with [recorded nature sounds, footsteps and planks and an original harp tune](../art/source/Sound/ASSET.md). Settings has a [sound page](TECHNICAL_ARCHITECTURE.md#sound) with separate levels, and the board has a **Listen** button that waits for [recordings](../art/source/Voice/RECORDING.md). [Sound tests](../game/Assets/Zuppi/Tests/PlayMode/ForestSoundTests.cs) cover fades, pause, footsteps, one knock per plank, the tune's rests, levels kept across relaunch, Off, missing sounds and Listen with stand-in recordings. A copy of the project passed 31/31 Play Mode and 58/58 Edit Mode tests in Unity 6000.7.1f1 on macOS. A rendered Editor mix at the starting levels measured −28 LUFS with a −11.6 dBFS peak. The creator then found the sounds natural. A development build on the Galaxy S25 FE (SM-S731B) opened an adventure saved before sound existed, kept it and added the levels. About 20 seconds of play after loading held a 16.7 ms median frame at 2340×1080 with an active audio stream. The creator confirmed clear sound on its speaker, comfortable headphone levels and quiet on pause. Open: a longer phone run, the voice recordings and subtitles.
 - **Next** — Walk the [recovery matrix](#recovery-matrix) on the Galaxy S25 FE, including relaunch and airplane mode. Then E01.
 
 ## Priorities and dependencies
@@ -100,6 +101,7 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.11** — Recorded the forest sounds, tune, sound levels and Listen button.
 - **0.10** — Recorded the picker pictures, local saves and the connected bridge mission.
 - **0.9** — Recorded the approved V03 forest, the reference phone and 64-bit Android builds.
 - **0.8** — Added the bridge and lighting review, route comparison and F06 baseline revision.

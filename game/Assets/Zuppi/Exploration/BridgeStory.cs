@@ -32,6 +32,7 @@ namespace Zuppi.Exploration
         Action afterPending;
         Action changed;
         Action built;
+        Action uncovered;
         Func<bool> still;
         // The board steps aside when a child walks away from an unsaved change.
         bool aside;
@@ -42,9 +43,10 @@ namespace Zuppi.Exploration
         public bool Ready => content && focus && note && note.Ready && board && board.Ready && deck && deck.Ready &&
             cover && patch && goal && goalText && retry;
 
-        public void Bind(Action onChanged, Action onBuilt, Func<bool> reducedEffects)
+        public void Bind(Action onChanged, Action onUncovered, Action onBuilt, Func<bool> reducedEffects)
         {
             changed = onChanged;
+            uncovered = onUncovered;
             built = onBuilt;
             still = reducedEffects;
             try
@@ -130,7 +132,11 @@ namespace Zuppi.Exploration
             if (session.Mission.FoundStack)
                 note.Tell(Planks, Completed ? "These planks can stay dry for another day." : Found());
             else if (definition == null) note.Tell(Planks, "The cloth keeps the wood dry when it rains.");
-            else Try(session.Uncover(), () => note.Tell(Planks, Found()));
+            else Try(session.Uncover(), () =>
+            {
+                uncovered();
+                note.Tell(Planks, Found());
+            });
         }
 
         string Found() => session.Mission.Accepted

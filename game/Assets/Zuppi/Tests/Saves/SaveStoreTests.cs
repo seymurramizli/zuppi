@@ -36,7 +36,8 @@ namespace Zuppi.Saves.Tests
         static GameSnapshot With(BridgeSession session) => new GameSnapshot
         {
             Avatar = new AvatarChoice { Skin = "skin.5", Style = "style.curls", Hair = "hair.midnight", Outfit = "outfit.honey" },
-            Preferences = new Preferences { TextSize = 2, LargeControls = true, CameraSpeed = 0, ReducedEffects = true },
+            Preferences = new Preferences { TextSize = 2, LargeControls = true, CameraSpeed = 0, ReducedEffects = true, 
+                MusicVolume = 2, EffectsVolume = 3, VoiceVolume = 4 },
             Landmark = "planks",
             Bridge = session.Record
         };
@@ -141,6 +142,29 @@ namespace Zuppi.Saves.Tests
             Assert.That(Store().Load(out _), Is.EqualTo(LoadStatus.Unreadable));
         }
 
+        // A phone that played the silent version keeps its adventure.
+        [Test]
+        public void ASaveFromBeforeSoundStillLoads()
+        {
+            var store = Store();
+            store.Load(out _);
+            store.Save(With(Pending()));
+            var text = File.ReadAllText(A);
+            var older = System.Text.RegularExpressions.Regex.Replace(text, ",\\s*\"(music|effects|voice)Volume\": \\d", "");
+            Assert.That(older, Is.Not.EqualTo(text));
+            File.WriteAllText(A, older);
+            Assert.That(Store().Load(out var kept), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(older, Does.Not.Contain("Volume"));
+            Assert.That(kept.Preferences.MusicVolume, Is.EqualTo(Preferences.Default.MusicVolume));
+            Assert.That(kept.Preferences.EffectsVolume, Is.EqualTo(Preferences.Default.EffectsVolume));
+            Assert.That(kept.Preferences.VoiceVolume, Is.EqualTo(Preferences.Default.VoiceVolume));
+            Assert.That(kept.Preferences.TextSize, Is.EqualTo(2));
+            Assert.That(kept.Bridge.Activity.Value.Selection, Is.EqualTo(12));
+        }
+
+        [TestCase("\"effectsVolume\": 3", "\"effectsVolume\": 11")]
+        [TestCase("\"musicVolume\": 2", "\"musicVolume\": -1")]
+        [TestCase("\"voiceVolume\": 4", "\"voiceVolume\": \"4\"")]
         [TestCase("\"cameraSpeed\": 0", "\"cameraSpeed\": 9")]
         [TestCase("\"feedback\": \"OutlineOneGroup\"", "\"feedback\": \"3\"")]
         [TestCase("\"hintStep\": 1", "\"hintStep\": \"1\"")]

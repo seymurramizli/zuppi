@@ -100,7 +100,7 @@ public static class BuildMission
     }
 
     // ---- shared helpers ----------------------------------------------------
-    static void Set(Object target, params (string field, Object value)[] links)
+    internal static void Set(Object target, params (string field, Object value)[] links)
     {
         var data = new SerializedObject(target);
         foreach (var (field, value) in links)
@@ -120,7 +120,7 @@ public static class BuildMission
         return walk.gameObject.AddComponent<T>();
     }
 
-    static void Remove(Transform parent, string name)
+    internal static void Remove(Transform parent, string name)
     {
         for (var old = parent.Find(name); old; old = parent.Find(name)) Object.DestroyImmediate(old.gameObject);
     }
@@ -150,7 +150,7 @@ public static class BuildMission
         return made;
     }
 
-    static GameObject Node(string name, Transform parent)
+    internal static GameObject Node(string name, Transform parent)
     {
         var made = new GameObject(name);
         made.transform.SetParent(parent, false);
@@ -405,7 +405,7 @@ public static class BuildMission
     }
 
     // ---- interface ---------------------------------------------------------
-    static RectTransform Area(string name, Transform parent, Vector2 at, Vector2 size)
+    internal static RectTransform Area(string name, Transform parent, Vector2 at, Vector2 size)
     {
         var rect = (RectTransform)new GameObject(name, typeof(RectTransform)) { layer = 5 }.transform;
         rect.SetParent(parent, false);

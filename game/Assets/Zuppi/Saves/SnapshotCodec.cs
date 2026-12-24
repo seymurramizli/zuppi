@@ -41,6 +41,9 @@ namespace Zuppi.Saves
                 json.WriteBoolean("largeControls", snapshot.Preferences.LargeControls);
                 json.WriteNumber("cameraSpeed", snapshot.Preferences.CameraSpeed);
                 json.WriteBoolean("reducedEffects", snapshot.Preferences.ReducedEffects);
+                json.WriteNumber("musicVolume", snapshot.Preferences.MusicVolume);
+                json.WriteNumber("effectsVolume", snapshot.Preferences.EffectsVolume);
+                json.WriteNumber("voiceVolume", snapshot.Preferences.VoiceVolume);
                 json.WriteEndObject();
 
                 var bridge = snapshot.Bridge;
@@ -108,7 +111,10 @@ namespace Zuppi.Saves
                     TextSize = Step(preferences.GetProperty("textSize")),
                     LargeControls = preferences.GetProperty("largeControls").GetBoolean(),
                     CameraSpeed = Step(preferences.GetProperty("cameraSpeed")),
-                    ReducedEffects = preferences.GetProperty("reducedEffects").GetBoolean()
+                    ReducedEffects = preferences.GetProperty("reducedEffects").GetBoolean(),
+                    MusicVolume = Volume(preferences, "musicVolume", Preferences.Default.MusicVolume),
+                    EffectsVolume = Volume(preferences, "effectsVolume", Preferences.Default.EffectsVolume),
+                    VoiceVolume = Volume(preferences, "voiceVolume", Preferences.Default.VoiceVolume)
                 };
 
                 var mission = root.GetProperty("mission");
@@ -148,10 +154,14 @@ namespace Zuppi.Saves
             }
         }
 
-        static int Step(JsonElement value)
+        // Saves made before the game had sound do not have levels.
+        static int Volume(JsonElement preferences, string name, int usual) =>
+            preferences.TryGetProperty(name, out var volume) ? Step(volume, 10) : usual;
+
+        static int Step(JsonElement value, int last = 2)
         {
             var step = value.GetInt32();
-            return step >= 0 && step <= 2 ? step : throw new FormatException("Invalid preference.");
+            return step >= 0 && step <= last ? step : throw new FormatException("Invalid preference.");
         }
 
         static T Named<T>(JsonElement value) where T : struct
