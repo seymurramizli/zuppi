@@ -1,0 +1,102 @@
+# MVP backlog
+
+**Draft 0.6 · First milestone · Repair the Bridge**
+
+**First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
+
+The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP and expanded release. The [mission walkthrough](GDD.md#repair-the-bridge-walkthrough) is the reference for story order.
+
+### Prototype status · 2026-12-24
+
+- **F01** passed [first import, package resolution, sample Play Mode and reopen](TECHNICAL_ARCHITECTURE.md#first-import-and-verification) on macOS. A fresh source copy also ran the forest tests without changes to assets, packages or settings. Repeat from a Git checkout once the project has its first commit.
+- **F02** has a [walkable blockout](README.md#play-the-forest-prototype). The route test takes both branches and stops on the near deck. Camera views were inspected at the trailhead, ferns, bridge, bank, board and trees.
+- **F03** has four passing [Play Mode tests](../game/Assets/Zuppi/Tests/PlayMode/ForestWalkTests.cs) covering traversal, camera obstruction and recentering, simulated two-thumb movement and pause, and keyboard speeds and focus loss. Physical touch, comfort and device performance remain open.
+- **F04** adds [Talk, Look and Settings](README.md#play-the-forest-prototype). All 11 forest Play Mode tests passed on a clean source import in Unity 6000.7.1f1 on macOS. The seven new checks cover reach and visibility, overlapping targets, cancelled taps, pausing during a message, settings, simulated screen insets and suspension, and the walking route with 150% text, large controls and reduced effects. Offscreen renders were inspected at 960 × 720, 1280 × 720 and 1560 × 720. Verify physical target size and comfort on a phone. In the Editor, double-tapping with a third finger can open Unity's rendering debugger.
+- **F05** adds the [explorer picker](art/explorer-picker-prototype.png) and Zuppi's discovery reactions. Mix five skin tones, three hairstyles, four hair colors and three outfits. All 15 [Play Mode tests](../game/Assets/Zuppi/Tests/PlayMode/ForestWalkTests.cs) passed on a clean Unity 6000.7.1f1 import on macOS. New checks cover appearance changes, picker layout and interruptions, attention at the clearing and board, obstacle avoidance and offscreen recovery. Both walking routes check for sudden jumps and crossing in front of the backpack. Inspected offscreen picker renders at 960 × 720, 1280 × 720 and 1560 × 720.
+- **M01** implements [bridge rules](TECHNICAL_ARCHITECTURE.md#mission-rules) for either discovery order, Later, leaving and returning, guided completion and one patch. [Mission tests](../game/Assets/Zuppi/Tests/EditMode/BridgeSessionTests.cs) also reject early builds and inconsistent records.
+- **M02** implements both [equal-groups plans](LEARNING_ARCHITECTURE.md#deterministic-evaluation). The draft passed its [JSON Schema check](LEARNING_ARCHITECTURE.md#check-the-fixture). All 42 [Edit Mode tests](../game/Assets/Zuppi/Tests/EditMode/) and 15 forest Play Mode tests passed on a clean Unity 6000.7.1f1 import on macOS. The larger plan kept the pending 12 after checking 7 and asking for a hint. Restoring the record, checking and building produced one sum error, two submissions, a hinted result and one patch. This check used in-memory records.
+- **Next** — M03 adds versioned local checkpoints, including avatar and settings, plus recovery and retry tests. The forest interactions remain observations pending M04. F06 still needs a named phone and platform module for touch, comfort and performance checks.
+
+## Priorities and dependencies
+
+**P0** proves the playable loop. **P1** completes the evaluation build. Both are required before evaluating the slice. **Later** holds work outside this milestone. Within each group, start with the first available item whose dependencies are met.
+
+### P0 · Walk the forest
+
+| ID | Work | Needs | Done when |
+| --- | --- | --- | --- |
+| F01 | Establish the editor and project | Chosen patch, working Unity installation | Empty Universal 3D project in `game/` reopens cleanly. Record editor, packages and input setup. Keep generated metadata and exclude caches |
+| F02 | Block out the [forest loop](ART_BIBLE.md#forest-layout-and-composition) | F01 | A trailhead, fork, keeper, stack, work board, river, deck and overlook fit in one scene. Walk the near-bank loop without accepting. The broken crossing is safe |
+| F03 | Move and look | F02 | Walk, run, turn, rotate and recenter in landscape. Follow the loop without jumping. No clipping, forced spins or stuck movement on pause. Test with two simultaneous touches |
+| F04 | Establish accessible controls | F03 | Show a single focused verb within reach. Test cancellation and edge distances. Pause and Settings work before the mission. Large controls, readable text and reduced effects leave the route usable |
+| F05 | Introduce the avatar and Zuppi | F03 | Choose from inclusive skin, hair and outfit options. Zuppi follows without obstructing the view, turns toward discoveries and recovers if separated. No automatic lesson prompts |
+| F06 | Check the first device build | F03, named phone | Build and run the blockout in landscape. Record model, OS, frame pacing and memory on the walking route before detailed art. Verify two-finger input and background recovery |
+
+### P0 · Finish one mission
+
+| ID | Work | Needs | Done when |
+| --- | --- | --- | --- |
+| M01 | Implement the [mission rules](TECHNICAL_ARCHITECTURE.md#mission-rules) | F01 | Edit Mode covers accept-first, stack-first, Later, repeated actions, early build rejection, guided completion and duplicate reward prevention |
+| M02 | Implement the [activity rules](LEARNING_ARCHITECTURE.md#deterministic-evaluation) | F01 | Validate the [fixture](examples/equal-groups.json) against its [schema](examples/equal-groups.schema.json) and semantic rules. All [evaluation cases](LEARNING_ARCHITECTURE.md#test-cases-for-the-evaluator) pass without scene dependencies |
+| M03 | Persist a versioned checkpoint | M01, M02 | Recover avatar, settings, flags, pending selection, hints, feedback, result and patch. Test first launch, interrupted write, corrupt newest slot, unsupported version, full storage and retry |
+| M04 | Connect the keeper, stack and board | F04, F05, M01, M03 | The mission works in either discovery order. Talk, Later, Help, Uncover and Plan agree with saved state. Edit the objective without modifying scoring rules |
+| M05 | Present [one work board](UX_SPECIFICATION.md#the-work-board) | M02, M04 | Both group layouts match their numbers. Tap to select and Check to submit. Hints, worked example, return to forest, pause and cold resume preserve evidence. No time limit |
+| M06 | Build and grant the patch | M05 | Solve and build with either plan. The deck matches the chosen groups and is walkable. Save the result and grant one patch even across repeated inputs or interruption. Confirm the completed mission on relaunch |
+
+**First integration check.** On a fresh offline install, discover the stack first, decline the mission, walk the loop, then accept. Open the larger plan. Check 7, ask for a hint, select 12 and terminate the app. Resume, check the selection and build. Reopen during the celebration. Expect one sum error, two submissions, a hinted result, a walkable twelve-plank bridge and exactly one patch.
+
+### P1 · Prepare for evaluation
+
+| ID | Work | Needs | Done when |
+| --- | --- | --- | --- |
+| E01 | Review art and content | Prototype drafts | Review the seed glider silhouette, avatar, keeper and bridge pattern. Have an educator check the objective, choices and cues. Verify provenance and licensing for every build asset and spoken line. Track required revisions |
+| E02 | Finish the [accessible presentation](UX_SPECIFICATION.md#settings-and-interruptions) | E01, F06, M06 | Approved materials, animation and instruction audio work together. Test independent volumes, subtitles, large text, simplified display, reduced movement and effects, assisted navigation and muted play. Save preferences across restart |
+| E03 | Verify interruption and failure behavior | M06 | Run the recovery matrix below on test data. Missing audio, missing definition, invalid input and a failed write all have recoverable UI. No network, account or AI request is necessary |
+| E04 | Measure and tune on device | E02, E03 | Follow the [profiling route](TECHNICAL_ARCHITECTURE.md#performance-and-verification). Record model, OS, tier, build, timings, memory and hitches. Resolve frame pacing and camera issues. Document untested devices |
+| E05 | Review the playable experience | E04 | Run all ten checks below. Record evidence and outstanding issues. With appropriate permission, observe whether children can explore, understand the task and leave voluntarily. Revise where children need coaching |
+
+## Recovery matrix
+
+Use disposable saves. Test each interruption both by returning to the forest when available and by closing and relaunching the app.
+
+| Interrupt at | Expected on return |
+| --- | --- |
+| Before speaking to the keeper, after finding the stack | Planks remain visible and the keeper can offer the mission |
+| After selecting an answer | Same plan and selection. No submission added |
+| After a wrong answer and a hint | Same board, one submission, same hint. No repeated penalty |
+| After Show me, before Build | Guided outcome and complete example. Build ready without another question |
+| During Build | Either the previous ready-to-build state or a complete bridge and one patch. Never a partial grant |
+| After the latest slot becomes unreadable | Earlier valid generation with recovery notice. Preserve files when no valid slot remains |
+| With an unavailable definition or future save schema | Preserve data. Retry or recover without silently resetting, downgrading or awarding a result |
+
+## Evaluation checklist
+
+Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each check, record the build, test environment, steps, observed result and any issue. Leave unrun checks open.
+
+| GDD | Evidence required | Items |
+| --- | --- | --- |
+| 1 | Complete the loop by touch and stop reliably near each interaction | F02, F03 |
+| 2 | Walk behind a tree, turn at the river, recenter and cross the repaired deck without uncomfortable jumps | F03, E04 |
+| 3 | Identify the available action and recover from a cancelled touch without coaching | F04, M04, E05 |
+| 4 | Leave and return to the board with Zuppi visible, calm and clear of the path | F05, E02 |
+| 5 | Observe the initial problem, keeper's request, preparation, solution, physical change and one reward | M04–M06 |
+| 6 | Start in airplane mode with no previous run and complete either plan | M02, M05, E03 |
+| 7 | Compare independent, retried, hinted and guided answers. Each has appropriate feedback and the same reward | M02, M05, M06 |
+| 8 | Verify the recovery matrix and avatar, settings and reward across relaunches | M03, E03 |
+| 9 | Attach measurements for the agreed device and compare with the 60 FPS target or 30 FPS fallback | F06, E04 |
+| 10 | Decline, discover the fern clearing and return to the keeper without a forced lesson or lost progress | F02, M04, E05 |
+
+## Later
+
+- **Milestone 2** adds Zuppi Village, more mathematics, reading, reviewed beginner Korean, adaptive sequencing, offline activity packs, parent controls and reporting. Resolve curriculum, language, review, data retention and sync decisions before building these features.
+- **Milestone 3** expands content, worlds, languages and device coverage. Evaluate bounded server-side AI separately. Preserve the no-AI path.
+- Keep multiplayer, public child interaction, combat, advertising, paid random rewards and voice capture outside the slice. The [open product decisions](PRD.md#19-open-decisions) remain with the product owner.
+
+## Version history
+
+- **0.6** — Recorded M01 and M02 rules, fixture validation and Editor verification.
+- **0.5** — Recorded F05 customization, companion behavior and Editor verification.
+- **0.4** — Recorded F04 controls, Play Mode checks and remaining device verification.
+- **0.3** — Added editor verification and evidence for the first forest walk.
+- **0.2** — Recorded F01 repository preparation and the remaining editor checks.
+- **0.1** — Ordered the first playable work and mapped the GDD checks to verification evidence.

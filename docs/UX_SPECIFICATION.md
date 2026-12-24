@@ -1,0 +1,95 @@
+# Mobile UX specification
+
+**Draft 0.1 · Repair the Bridge · Landscape phones and tablets**
+
+The first thing the child sees in the forest is a path, the broken crossing and a keeper who needs help. The first thing they can do is walk in any direction. The player can always put the repair aside and come back.
+
+## From launch to the crossing
+
+| Moment | What the child sees or hears | Action and return behavior |
+| --- | --- | --- |
+| First launch | A child avatar, Zuppi and a visible Settings control | Choose skin tone, hair and outfit from pictured options. Start with a complete avatar. **Explore** saves the choice. No name, birth date, account or permission prompt |
+| Return | Saved avatar and **Continue** | Restore the last safe place. If a board was open, offer **Continue building** and **Explore**. A resolved board offers **Build** when revisited |
+| Trailhead | The broken bridge ahead and a path around a fern grove | Let the player walk. Zuppi follows quietly. The grove opens a view of the river even without a quest |
+| Near keeper | **Talk**. “The bridge needs new planks. Can you help?” | **Help** or **Later**. Later closes the dialogue with no reminder timer |
+| Accepted | “Find the planks by the ferns.” | A cloth cover and bundle symbol identify the stack. **Uncover** marks it found. If already found, point straight to the work board |
+| Stack found first | Exposed planks. “The keeper might need these.” | Preserve the discovery. **Talk** is still available. No need to revisit the stack |
+| Both conditions met | “Plan the bridge.” At the work board show **Plan** or **Continue** | Pause world input. Restore the current plan or offer the two pictured plans |
+| Plan solved or demonstrated | Completed equation, groups and **Build** | Allow **Back to forest**. The next visit goes straight to Build |
+| Built | A walkable deck, a stitched patch on the backpack and the keeper saying “We can cross again!” | Dismiss immediately or cross. The change persists if the celebration is interrupted |
+
+All copy is English for prototype review. Keep strings, spoken lines and captions together by stable key. Launch locales remain open. Give the child replayable speech for instructions and concise written equivalents for every meaningful sound. Use a silent, still first frame while applying saved settings.
+
+## Exploration
+
+```text
+┌────────────────────── safe area ───────────────────────┐
+│  [Current objective, when active]              [Pause] │
+│                                                        │
+│                 clear view of the path                 │
+│             Zuppi         player         keeper        │
+│                                                        │
+│    ( Move )                                [ Talk ]    │
+└────────────────────────────────────────────────────────┘
+```
+
+- A broad left thumb zone controls camera-relative movement. Small deflection walks and larger deflection runs. Release stops movement. Give the stick a dead zone. No running, jumping or precision steering is required to reach a mission point.
+- The camera follows behind and slightly above the child. Aim into the path, avoid clipping through scenery and ease back after an obstruction. Drag empty space on the right to rotate. Offer recenter and adjustable sensitivity. Avoid automatic spins, shake and zoom during feedback.
+- The right button shows a verb and matching object outline when a target is in reach. Prefer the nearest eligible target in view. Keep the current target until clearly out of reach or another is deliberately selected. Starting distances for testing are 2 m to engage and 2.5 m to release. Separate interaction areas in the scene.
+- A tap activates on release within the target. Sliding out cancels. Movement, camera and action touches retain separate ownership. Walking into a zone never submits an answer or accepts a mission. Cancel all active touches on overlay, focus loss or pause. Require fresh contact on return.
+- Proposed assisted mode lets the player tap a reachable point on the path to walk there. Show a still destination marker. Stop short of the water or an interaction. A new destination replaces the old one. Direct movement cancels assistance. If a destination is unreachable, leave the player safe and indicate the nearest valid path.
+- Zuppi can turn toward a discovery once. Tap the current objective to hear Zuppi repeat it. Keep Zuppi clear of the work board and the camera, with no collision that can push or trap the avatar.
+
+## The work board
+
+This is the smaller plan after selecting an answer. Each pair of brackets in the middle represents a tied group. The hint and answer controls stay in consistent positions as the question changes.
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ [Back to forest]                       [Listen] [Pause]  │
+│         How many planks are there altogether?            │
+│                                                          │
+│                 [ ▮ ▮ ▮ ]    [ ▮ ▮ ▮ ]                   │
+│                                                          │
+│                   [ 5 ]  ⟦ 6 ⟧  [ 3 ]                    │
+│                                                          │
+│ [Hint]   [Show me]                             [Check]   │
+└──────────────────────────────────────────────────────────┘
+```
+
+1. Show two board thumbnails with the exact bundle layouts. After selection, let the child change plans until a submission, hint or demonstration. Freeze exploration controls while the board is open.
+2. Selecting a number highlights it with a raised border and a spoken selection label. Save correctness feedback for **Check**. Enable that action only after a choice. Tapping another number changes the choice.
+3. On a wrong submission, clear the selection, keep the planks visible and offer the relevant cue from the [learning rules](LEARNING_ARCHITECTURE.md#deterministic-evaluation). Let the child try again, request a hint, see a demonstration or leave. Use no alarm, red cross or countdown.
+4. **Hint** first outlines one bundle, then shows the repeated addition. The last hint can be replayed. **Show me** is available as soon as the child picks a plan. It shows the completed example, keeps all groups visible and enables **Build** with the same reward. **Listen** repeats the displayed instruction without counting as a hint.
+5. After resolution, replace answers with the equation and a short explanation such as “Three planks here and three more make six.” Retain Back and Pause. Build first records completion and the reward together, then opens the bridge and plays the optional celebration.
+
+## Settings and interruptions
+
+| Preference | Behavior to verify |
+| --- | --- |
+| Text size and subtitles | Start with subtitles on. Test 100%, 125% and 150% text. Reflow labels, allow extra lines and keep essential controls reachable |
+| Sound | Independent music, effects and voice sliders including zero. Replay on request. Written instructions, picture cues and feedback work with all three muted |
+| Reduced motion and effects | Independent toggles. Replace camera flourishes, bouncing hints, particles and the build sequence with still highlights and the finished deck. Preserve ordinary locomotion and a steady follow camera |
+| Simplified display | Suppress ambient callouts and decorative movement. Keep one objective, the current verb, pause, help and essential feedback |
+| Controls | Larger targets, camera sensitivity, recenter and the assisted navigation trial. Settings are reachable from the first screen and Pause |
+
+**Pause** freezes movement, input, dialogue and instruction audio. Offer Resume, Settings and, on the board, Back to forest. Restore exactly the pending choice and feedback. Backgrounding also pauses. On return require an explicit resume so an accidental touch cannot move the child. Saving happens at meaningful changes throughout play.
+
+| Failure | Visible recovery |
+| --- | --- |
+| Audio unavailable | Keep the full written prompt and visual cues. Hide unavailable replay. No repeated error popups |
+| Board data unavailable | “The plan isn't ready yet.” Offer **Try again** and **Explore**. Keep the discovery and any saved attempts |
+| Write fails | “We couldn't save yet.” Keep the pending action in memory. Offer **Retry**. Allow continued exploration with a visible unsaved indicator. Never confirm a saved reward before the write succeeds |
+| Save cannot be read | Preserve existing data and show a calm recovery screen with retry and a request for a grown-up. Never silently reset |
+| No connection | Everything in this mission works locally. No connection dialog |
+
+## Fit and playtest checks
+
+Proposed starting values use logical units. Calibrate them against physical devices. Start with 56 × 56 dp on Android or 56 × 56 pt on iOS for primary actions, 48 × 48 for secondary actions and 8 units of clear separation. Verify touch regions independently of icon size. Keep the movement thumb zone comfortably larger. Use a high-contrast solid backing behind text over scenery.
+
+- Inspect both landscape rotations at 16:9, a narrow-height phone with a cutout and a 4:3 tablet. Repeat with maximum text and large controls together. On short displays put the board and choices beside each other. Allow scrolling for settings and explanations. Keep the task, groups and active response controls visible together.
+- Walk and turn while tapping Talk. Drag off Check. Hold a finger during Resume. Test accidental double taps, screen edges and simultaneous touches. No accidental acceptance, answer or reward should result.
+- With sound muted, reduced effects and simplified display, find the keeper, uncover the stack, leave after a hint, reopen, finish with Show me and cross. Repeat without hints and compare the reward.
+- Test the discovery-first route and a full lap without accepting. Observe whether the player finds the path, can explain the next action and can leave the board without coaching. With appropriate parent permission, test comprehension and comfort with children of different reading and motor abilities. Record design issues without personal identifiers or recordings.
+
+**History** · 0.1 covers the proposed mission flow, accessible interaction and recovery.

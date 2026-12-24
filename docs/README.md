@@ -1,0 +1,51 @@
+# Zuppi project documentation
+
+Start with the [repository instructions](../AGENTS.md), [product requirements](PRD.md) and [game design](GDD.md). The first milestone is **[Repair the Bridge](GDD.md#repair-the-bridge-walkthrough)** in a small section of the Enchanted Forest. It tests whether a child enjoys exploring and helping the keeper even when they need help counting the planks.
+
+For the look and feel of Zuppi, open the [visual direction and concept gallery](VISUAL_DIRECTION.md). Start with [forest A](art/concepts-v1/forest-a.png) and the explorer's home [by day](art/concepts-v1/home-day.png) and [on a rainy night](art/concepts-v1/home-rain.png).
+
+## Play the forest prototype
+
+Open [game/](../game/) in Unity **6000.7.1f1**. In the Project window, open [Assets/Scenes/EnchantedForest.unity](../game/Assets/Scenes/EnchantedForest.unity) and press **Play**. Select a landscape Game view and click inside it to give it focus.
+
+On [**Your explorer**](art/explorer-picker-prototype.png), tap a skin tone, hairstyle, hair color or outfit to see the change. You can also keep the starting look. Choose **Explore** to turn toward the bridge with Zuppi. The prototype starts with the picker each time you press Play. Avatar choices and settings last for the current session.
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Move | WASD or arrow keys. Hold Shift to walk | Drag on the left. Move farther to run |
+| Turn the camera | Drag horizontally on the right | Drag horizontally on the right |
+| Face the way the explorer is looking | R or Recenter | Recenter |
+| Talk to the keeper or look at an object | E or click the gold button | Tap Talk or Look |
+| Return from a message | Escape or Back | Back |
+| Pause or continue | Escape while walking, Pause or Resume | Pause or Resume |
+| Change controls or display | Settings, then Done or Escape | Settings, then Done |
+
+Follow the left trail and watch Zuppi turn toward the fern clearing. Approach the covered planks. When gold corners appear, choose **Look** at the bottom right. Turn right along the river to inspect the work board and **Talk** to the keeper. The other trail leads back to the start. These discoveries are optional. The bridge stays closed in this scene. You can run the [mission and activity rules](TECHNICAL_ARCHITECTURE.md#mission-rules) separately in Unity's Edit Mode tests.
+
+Sliding off a button cancels the tap. On a gamepad, use the top face button to interact and the right face button to go back.
+
+Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 125% or 150% text, larger controls, three camera speeds and reduced effects. Reduced effects hide the river highlights and remove button fades. Closing Settings returns you to the screen you came from.
+
+## Reading guide
+
+| Document | Status | Use it to answer |
+| --- | --- | --- |
+| [Product requirements](PRD.md) | Baseline 1.2 | Who is the game for and which features belong in each milestone? |
+| [Game design](GDD.md) | Baseline 1.1 | How does the world feel and what does a complete first mission include? |
+| [Technical architecture](TECHNICAL_ARCHITECTURE.md) | Draft 0.6 | How do the Unity client, rules, content and recovery fit together? |
+| [Learning architecture](LEARNING_ARCHITECTURE.md) | Draft 0.2 | What does the child practice and what evidence can one activity provide? |
+| [Art bible](ART_BIBLE.md) | Draft 0.5 | What should the [companion](art/zuppi-seed-glider-v1.png), characters, path and bridge look like on a phone? |
+| [Mobile UX specification](UX_SPECIFICATION.md) | Draft 0.1 | What happens on each screen, when the player asks for help or when play is interrupted? |
+| [MVP backlog](MVP_BACKLOG.md) | Draft 0.6 | What should be built first and what evidence will demonstrate readiness? |
+
+The [equal-groups example](examples/equal-groups.json) and its [schema](examples/equal-groups.schema.json) support design review and [automated checks](LEARNING_ARCHITECTURE.md#check-the-fixture). They are unpublished teaching material. The [art study and prompt](ART_BIBLE.md#provenance) are for prototype review.
+
+## Decision record
+
+- **Accepted scope** — One offline forest mission, a customizable avatar, Zuppi, one NPC, mobile third-person exploration, one mathematics activity with two levels and hints, one reward and local recovery.
+- **Visual preference · 2026-12-24** — Use [A's warm, cinematic forest](VISUAL_DIRECTION.md) as the visual benchmark. The home scenes guide the sense of belonging. The first milestone stays in the forest.
+- **Proposed for testing** — The seed glider, otter keeper, discovery loop, work board, group sizes, worked solution, bridge patch, controls and save design. Review these against the playable experience.
+- **Editor and rendering** — Use Unity 6.7 LTS `6000.7.1f1` with URP. See [editor verification](TECHNICAL_ARCHITECTURE.md#first-import-and-verification). Select a reference phone before the first device build.
+- **Before publication** — Review educational content, accessibility, asset rights, privacy and [launch decisions](PRD.md#19-open-decisions). No cloud provider, release market or monetization model has been selected here.
+
+Read the relevant documents before proposing or implementing a change. Raise material conflicts for a decision. Update the affected document and its version history when a decision changes. Keep implementation status and test evidence separate from design intent.

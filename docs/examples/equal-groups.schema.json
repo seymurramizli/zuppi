@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zuppi equal groups activity, draft 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "activityId", "revision", "conceptId", "objective", "prerequisites", "hints", "variants"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "activityId": { "$ref": "#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "conceptId": { "$ref": "#/$defs/id" },
+    "objective": { "type": "string", "pattern": "\\S" },
+    "prerequisites": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true
+    },
+    "hints": { "const": ["outline-one-group", "show-repeated-addition"] },
+    "variants": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/variant" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "level", "groups", "perGroup", "choices"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "level": { "type": "integer", "minimum": 1 },
+        "groups": { "type": "integer", "minimum": 2, "maximum": 3 },
+        "perGroup": { "type": "integer", "minimum": 2, "maximum": 4 },
+        "choices": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1, "maximum": 12 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+    "name": "Zuppi.Exploration",
+    "rootNamespace": "Zuppi.Exploration",
+    "references": ["Unity.InputSystem", "UnityEngine.UI"]
+}

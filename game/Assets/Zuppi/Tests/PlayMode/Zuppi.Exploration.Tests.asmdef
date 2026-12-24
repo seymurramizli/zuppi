@@ -1,0 +1,5 @@
+{
+    "name": "Zuppi.Exploration.Tests",
+    "references": ["Zuppi.Exploration", "Unity.InputSystem", "UnityEngine.UI"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Local Unity imports, settings and generated files
+/game/[Ll]ibrary/
+/game/[Tt]emp/
+/game/[Oo]bj/
+/game/[Ll]ogs/
+/game/[Uu]ser[Ss]ettings/
+/game/[Mm]emoryCaptures/
+/game/[Rr]ecordings/
+/game/.vs/
+/game/.idea/
+/game/*.csproj
+/game/*.sln
+/game/*.slnx
+/game/*.user
+
+# Local builds and mobile signing material
+/game/[Bb]uild/
+/game/[Bb]uilds/
+/game/*.apk
+/game/*.aab
+/game/*.ipa
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

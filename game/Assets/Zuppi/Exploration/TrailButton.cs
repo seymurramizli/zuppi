@@ -1,0 +1,49 @@
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace Zuppi.Exploration
+{
+    // A press belongs to the visible action, even if another one later appears under the finger.
+    public sealed class TrailButton : Button
+    {
+        int? owner;
+
+        public override void OnPointerDown(PointerEventData data)
+        {
+            if (owner.HasValue || data.button != PointerEventData.InputButton.Left || !IsInteractable()) return;
+            owner = data.pointerId;
+            base.OnPointerDown(data);
+        }
+
+        public override void OnPointerExit(PointerEventData data)
+        {
+            if (owner == data.pointerId)
+            {
+                CancelPress();
+                base.OnPointerUp(data);
+            }
+            base.OnPointerExit(data);
+        }
+
+        public override void OnPointerClick(PointerEventData data)
+        {
+            if (owner != data.pointerId || data.button != PointerEventData.InputButton.Left) return;
+            owner = null;
+            // The UI module can deliver a click for a system-cancelled touch.
+            if (data is ExtendedPointerEventData pointer && pointer.control?.parent is TouchControl touch &&
+                touch.phase.ReadValue() != TouchPhase.Ended) return;
+            base.OnPointerClick(data);
+        }
+
+        public void CancelPress() => owner = null;
+
+        protected override void OnDisable()
+        {
+            CancelPress();
+            base.OnDisable();
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Zuppi.Rules.Tests",
+    "references": ["Zuppi.Rules"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "activityId": "math.equal-groups.total",
+  "revision": 1,
+  "conceptId": "math.multiplication.equal-groups",
+  "objective": "Find the total number of objects in equal groups.",
+  "prerequisites": ["math.count-to-12"],
+  "hints": ["outline-one-group", "show-repeated-addition"],
+  "variants": [
+    {
+      "id": "two-bundles",
+      "level": 1,
+      "groups": 2,
+      "perGroup": 3,
+      "choices": [5, 6, 3]
+    },
+    {
+      "id": "three-bundles",
+      "level": 2,
+      "groups": 3,
+      "perGroup": 4,
+      "choices": [12, 4, 7]
+    }
+  ]
+}
