@@ -1,6 +1,6 @@
 # Zuppi project documentation
 
-**Resuming work?** Open [project status](PROJECT_STATUS.md) for the next action and the [trailhead review](art/reviews/v01/README.md) for the latest Unity captures.
+**Resuming work?** Open [project status](PROJECT_STATUS.md) for the next action and the [bridge and lighting review](art/reviews/v02/README.md) for the latest Unity captures.
 
 Start with the [repository instructions](../AGENTS.md), [product requirements](PRD.md) and [game design](GDD.md). The first milestone is **[Repair the Bridge](GDD.md#repair-the-bridge-walkthrough)** in a small section of the Enchanted Forest. It tests whether a child enjoys exploring and helping the keeper even when they need help counting the planks.
 
@@ -40,7 +40,7 @@ Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 12
 | [Graphics roadmap](GRAPHICS_ROADMAP.md) | Draft 0.1 | Which views, measurements and play checks will show whether each change helps? |
 | [Asset pipeline](ASSET_PIPELINE.md) | Draft 0.1 | How do we take a reference through Blender, Unity import, measurement and approval? |
 | [Mobile UX specification](UX_SPECIFICATION.md) | Draft 0.1 | What happens on each screen, when the player asks for help or when play is interrupted? |
-| [MVP backlog](MVP_BACKLOG.md) | Draft 0.7 | What should be built first and what evidence will demonstrate readiness? |
+| [MVP backlog](MVP_BACKLOG.md) | Draft 0.8 | What should be built first and what evidence will demonstrate readiness? |
 
 The [equal-groups example](examples/equal-groups.json) and its [schema](examples/equal-groups.schema.json) support design review and [automated checks](LEARNING_ARCHITECTURE.md#check-the-fixture). They are unpublished teaching material. The [art study and prompt](ART_BIBLE.md#provenance) are for prototype review.
 

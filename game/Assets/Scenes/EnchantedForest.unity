@@ -15,14 +15,14 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.7411765, g: 0.85882354, b: 0.827451, a: 1}
+  m_FogColor: {r: 0.62, g: 0.795, b: 0.87, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 11
-  m_LinearFogEnd: 49
-  m_AmbientSkyColor: {r: 0.827451, g: 0.90588236, b: 1, a: 1}
-  m_AmbientEquatorColor: {r: 0.67058825, g: 0.7411765, b: 0.84313726, a: 1}
-  m_AmbientGroundColor: {r: 0.79607844, g: 0.6745098, b: 0.5803922, a: 1}
+  m_LinearFogStart: 21
+  m_LinearFogEnd: 43
+  m_AmbientSkyColor: {r: 0.61, g: 0.76, b: 0.95, a: 1}
+  m_AmbientEquatorColor: {r: 0.69, g: 0.75, b: 0.87, a: 1}
+  m_AmbientGroundColor: {r: 0.8, g: 0.665, b: 0.55, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -1859,7 +1859,7 @@ Transform:
   m_GameObject: {fileID: 206429759}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.087, z: 20.16}
+  m_LocalPosition: {x: 0, y: -0.087, z: 21.15}
   m_LocalScale: {x: 6.17, y: 0.322, z: 6.48}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3788,7 +3788,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e4c8e5dbf410941cbaf52ff90c27510f, type: 2}
+  - {fileID: 2100000, guid: e2194647906744455b0a3b2754455a09, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3819,7 +3819,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 413832079}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: 6cf7e19d1466e4865aaa8507cdb431df, type: 2}
 --- !u!1 &425778375
 GameObject:
   m_ObjectHideFlags: 0
@@ -7434,7 +7434,7 @@ Transform:
   m_GameObject: {fileID: 835007176}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.29, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7532,7 +7532,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e4c8e5dbf410941cbaf52ff90c27510f, type: 2}
+  - {fileID: 2100000, guid: e2194647906744455b0a3b2754455a09, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7563,7 +7563,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 855986928}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: 59a96d6b6d18a4a50946058e298698ae, type: 2}
 --- !u!1 &863460277
 GameObject:
   m_ObjectHideFlags: 0
@@ -11459,13 +11459,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1200766502}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.4094404, y: -0.27891418, z: 0.13303524, w: 0.85840964}
+  m_LocalRotation: {x: 0.3630894, y: 0.4849588, z: -0.2313135, w: 0.7612327}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 51, y: 65, z: 0}
 --- !u!1 &1213143727
 GameObject:
   m_ObjectHideFlags: 0

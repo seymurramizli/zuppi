@@ -4,7 +4,7 @@
 
 Start with [one walking view](art/reviews/v01/README.md) and [Forest A](art/concepts-v1/forest-a.png). The first goal is a child who can see a friend, a broken crossing and a tempting detour from the same path. Work outward from the fork only when that view survives a walk in both directions.
 
-The [MVP backlog](MVP_BACKLOG.md) owns implementation and device status. These are proposed visual checks for the same slice. V01 has Editor evidence. Its phone baseline remains open. The later phases are plans. Small blockout experiments can inform the baseline. Record F06 before detailed art, and review the [sample imports](ASSET_PIPELINE.md#first-import) before producing a set. Keep work on independent phases possible when a mission state is unavailable.
+The [MVP backlog](MVP_BACKLOG.md) owns implementation and device status. These are proposed visual checks for the same slice. V01 and the [V02 bridge and light comparison](art/reviews/v02/README.md) have Editor evidence. The phone baseline remains open. The later phases are plans. Small blockout experiments can inform the baseline. Record F06 before detailed art, and review the [sample imports](ASSET_PIPELINE.md#first-import) before producing a set. Keep work on independent phases possible when a mission state is unavailable.
 
 ## Eleven phases
 

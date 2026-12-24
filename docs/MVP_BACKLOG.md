@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.7 · First milestone · Repair the Bridge**
+**Draft 0.8 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -15,7 +15,8 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 - **F05** adds the [explorer picker](art/explorer-picker-prototype.png) and Zuppi's discovery reactions. Mix five skin tones, three hairstyles, four hair colors and three outfits. All 15 [Play Mode tests](../game/Assets/Zuppi/Tests/PlayMode/ForestWalkTests.cs) passed on a clean Unity 6000.7.1f1 import on macOS. New checks cover appearance changes, picker layout and interruptions, attention at the clearing and board, obstacle avoidance and offscreen recovery. Both walking routes check for sudden jumps and crossing in front of the backpack. Inspected offscreen picker renders at 960 × 720, 1280 × 720 and 1560 × 720.
 - **M01** implements [bridge rules](TECHNICAL_ARCHITECTURE.md#mission-rules) for either discovery order, Later, leaving and returning, guided completion and one patch. [Mission tests](../game/Assets/Zuppi/Tests/EditMode/BridgeSessionTests.cs) also reject early builds and inconsistent records.
 - **M02** implements both [equal-groups plans](LEARNING_ARCHITECTURE.md#deterministic-evaluation). The draft passed its [JSON Schema check](LEARNING_ARCHITECTURE.md#check-the-fixture). All 42 [Edit Mode tests](../game/Assets/Zuppi/Tests/EditMode/) and 15 forest Play Mode tests passed on a clean Unity 6000.7.1f1 import on macOS. The larger plan kept the pending 12 after checking 7 and asking for a hint. Restoring the record, checking and building produced one sum error, two submissions, a hinted result and one patch. This check used in-memory records.
-- **V01 / F06** — [Five fixed views and a fog comparison](art/reviews/v01/README.md) captured in a separate Editor clone with the Mobile URP asset. The trailhead gap is hard to see. The trial was discarded. F06 still needs a named phone and platform module for touch, comfort and performance checks before detailed art.
+- **V01 / V02** — Reproduced the [five baseline views](art/reviews/v01/README.md). The [bridge and lighting comparison](art/reviews/v02/README.md) shows uneven cedar ends, a higher river, a recessed landing and a sunlit keeper. Both Mobile renderer preview walks stopped at Z = 12.49 m before and after. Reviewed normal and reduced captures and all five skin tones in shade and sun. The gap is less distinct in grayscale. A fresh source import with the final scene and meshes passed 15/15 Play Mode and 42/42 Edit Mode tests in Unity 6000.7.1f1 on macOS.
+- **F06** — No phone detected by ADB or Xcode. Unity has neither mobile build module installed. Choose a reference phone and profile the original blockout at `61a2adb`, then the updated scene, before detailed art.
 - **Next** — For graphics, follow the [visual handoff](VISUAL_DIRECTION.md#where-to-resume). The next gameplay task is M03, versioned local checkpoints including avatar and settings, plus recovery and retry tests. The forest interactions remain observations pending M04.
 
 ## Priorities and dependencies
@@ -95,6 +96,7 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.8** — Added the bridge and lighting review, route comparison and F06 baseline revision.
 - **0.7** — Recorded the first Git checkout verification and V01 Editor comparison. Device testing remains open.
 - **0.6** — Recorded M01 and M02 rules, fixture validation and Editor verification.
 - **0.5** — Recorded F05 customization, companion behavior and Editor verification.

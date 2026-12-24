@@ -2,6 +2,8 @@
 
 **24 December 2026 · Editor baseline · Phone checks open**
 
+See the [follow-up review](../v02/README.md) for the new bridge edges, water and lighting.
+
 | [Forest A](../../concepts-v1/forest-a.png) · concept | [Unity](normal-start.png) · current walking view |
 | --- | --- |
 | ![An angled break exposes blue water between timber edges.](../../concepts-v1/forest-a.png) | ![The fork is visible but the ends of the deck line up behind the explorer.](normal-start.png) |
