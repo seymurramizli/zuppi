@@ -18,7 +18,7 @@
 | --- | --- |
 | Device | On the Galaxy S25 FE, reopen the app halfway through a plan, play in airplane mode and try both landscape rotations. Find a slower phone to compare. |
 | Visual | The creator accepted the [mission views](art/reviews/v04/README.md) on 24 December 2026. Keep the walking controls and turning as they are, by the creator's choice. |
-| **Sound, start here** | The [recorded sounds and harp tune](../art/source/Sound/ASSET.md) passed the creator's listening checks. The board's **Listen** button now reads all ten lines in a [prototype computer voice](../art/source/Voice/ASSET.md). The creator chose the voice, Amy. To hear every line on the phone, choose **New adventure** on Pause. Next, an educator approves the wording. Record provenance for every sound. Keep every instruction usable without sound. |
+| **Sound, start here** | The [recorded sounds and harp tune](../art/source/Sound/ASSET.md) passed the creator's listening checks. The board now reads each new instruction aloud in a [prototype computer voice](../art/source/Voice/ASSET.md), and **Listen** repeats it. **Read aloud** in Settings turns this off. The creator chose the voice, Amy, and heard it on the Galaxy S25 FE on 25 December. To hear every line, choose **New adventure** on Pause. Next, an educator approves the wording. Record provenance for every sound. Keep every instruction usable without sound. |
 | Gameplay | Ask a child to play the mission, then continue with E01. Use **New adventure** between children. |
 
 Keep this page short. Replace the current observation and next action as work advances. Store detailed test results in the [backlog](MVP_BACKLOG.md) and matched screenshots in [visual reviews](art/reviews/).

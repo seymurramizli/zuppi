@@ -21,4 +21,4 @@ Record each line as its own file, with exactly the name below. WAV is best. MP3 
 - Speak warmly and a little slower than usual, as if a child is sitting next to you. Leave half a second of quiet at each end.
 - Run `python3 art/source/Voice/make_voice.py <folder of recordings>` to trim and level the files and put them in `game/Assets/Zuppi/Voice/`. Then run **Zuppi → Rebuild sounds** in Unity. The Console names any line that is missing and any file name it does not recognize.
 
-**Listen** appears on the board only for lines that have a recording, and the **Voice** level appears in Settings once there is at least one. If the words on the board change, record that line again. Before anyone else records, agree in writing how their voice may be used.
+**Listen** appears on the board only for lines that have a recording, and the **Voice** level and **Read aloud** appear in Settings once there is at least one. If the words on the board change, record that line again. Before anyone else records, agree in writing how their voice may be used.

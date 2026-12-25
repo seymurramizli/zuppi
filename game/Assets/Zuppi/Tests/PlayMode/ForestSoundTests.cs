@@ -199,11 +199,12 @@ namespace Zuppi.Exploration.Tests
             Assert.That(tune.isPlaying, Is.False);
         }
 
-        IEnumerator OpenPlan(BridgeSession session)
+        IEnumerator OpenPlan(BridgeSession session, bool readAloud = true)
         {
             var store = new SaveStore(folder, _ => true);
             store.Load(out var save);
             save.Bridge = session.Record;
+            save.Preferences.ReadAloud = readAloud;
             Assert.That(store.Save(save));
             yield return Launch();
             yield return Tap("Explore");
@@ -213,21 +214,115 @@ namespace Zuppi.Exploration.Tests
         static BridgeSession NewPlan() => new BridgeSession().Uncover().Talk().Accept().OpenBoard(
             EqualGroupsDefinition.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Zuppi", "Content", "equal-groups.json"))));
 
-        [UnityTest]
-        public IEnumerator ListenReadsTheWordsOnTheBoardWithoutCountingAsAHint()
+        static readonly string[] Names =
         {
-            // Stand-in recordings, silent and three seconds long.
-            var names = new[]
-            {
-                "choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
-                "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles"
-            };
-            void Record(Scene scene, LoadSceneMode mode) =>
-                SetLines(System.Array.ConvertAll(names, name => AudioClip.Create(name, 132300, 1, 44100, false)));
+            "choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
+            "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles"
+        };
+
+        // Stand-in recordings, silent and long enough to outlast a test's steps.
+        static void Record(Scene scene, LoadSceneMode mode) =>
+            SetLines(System.Array.ConvertAll(Names, name => AudioClip.Create(name, 1323000, 1, 44100, false)));
+
+        [UnityTest]
+        public IEnumerator EachNewLineIsReadOnceUnlessTheChildTurnsItOff()
+        {
             SceneManager.sceneLoaded += Record;
             try
             {
                 yield return OpenPlan(NewPlan());
+                var voice = Source("Voice");
+                void Reads(string line)
+                {
+                    Assert.That(voice.isPlaying, line);
+                    Assert.That(voice.clip.name, Is.EqualTo(line));
+                }
+                Reads("choose-plan");
+                yield return Tap("Plan 2");
+                Reads("count");
+                // The words stay the same, so the line is neither cut off nor started again.
+                voice.Stop();
+                yield return Tap("Answer 1");
+                Assert.That(voice.isPlaying, Is.False, "Choosing a number does not repeat the words");
+                yield return Tap("Listen");
+                Reads("count");
+                yield return Tap("Change plan");
+                Reads("choose-plan");
+                yield return Tap("Plan 2");
+                Reads("count");
+                yield return Tap("Hint");
+                Reads("one-bundle-three-bundles");
+                yield return Tap("Leave");
+                Assert.That(voice.isPlaying, Is.False);
+
+                // Returning, also after a relaunch, reads the waiting words again.
+                yield return OpenPlan(NewPlan().ChoosePlan("three-bundles").Hint());
+                voice = Source("Voice");
+                Reads("one-bundle-three-bundles");
+
+                // Turning it off from Pause silences the frozen line, and is kept.
+                yield return Tap("Pause");
+                yield return Tap("Settings");
+                foreach (var choice in new[] { "150%", "Large", "Turn page" }) yield return Tap(choice);
+                CheckLabels();
+                yield return Tap("Off");
+                yield return Tap("Done");
+                yield return Tap("Resume");
+                Assert.That(voice.isPlaying, Is.False);
+                yield return Tap("Show me");
+                Assert.That(voice.isPlaying, Is.False);
+                yield return Tap("Listen");
+                Reads("answer-three-bundles");
+
+                yield return Launch();
+                yield return Tap("Explore");
+                yield return Tap("Answer");
+                voice = Source("Voice");
+                Assert.That(voice.isPlaying, Is.False, "The choice survives a relaunch");
+                yield return Tap("Pause");
+                yield return Tap("Settings");
+                yield return Tap("Turn page");
+                yield return Tap("On");
+                yield return Tap("Done");
+                yield return Tap("Resume");
+                Assert.That(voice.isPlaying, Is.False, "Only new words are read");
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= Record;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ASilentVoiceLeavesTheForestSoundsAlone()
+        {
+            SceneManager.sceneLoaded += Record;
+            try
+            {
+                var store = new SaveStore(folder, _ => true);
+                store.Load(out var save);
+                save.Preferences.VoiceVolume = 0;
+                Assert.That(store.Save(save));
+                yield return OpenPlan(NewPlan());
+                var board = Object.FindAnyObjectByType<BoardVoice>();
+                Assert.That(Source("Voice").volume, Is.Zero);
+                Assert.That(board.Speaking, Is.False);
+                board.SetVolume(10);
+                Assert.That(board.Speaking);
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= Record;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ListenReadsTheWordsOnTheBoardWithoutCountingAsAHint()
+        {
+            SceneManager.sceneLoaded += Record;
+            try
+            {
+                yield return OpenPlan(NewPlan(), readAloud: false);
                 var voice = Source("Voice");
                 IEnumerator Hear(string line)
                 {
@@ -269,13 +364,9 @@ namespace Zuppi.Exploration.Tests
         [UnityTest]
         public IEnumerator EveryLineHasItsRecordingAndTheForestStepsBackWhileItPlays()
         {
-            yield return OpenPlan(NewPlan());
+            yield return OpenPlan(NewPlan(), readAloud: false);
             var board = Object.FindAnyObjectByType<BoardVoice>();
-            foreach (var line in new[]
-                     {
-                         "choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
-                         "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles"
-                     })
+            foreach (var line in Names)
                 Assert.That(board.Has(line), line);
             for (var i = 0; i < 150; i++) yield return null;
             var river = Source("River");
@@ -332,6 +423,7 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Turn page");
             Assert.That(GameObject.Find("Sounds level"), Is.Null, "No level to choose without sounds");
             Assert.That(GameObject.Find("Voice level"), Is.Null, "No level to choose without recordings");
+            Assert.That(GameObject.Find("Read aloud"), Is.Null, "Nothing to read without recordings");
             Assert.That(GameObject.Find("Music level"), Is.Not.Null);
             CheckLabels();
             yield return Tap("Done");

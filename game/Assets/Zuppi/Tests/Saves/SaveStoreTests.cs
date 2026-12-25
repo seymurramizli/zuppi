@@ -150,11 +150,12 @@ namespace Zuppi.Saves.Tests
             store.Load(out _);
             store.Save(With(Pending()));
             var text = File.ReadAllText(A);
-            var older = System.Text.RegularExpressions.Regex.Replace(text, ",\\s*\"(music|effects|voice)Volume\": \\d", "");
+            var older = System.Text.RegularExpressions.Regex.Replace(text, ",\\s*\"((music|effects|voice)Volume\": \\d|readAloud\": false)", "");
             Assert.That(older, Is.Not.EqualTo(text));
             File.WriteAllText(A, older);
             Assert.That(Store().Load(out var kept), Is.EqualTo(LoadStatus.Loaded));
-            Assert.That(older, Does.Not.Contain("Volume"));
+            Assert.That(older, Does.Not.Contain("Volume").And.Not.Contain("readAloud"));
+            Assert.That(kept.Preferences.ReadAloud, "Reads aloud unless the child chose otherwise");
             Assert.That(kept.Preferences.MusicVolume, Is.EqualTo(Preferences.Default.MusicVolume));
             Assert.That(kept.Preferences.EffectsVolume, Is.EqualTo(Preferences.Default.EffectsVolume));
             Assert.That(kept.Preferences.VoiceVolume, Is.EqualTo(Preferences.Default.VoiceVolume));
@@ -165,6 +166,7 @@ namespace Zuppi.Saves.Tests
         [TestCase("\"effectsVolume\": 3", "\"effectsVolume\": 11")]
         [TestCase("\"musicVolume\": 2", "\"musicVolume\": -1")]
         [TestCase("\"voiceVolume\": 4", "\"voiceVolume\": \"4\"")]
+        [TestCase("\"readAloud\": false", "\"readAloud\": 0")]
         [TestCase("\"cameraSpeed\": 0", "\"cameraSpeed\": 9")]
         [TestCase("\"feedback\": \"OutlineOneGroup\"", "\"feedback\": \"3\"")]
         [TestCase("\"hintStep\": 1", "\"hintStep\": \"1\"")]

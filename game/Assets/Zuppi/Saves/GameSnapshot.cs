@@ -21,10 +21,12 @@ namespace Zuppi.Saves
         public int MusicVolume;
         public int EffectsVolume;
         public int VoiceVolume;
+        // Speak each new line on the board without being asked.
+        public bool ReadAloud;
 
         public static Preferences Default => new Preferences
         {
-            CameraSpeed = 1, MusicVolume = 6, EffectsVolume = 7, VoiceVolume = 10
+            CameraSpeed = 1, MusicVolume = 6, EffectsVolume = 7, VoiceVolume = 10, ReadAloud = true
         };
     }
 

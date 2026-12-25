@@ -105,6 +105,8 @@ namespace Zuppi.Exploration
         {
             open = false;
             voice.Stop();
+            // Coming back to the board reads its words again.
+            line = null;
             Refresh();
         }
 
@@ -146,8 +148,12 @@ namespace Zuppi.Exploration
             }
 
             var words = Spoken(plan, choosing);
-            if (words != line) voice.Stop();
-            line = words;
+            if (words != line)
+            {
+                voice.Stop();
+                line = words;
+                voice.Announce(line);
+            }
             listen.gameObject.SetActive(voice.Has(line));
 
             if (choosing)

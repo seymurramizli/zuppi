@@ -29,7 +29,7 @@ Follow the left trail and watch Zuppi turn toward the fern clearing. Approach th
 
 Sliding off a button cancels the tap. On a gamepad, use the top face button to interact and the right face button to go back.
 
-Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 125% or 150% text, larger controls, three camera speeds and reduced effects. Reduced effects hide the river highlights and remove button fades. Tap **Sound** at the top for separate **Music** and **Sounds** levels. Slide one all the way left to turn it off. Closing Settings returns you to the screen you came from.
+Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 125% or 150% text, larger controls, three camera speeds and reduced effects. Reduced effects hide the river highlights and remove button fades. Tap **Sound** at the top for separate **Music**, **Sounds** and **Voice** levels. Slide one all the way left to turn it off. **Read aloud** speaks each new instruction on the work board. Turn it off to hear only what you ask for with **Listen**. Closing Settings returns you to the screen you came from.
 
 ## Reading guide
 

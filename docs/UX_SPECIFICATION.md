@@ -60,7 +60,7 @@ This is the smaller plan after selecting an answer. Each pair of brackets in the
 1. Show two board thumbnails with the exact bundle layouts. After selection, let the child change plans until a submission, hint or demonstration. Freeze exploration controls while the board is open.
 2. Selecting a number highlights it with a raised border and a spoken selection label. Save correctness feedback for **Check**. Enable that action only after a choice. Tapping another number changes the choice.
 3. On a wrong submission, clear the selection, keep the planks visible and offer the relevant cue from the [learning rules](LEARNING_ARCHITECTURE.md#deterministic-evaluation). Let the child try again, request a hint, see a demonstration or leave. Use no alarm, red cross or countdown.
-4. **Hint** first outlines one bundle, then shows the repeated addition. The last hint can be replayed. **Show me** is available as soon as the child picks a plan. It shows the completed example, keeps all groups visible and enables **Build** with the same reward. **Listen** repeats the displayed instruction without counting as a hint.
+4. **Hint** first outlines one bundle, then shows the repeated addition. The last hint can be replayed. **Show me** is available as soon as the child picks a plan. It shows the completed example, keeps all groups visible and enables **Build** with the same reward. Each new instruction is read aloud once as it appears. Choosing a number does not repeat it. **Listen** repeats it at any time. Neither counts as a hint.
 5. After resolution, replace answers with the equation and a short explanation such as “Three planks here and three more make six.” Retain Back and Pause. Build first records completion and the reward together, then opens the bridge and plays the optional celebration.
 
 ## Settings and interruptions
@@ -68,7 +68,7 @@ This is the smaller plan after selecting an answer. Each pair of brackets in the
 | Preference | Behavior to verify |
 | --- | --- |
 | Text size and subtitles | Start with subtitles on. Test 100%, 125% and 150% text. Reflow labels, allow extra lines and keep essential controls reachable |
-| Sound | Independent music, effects and voice sliders including zero. Replay on request. Written instructions, picture cues and feedback work with all three muted. The levels share a second Settings page. Effects are named **Sounds** there because **Effects** already means visual effects. A level is hidden while there is nothing to hear |
+| Sound | Independent music, effects and voice sliders including zero. **Read aloud** is on at first, because a child who cannot read yet may never find **Listen**. Off keeps the voice for **Listen** only. Written instructions, picture cues and feedback work with all three muted. The levels share a second Settings page. Effects are named **Sounds** there because **Effects** already means visual effects. A level is hidden while there is nothing to hear |
 | Reduced motion and effects | Independent toggles. Replace camera flourishes, bouncing hints, particles and the build sequence with still highlights and the finished deck. Preserve ordinary locomotion and a steady follow camera |
 | Simplified display | Suppress ambient callouts and decorative movement. Keep one objective, the current verb, pause, help and essential feedback |
 | Controls | Larger targets, camera sensitivity, recenter and the assisted navigation trial. Settings are reachable from the first screen and Pause |
@@ -94,4 +94,4 @@ Proposed starting values use logical units. Calibrate them against physical devi
 - With sound muted, reduced effects and simplified display, find the keeper, uncover the stack, leave after a hint, reopen, finish with Show me and cross. Repeat without hints and compare the reward.
 - Test the discovery-first route and a full lap without accepting. Observe whether the player finds the path, can explain the next action and can leave the board without coaching. With appropriate parent permission, test comprehension and comfort with children of different reading and motor abilities. Record design issues without personal identifiers or recordings.
 
-**History** · 24 December 2026 added New adventure. 0.1 covers the proposed mission flow, accessible interaction and recovery.
+**History** · 25 December 2026 added Read aloud. 24 December 2026 added New adventure. 0.1 covers the proposed mission flow, accessible interaction and recovery.

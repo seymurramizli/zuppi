@@ -110,7 +110,7 @@ namespace Zuppi.Exploration
                 {
                     save.Preferences = chosen;
                     return save;
-                }), music ? HearMusic : null, sounds ? HearSounds : null, voice.HasLines ? HearVoice : null);
+                }), music ? HearMusic : null, sounds ? HearSounds : null, voice.HasLines ? HearVoice : null, voice.ReadAloud);
             if (sounds) sounds.Bind(saved.Preferences.EffectsVolume);
             if (music) music.Bind(saved.Preferences.MusicVolume);
             voice.SetVolume(saved.Preferences.VoiceVolume);

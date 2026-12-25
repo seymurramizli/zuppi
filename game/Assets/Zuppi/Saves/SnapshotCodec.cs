@@ -44,6 +44,7 @@ namespace Zuppi.Saves
                 json.WriteNumber("musicVolume", snapshot.Preferences.MusicVolume);
                 json.WriteNumber("effectsVolume", snapshot.Preferences.EffectsVolume);
                 json.WriteNumber("voiceVolume", snapshot.Preferences.VoiceVolume);
+                json.WriteBoolean("readAloud", snapshot.Preferences.ReadAloud);
                 json.WriteEndObject();
 
                 var bridge = snapshot.Bridge;
@@ -114,7 +115,9 @@ namespace Zuppi.Saves
                     ReducedEffects = preferences.GetProperty("reducedEffects").GetBoolean(),
                     MusicVolume = Volume(preferences, "musicVolume", Preferences.Default.MusicVolume),
                     EffectsVolume = Volume(preferences, "effectsVolume", Preferences.Default.EffectsVolume),
-                    VoiceVolume = Volume(preferences, "voiceVolume", Preferences.Default.VoiceVolume)
+                    VoiceVolume = Volume(preferences, "voiceVolume", Preferences.Default.VoiceVolume),
+                    // Saves from before this choice start with it on, as a new game does.
+                    ReadAloud = preferences.TryGetProperty("readAloud", out var aloud) ? aloud.GetBoolean() : Preferences.Default.ReadAloud
                 };
 
                 var mission = root.GetProperty("mission");

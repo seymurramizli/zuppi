@@ -52,6 +52,9 @@ namespace Zuppi.Exploration
         [SerializeField] SoundRow music;
         [SerializeField] SoundRow sounds;
         [SerializeField] SoundRow voice;
+        [SerializeField] GameObject readAloudRow;
+        // On, then Off.
+        [SerializeField] TrailButton[] readAloud;
         [SerializeField] Renderer[] ripples;
 
         static readonly int Still = Shader.PropertyToID("_ForestStill");
@@ -77,6 +80,7 @@ namespace Zuppi.Exploration
             turnPage && turnPageLabel && displayRows != null && displayRows.Length > 0 &&
             Array.TrueForAll(displayRows, row => row) &&
             music != null && music.Ready && sounds != null && sounds.Ready && voice != null && voice.Ready &&
+            readAloudRow && Valid(readAloud, 2) &&
             ripples != null && ripples.Length > 0 && Array.TrueForAll(ripples, ripple => ripple);
 
         static bool Valid(TrailButton[] row, int count) => row != null && row.Length == count &&
@@ -84,7 +88,7 @@ namespace Zuppi.Exploration
 
         public void Bind(RectTransform area, DragSurface stick, Transform[] fixedLayouts, Action<bool> show,
             Preferences saved, Action<Preferences> keep,
-            Action<int> hearMusic, Action<int> hearSounds, Action<int> hearVoice)
+            Action<int> hearMusic, Action<int> hearSounds, Action<int> hearVoice, Action<bool> readLines)
         {
             movement = stick;
             reserved = fixedLayouts;
@@ -145,6 +149,12 @@ namespace Zuppi.Exploration
                 }
                 Keep();
             });
+            ChoiceRow.Bind(readAloud, saved.ReadAloud ? 0 : 1, index =>
+            {
+                chosen.ReadAloud = index == 0;
+                readLines(chosen.ReadAloud);
+                Keep();
+            });
             bound = true;
 
             music.Bind(saved.MusicVolume, hearMusic, volume =>
@@ -173,6 +183,7 @@ namespace Zuppi.Exploration
             turnPageLabel.text = toSound ? "Display" : "Sound";
             foreach (var row in displayRows) row.SetActive(!toSound);
             foreach (var level in new[] { music, sounds, voice }) level.row.SetActive(toSound && level.Hear != null);
+            readAloudRow.SetActive(toSound && voice.Hear != null);
         }
 
         public void Show(bool visible)

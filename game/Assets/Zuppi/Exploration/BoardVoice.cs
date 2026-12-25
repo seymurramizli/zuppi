@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Zuppi.Exploration
 {
-    // Reads the board's instruction aloud when a child asks. Lines without a recording stay as text.
+    // Reads the board's instructions aloud. Lines without a recording stay as text.
     public sealed class BoardVoice : MonoBehaviour
     {
         // How far music and forest sounds step back while someone speaks.
@@ -15,11 +15,13 @@ namespace Zuppi.Exploration
 
         float level;
         bool held;
+        bool readsAloud;
         bool sampling;
 
         public bool Ready => source && lines != null && Array.TrueForAll(lines, line => line);
         public bool HasLines => Ready && lines.Length > 0;
-        public bool Speaking => source && source.isPlaying;
+        // At level 0 nobody hears a line, so nothing needs to step back for it.
+        public bool Speaking => source && source.isPlaying && level > 0;
 
         public bool Has(string line) => HasLines && Find(line);
 
@@ -36,6 +38,19 @@ namespace Zuppi.Exploration
             if (held || !Has(line)) return;
             source.clip = Find(line);
             source.Play();
+        }
+
+        // Speaks a line that has just appeared, unless the child prefers to ask with Listen.
+        public void Announce(string line)
+        {
+            if (readsAloud) Say(line);
+        }
+
+        public void ReadAloud(bool on)
+        {
+            readsAloud = on;
+            // A line frozen by Pause must not carry on after this is turned off.
+            if (!on) Stop();
         }
 
         public void Stop()

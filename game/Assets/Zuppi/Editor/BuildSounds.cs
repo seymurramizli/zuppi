@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Zuppi.Exploration;
 
-// Places the forest's sounds and their level in Settings.
+// Places the forest's sounds, their levels and the Read aloud choice in Settings.
 // Safe to run again. It replaces only the objects it made.
 public static class BuildSounds
 {
@@ -168,12 +168,12 @@ public static class BuildSounds
         return source;
     }
 
-    // Settings has a page for the display and controls, and one for the three sound levels.
+    // Settings has a page for the display and controls, and one for sound.
     static void Levels(ForestWalk walk)
     {
         var panel = (RectTransform)walk.transform.Find("Explorer HUD/Safe area/Forest settings/Preferences");
         var settings = walk.GetComponent<ForestSettings>();
-        foreach (var name in new[] { "Music", "Sounds", "Voice" }) BuildMission.Remove(panel, name);
+        foreach (var name in new[] { "Music", "Sounds", "Voice", "Read aloud" }) BuildMission.Remove(panel, name);
         const float gap = 126;
         panel.sizeDelta = new Vector2(922, 660);
         var heading = (RectTransform)panel.Find("Heading");
@@ -196,6 +196,32 @@ public static class BuildSounds
         Level(panel, data.FindProperty("music"), "Music", 1 * gap, 6);
         Level(panel, data.FindProperty("sounds"), "Sounds", 0, 7);
         Level(panel, data.FindProperty("voice"), "Voice", -1 * gap, 10);
+        data.ApplyModifiedPropertiesWithoutUndo();
+        ReadAloud(panel, settings, -2 * gap);
+    }
+
+    static void ReadAloud(RectTransform panel, ForestSettings settings, float y)
+    {
+        var row = Object.Instantiate(panel.Find("Effects").gameObject, panel).transform;
+        row.name = "Read aloud";
+        ((RectTransform)row).anchoredPosition = new Vector2(0, y);
+        row.Find("Name").GetComponent<Text>().text = "Read aloud";
+        TrailButton Choice(string from, string to)
+        {
+            var button = row.Find(from).GetComponent<TrailButton>();
+            button.name = to;
+            button.GetComponentInChildren<Text>(true).text = to;
+            return button;
+        }
+
+        TrailButton on = Choice("Full", "On"), off = Choice("Reduced", "Off");
+        row.gameObject.SetActive(false);
+        var data = new SerializedObject(settings);
+        data.FindProperty("readAloudRow").objectReferenceValue = row.gameObject;
+        var choices = data.FindProperty("readAloud");
+        choices.arraySize = 2;
+        choices.GetArrayElementAtIndex(0).objectReferenceValue = on;
+        choices.GetArrayElementAtIndex(1).objectReferenceValue = off;
         data.ApplyModifiedPropertiesWithoutUndo();
     }
 
