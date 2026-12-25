@@ -6,7 +6,7 @@
 
 ## Where we are
 
-- A child can choose an explorer, help the keeper, uncover the planks, plan the bridge, build it, cross and keep one backpack patch. The adventure, avatar and settings survive a relaunch. This passes in the Editor. The creator completed the two-bundle plan and crossed on the Galaxy S25 FE. On 25 December the finished adventure, avatar and settings survived an app update and relaunch there. The creator then used **New adventure** and finished the three-bundle plan with guided help. Relaunch halfway through a plan is unverified.
+- A child can choose an explorer, help the keeper, uncover the planks, plan the bridge, build it, cross and keep one backpack patch. The adventure, avatar and settings survive a relaunch. This passes in the Editor. The creator completed the two-bundle plan and crossed on the Galaxy S25 FE. On 25 December the finished adventure, avatar and settings survived an app update and relaunch there. The creator then used **New adventure** and finished the three-bundle plan with guided help. The creator also confirmed reopening halfway through a plan, playing in airplane mode and turning between both landscape rotations there.
 - The first Git checkout passed the Editor suites. See the backlog for evidence. The first phone run held 60 FPS for 90 seconds. Comfort and long sessions remain unverified.
 - The forest has recorded nature sounds and a harp tune, with separate levels in Settings. The creator found the first, calculated sounds too artificial, so they were replaced. The creator finds the new ones natural. They also passed the creator's check on the Galaxy S25 FE's speaker and headphones.
 - The creator approved the [new forest and characters](art/reviews/v03/README.md) on 24 December 2026. Editable sources live in [art/source](../art/source/).
@@ -16,7 +16,7 @@
 
 | Priority | Next action |
 | --- | --- |
-| Device | On the Galaxy S25 FE, reopen the app halfway through a plan, play in airplane mode and try both landscape rotations. Find a slower phone to compare. |
+| Device | Walk the rest of the [recovery matrix](MVP_BACKLOG.md#recovery-matrix) on the Galaxy S25 FE. The game turns only when the phone's Auto rotate is on. Find a slower phone to compare. |
 | Visual | The creator accepted the [mission views](art/reviews/v04/README.md) on 24 December 2026. Keep the walking controls and turning as they are, by the creator's choice. |
 | **Sound, start here** | The [recorded sounds and harp tune](../art/source/Sound/ASSET.md) passed the creator's listening checks. The board now reads each new instruction aloud in a [prototype computer voice](../art/source/Voice/ASSET.md), and **Listen** repeats it. **Read aloud** in Settings turns this off. The creator chose the voice, Amy, and heard it on the Galaxy S25 FE on 25 December. To hear every line, choose **New adventure** on Pause. Next, an educator approves the wording. Record provenance for every sound. Keep every instruction usable without sound. |
 | Gameplay | Ask a child to play the mission, then continue with E01. Use **New adventure** between children. |
