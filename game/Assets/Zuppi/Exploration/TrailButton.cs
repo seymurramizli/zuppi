@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -10,10 +11,16 @@ namespace Zuppi.Exploration
     public sealed class TrailButton : Button
     {
         int? owner;
+        float restsUntil;
+
+        public bool Resting => Time.unscaledTime < restsUntil;
+
+        // Ignores presses for longer than the gap in a double tap, so the second tap does not count.
+        public void Rest() => restsUntil = Time.unscaledTime + 0.5f;
 
         public override void OnPointerDown(PointerEventData data)
         {
-            if (owner.HasValue || data.button != PointerEventData.InputButton.Left || !IsInteractable()) return;
+            if (Resting || owner.HasValue || data.button != PointerEventData.InputButton.Left || !IsInteractable()) return;
             owner = data.pointerId;
             base.OnPointerDown(data);
         }
@@ -34,7 +41,7 @@ namespace Zuppi.Exploration
             owner = null;
             // The UI module can deliver a click for a system-cancelled touch.
             if (data is ExtendedPointerEventData pointer && pointer.control?.parent is TouchControl touch &&
-                touch.phase.ReadValue() != TouchPhase.Ended) return;
+                touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Ended) return;
             base.OnPointerClick(data);
         }
 

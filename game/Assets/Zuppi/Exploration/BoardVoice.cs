@@ -18,14 +18,14 @@ namespace Zuppi.Exploration
         bool readsAloud;
         bool sampling;
 
-        public bool Ready => source && lines != null && Array.TrueForAll(lines, line => line);
-        public bool HasLines => Ready && lines.Length > 0;
+        public bool Ready => source && lines != null;
+        public bool HasLines => Ready && Array.Exists(lines, clip => clip);
         // At level 0 nobody hears a line, so nothing needs to step back for it.
         public bool Speaking => source && source.isPlaying && level > 0;
 
         public bool Has(string line) => HasLines && Find(line);
 
-        AudioClip Find(string line) => Array.Find(lines, clip => clip.name == line);
+        AudioClip Find(string line) => Array.Find(lines, clip => clip && clip.name == line);
 
         public void SetVolume(int volume)
         {
@@ -62,7 +62,7 @@ namespace Zuppi.Exploration
         public void Sample()
         {
             sampling = true;
-            source.clip = lines[0];
+            source.clip = Array.Find(lines, clip => clip);
             source.Play();
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 
 namespace Zuppi.Saves
 {
@@ -13,15 +14,24 @@ namespace Zuppi.Saves
 
         readonly string folder;
         readonly Func<GameSnapshot, bool> valid;
+        readonly Func<GameSnapshot, bool> supported;
+        // What each slot held when it was last read or written here. Null when it was absent.
+        readonly byte[][] seen = new byte[2][];
         long generation;
         int target;
+        int? blockedSlot;
         bool open;
 
-        public SaveStore(string folder, Func<GameSnapshot, bool> valid)
+        // A save is supported when this version has the content it was made with.
+        public SaveStore(string folder, Func<GameSnapshot, bool> valid, Func<GameSnapshot, bool> supported = null)
         {
             this.folder = folder;
             this.valid = valid;
+            this.supported = supported ?? (_ => true);
         }
+
+        // A different adventure appeared after launch, as when storage was not ready. Loading again opens it.
+        public bool Replaced { get; private set; }
 
         string Slot(int index) => Path.Combine(folder, Slots[index]);
 
@@ -31,14 +41,18 @@ namespace Zuppi.Saves
             open = false;
             generation = 0;
             target = 0;
-            int found = 0, damaged = 0;
+            var damaged = false;
+            var newer = false;
+            blockedSlot = null;
+            Replaced = false;
             for (var i = 0; i < Slots.Length; i++)
             {
-                if (!File.Exists(Slot(i))) continue;
-                found++;
                 try
                 {
-                    var candidate = SnapshotCodec.Read(File.ReadAllBytes(Slot(i)));
+                    seen[i] = Contents(i);
+                    if (seen[i] == null) continue;
+                    var candidate = SnapshotCodec.Read(seen[i]);
+                    if (!supported(candidate)) throw new NewerSaveException();
                     if (!valid(candidate)) throw new FormatException("Inconsistent save.");
                     if (candidate.Generation <= generation) continue;
                     generation = candidate.Generation;
@@ -47,19 +61,49 @@ namespace Zuppi.Saves
                 }
                 catch (FormatException)
                 {
-                    damaged++;
+                    damaged = true;
                 }
-                catch (Exception problem) when (problem is NewerSaveException || IsStorage(problem))
+                catch (NewerSaveException)
                 {
-                    // Never write over data this version cannot understand or reach.
-                    snapshot = GameSnapshot.New;
-                    return LoadStatus.Unreadable;
+                    newer = true;
+                }
+                catch (Exception problem) when (IsStorage(problem))
+                {
+                    blockedSlot = i;
                 }
             }
-            if (found > 0 && damaged == found) return LoadStatus.Unreadable;
+            // Never write over data this version cannot understand, or when nothing could be read.
+            if (newer || generation == 0 && (damaged || blockedSlot.HasValue))
+            {
+                snapshot = GameSnapshot.New;
+                return LoadStatus.Unreadable;
+            }
             open = true;
-            return found == 0 ? LoadStatus.FirstLaunch : damaged > 0 ? LoadStatus.Recovered : LoadStatus.Loaded;
+            if (generation == 0) return LoadStatus.FirstLaunch;
+            if (blockedSlot.HasValue)
+            {
+                // Leave the blocked file alone. It may be one save ahead, so count past it.
+                target = 1 - blockedSlot.Value;
+                generation++;
+            }
+            return damaged || blockedSlot.HasValue ? LoadStatus.Recovered : LoadStatus.Loaded;
         }
+
+        // Opens the file instead of asking whether it exists, because blocked storage also answers no.
+        byte[] Contents(int index)
+        {
+            try
+            {
+                return File.ReadAllBytes(Slot(index));
+            }
+            catch (Exception problem) when (problem is FileNotFoundException || problem is DirectoryNotFoundException)
+            {
+                return null;
+            }
+        }
+
+        // Keeps the files as they are for the rest of the session.
+        public void Protect() => open = false;
 
         // Returns false when the device could not store the snapshot. The previous save stays in place.
         public bool Save(GameSnapshot snapshot)
@@ -68,24 +112,37 @@ namespace Zuppi.Saves
             snapshot.Generation = generation + 1;
             try
             {
+                var empty = false;
+                for (var i = 0; i < Slots.Length; i++)
+                {
+                    if (i == blockedSlot) continue;
+                    var now = Contents(i);
+                    if (i == target) empty = now == null;
+                    if (now == null || seen[i] != null && now.SequenceEqual(seen[i])) continue;
+                    Replaced = true;
+                    return false;
+                }
                 Directory.CreateDirectory(folder);
                 var draft = Path.Combine(folder, Draft);
+                var bytes = SnapshotCodec.Write(snapshot);
                 using (var file = new FileStream(draft, FileMode.Create, FileAccess.Write))
                 {
-                    var bytes = SnapshotCodec.Write(snapshot);
                     file.Write(bytes, 0, bytes.Length);
                     file.Flush(true);
                 }
                 if (!valid(SnapshotCodec.Read(File.ReadAllBytes(draft)))) return false;
-                if (File.Exists(Slot(target))) File.Replace(draft, Slot(target), null);
-                else File.Move(draft, Slot(target));
+                // Moving fails if a file has appeared in the empty slot since the check above.
+                if (empty) File.Move(draft, Slot(target));
+                else File.Replace(draft, Slot(target), null);
+                seen[target] = bytes;
             }
             catch (Exception problem) when (problem is FormatException || IsStorage(problem))
             {
                 return false;
             }
             generation++;
-            target = 1 - target;
+            // With one slot blocked, keep using the other.
+            if (blockedSlot != 1 - target) target = 1 - target;
             return true;
         }
 

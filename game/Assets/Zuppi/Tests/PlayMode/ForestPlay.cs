@@ -145,8 +145,14 @@ namespace Zuppi.Exploration.Tests
 
         protected IEnumerator Tap(string name)
         {
+            var button = GameObject.Find(name).GetComponentInParent<TrailButton>();
+            if (button) yield return new WaitUntil(() => !button.Resting);
+            yield return TapAt(Center(name));
+        }
+
+        protected IEnumerator TapAt(Vector2 position)
+        {
             screen ??= InputSystem.AddDevice<Touchscreen>();
-            var position = Center(name);
             Touch(3, TouchPhase.Began, position);
             yield return null;
             Touch(3, TouchPhase.Ended, position);

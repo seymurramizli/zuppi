@@ -248,13 +248,16 @@ namespace Zuppi.Exploration
             paused = true;
             if (confirm.Open) confirm.Dismiss();
             settings.Show(false);
+            story.Flush();
             UpdatePanels();
         }
 
         void Resume()
         {
             paused = false;
+            // Sound starts again first, so the child hears what a late save brings.
             UpdatePanels();
+            story.Return();
         }
 
         // Back always keeps the adventure. Only the second button gives it up.
@@ -267,13 +270,14 @@ namespace Zuppi.Exploration
 
         void StartOver()
         {
-            if (!story.Journal.StartOver())
+            // When another adventure has come back, trying again cannot help. Open that one.
+            if (!story.Journal.StartOver() && !story.Journal.Replaced)
             {
                 confirm.Ask("New adventure", "We couldn't save yet. Your adventure is safe.",
                     "Try\nagain", StartOver, "Keep\nmine", null);
                 return;
             }
-            // Reopen the forest from the new save, as a first launch does. Ignore input until then.
+            // Reopen the forest from the save, as a launch does. Ignore input until then.
             ready = false;
             enabled = false;
             SceneManager.LoadScene(gameObject.scene.buildIndex);

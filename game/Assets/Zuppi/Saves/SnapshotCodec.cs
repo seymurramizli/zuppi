@@ -8,12 +8,15 @@ using Zuppi.Rules.Learning;
 namespace Zuppi.Saves
 {
     // The file came from a later version of the game. Keep it untouched.
+    // The save needs a different version of the game or its content.
     public sealed class NewerSaveException : Exception { }
 
     // Fields are read and written by hand so an ahead-of-time phone build needs no reflection.
     public static class SnapshotCodec
     {
         public const int Version = 1;
+        // Far beyond real play. A larger number would leave no room for the next save.
+        const long LastGeneration = long.MaxValue / 2;
 
         public static byte[] Write(GameSnapshot snapshot)
         {
@@ -94,7 +97,7 @@ namespace Zuppi.Saves
                     Generation = root.GetProperty("generation").GetInt64(),
                     Landmark = root.GetProperty("landmark").GetString()
                 };
-                if (snapshot.Generation < 1) throw new FormatException("Invalid generation.");
+                if (snapshot.Generation < 1 || snapshot.Generation > LastGeneration) throw new FormatException("Invalid generation.");
 
                 var avatar = root.GetProperty("avatar");
                 if (avatar.ValueKind != JsonValueKind.Null)
@@ -148,6 +151,9 @@ namespace Zuppi.Saves
                         Outcome = Named<Outcome>(activity.GetProperty("outcome"))
                     };
                 }
+                // Another version's content has a name and a revision. Anything else is damage.
+                if (string.IsNullOrEmpty(snapshot.Bridge.MissionId) || snapshot.Bridge.Activity is { } saved &&
+                    (string.IsNullOrEmpty(saved.ActivityId) || saved.Revision < 1)) throw new FormatException("Invalid mission.");
                 return snapshot;
             }
             catch (Exception problem) when (problem is JsonException || problem is KeyNotFoundException ||

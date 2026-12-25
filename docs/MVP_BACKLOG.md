@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.11 · First milestone · Repair the Bridge**
+**Draft 0.13 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -25,6 +25,7 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 - **New adventure** — Pause now offers a [fresh start](UX_SPECIFICATION.md#settings-and-interruptions) after a confirmation. It resets the explorer, mission, place and patch and keeps the settings. Two new [mission tests](../game/Assets/Zuppi/Tests/PlayMode/BridgeMissionTests.cs) cover keeping the adventure with the button, Escape or by leaving the app, a double tap, large text and controls in an inset screen, relaunch, playing the mission again and a failed save. A copy of the project passed 34/34 Play Mode and 58/58 Edit Mode tests in Unity 6000.7.1f1 on macOS. On 25 December 2026 the creator started a new adventure on the Galaxy S25 FE. The save read afterwards held a different explorer, the same settings, the three-bundle plan finished with guided help and one patch. No errors were logged. Its failed-save message is untested on the phone.
 - **Read aloud** — The creator played the mission without noticing the voice, so the board now reads each new instruction by itself. **Listen** repeats it and Settings can turn it off. [Sound tests](../game/Assets/Zuppi/Tests/PlayMode/ForestSoundTests.cs) cover every kind of change, no repeat on choosing a number, returning, relaunch, Off, On and a silent voice. A copy of the project passed 36/36 Play Mode and 59/59 Edit Mode tests in Unity 6000.7.1f1 on macOS on 25 December 2026. The update kept the save on the Galaxy S25 FE, and the creator then heard the voice there. Whether every line was heard on the phone is not recorded.
 - **Wording** — An [AI review in the role of a teacher](educator-review/ai-review.md) on 25 December 2026 led to clearer words for a wrong answer and the second hint, with new recordings. A speech recognizer heard all three correctly. The creator then heard the new lines on the Galaxy S25 FE. The activity's revision stays at 1, because its numbers, hints and scoring are the same and saved plans still open. A copy of the project passed 36/36 Play Mode and 59/59 Edit Mode tests in Unity 6000.7.1f1 on macOS. Review by a human educator remains open under E01.
+- **Code review** — Codex (`gpt-6.3-astra`, high) reviewed the mission and saves on 25 December 2026. Seven of its nine findings are fixed: a double tap on the smaller plan could show the answer or use a hint, a change waiting to be saved was lost on leaving the app, blocked or returning storage and another activity version could cost a saved adventure, one blocked slot stopped the other from opening, an impossible save number stopped saving, and a missing plan or voice line could stop the game. New [save](../game/Assets/Zuppi/Tests/Saves/SaveStoreTests.cs), [mission](../game/Assets/Zuppi/Tests/PlayMode/BridgeMissionTests.cs) and [sound](../game/Assets/Zuppi/Tests/PlayMode/ForestSoundTests.cs) tests cover them. A copy of the project passed 48/48 Play Mode and 70/70 Edit Mode tests in Unity 6000.7.1f1 on macOS. Codex checked the fixes twice more. Its last two small points were fixed and tested but not reviewed again. Open: Unity's bundled source suggests a failed flush to storage may go unreported on Android, which is untested. Repeated names inside a save file are not rejected, because the game never writes them. The fixes are not yet on the phone.
 - **Next** — Walk the [recovery matrix](#recovery-matrix) on the Galaxy S25 FE. Relaunch halfway through a plan and airplane mode are done. Then E01.
 
 ## Priorities and dependencies
@@ -104,6 +105,7 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.13** — Recorded the code review and its fixes.
 - **0.12** — Recorded New adventure and Read aloud.
 - **0.11** — Recorded the forest sounds, tune, sound levels and Listen button.
 - **0.10** — Recorded the picker pictures, local saves and the connected bridge mission.

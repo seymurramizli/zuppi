@@ -8,6 +8,8 @@ namespace Zuppi.Exploration
     // Shows the current plan and reports taps. All scoring stays in the learning rules.
     public sealed class PlanBoard : MonoBehaviour
     {
+        enum Face { Closed, Choosing, Solving, Solved }
+
         [Serializable]
         class PlanChoice
         {
@@ -52,6 +54,7 @@ namespace Zuppi.Exploration
         // Names the spoken version of the words on the board.
         string line;
         bool changing;
+        Face face;
         bool open;
         bool allowed = true;
 
@@ -104,6 +107,7 @@ namespace Zuppi.Exploration
         public void Hide()
         {
             open = false;
+            face = Face.Closed;
             voice.Stop();
             // Coming back to the board reads its words again.
             line = null;
@@ -112,8 +116,22 @@ namespace Zuppi.Exploration
 
         public void Allow(bool visible)
         {
+            if (visible && !allowed) Rest();
             allowed = visible;
             Refresh();
+        }
+
+        void Turn(Face next)
+        {
+            if (face == next) return;
+            face = next;
+            Rest();
+        }
+
+        // Buttons can appear where the last tap landed.
+        void Rest()
+        {
+            foreach (var button in panel.GetComponentsInChildren<TrailButton>(true)) button.Rest();
         }
 
         void Refresh() => panel.SetActive(open && allowed);
@@ -123,6 +141,7 @@ namespace Zuppi.Exploration
             var plan = session.Plan;
             var choosing = plan == null || changing && session.CanChangePlan;
             var solving = !choosing && !session.Resolved;
+            Turn(choosing ? Face.Choosing : solving ? Face.Solving : Face.Solved);
             for (var i = 0; i < plans.Length; i++)
             {
                 plans[i].button.gameObject.SetActive(choosing);

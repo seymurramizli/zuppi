@@ -61,7 +61,7 @@ namespace Zuppi.Rules
         public BridgeSession Uncover() => View == BridgeView.Forest && !Mission.FoundStack
             ? new BridgeSession(Mission.Uncover(), BridgeView.Forest) : this;
 
-        static bool Supports(EqualGroupsDefinition definition) =>
+        public static bool Supports(EqualGroupsDefinition definition) =>
             definition != null && definition.ActivityId == ActivityId && definition.Revision == Revision &&
             definition.Plans.Count == 2 && definition.Plans[0].Level == 1 && definition.Plans[1].Level == 2;
 
@@ -90,6 +90,11 @@ namespace Zuppi.Rules
             if (!CanBuild) return this;
             return new BridgeSession(Mission.Build(Activity.Resolved), BridgeView.Forest, Activity);
         }
+
+        // Says whether this version has the content a saved mission was made with.
+        public static bool Supports(BridgeRecord record) => record.MissionId == BridgeMission.Id &&
+            (!record.Activity.HasValue || record.Activity.Value.ActivityId == ActivityId &&
+            record.Activity.Value.Revision == Revision);
 
         public static bool TryResume(EqualGroupsDefinition definition, BridgeRecord record, out BridgeSession session)
         {

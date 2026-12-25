@@ -1,9 +1,11 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Zuppi.Rules;
 using Zuppi.Rules.Learning;
 
@@ -25,13 +27,45 @@ namespace Zuppi.Saves.Tests
         public void Clean()
         {
             if (File.Exists(folder)) File.Delete(folder);
-            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            if (!Directory.Exists(folder)) return;
+            Allow(folder);
+            Directory.Delete(folder, true);
         }
 
         static string Bundled => Path.Combine(Application.dataPath, "Zuppi", "Content", "equal-groups.json");
         string A => Path.Combine(folder, "zuppi-save-a.json");
         string B => Path.Combine(folder, "zuppi-save-b.json");
-        SaveStore Store() => new SaveStore(folder, save => BridgeSession.TryResume(definition, save.Bridge, out _));
+        SaveStore Store() => new SaveStore(folder, save => BridgeSession.TryResume(definition, save.Bridge, out _),
+            save => BridgeSession.Supports(save.Bridge));
+
+        static void Block(string path) => Mode("000", path);
+        static void Allow(string path) => Mode("755", path);
+
+        static void Mode(string mode, string path)
+        {
+            if (Application.platform == RuntimePlatform.WindowsEditor) return;
+            using var change = Process.Start(new ProcessStartInfo("/bin/chmod", $"{mode} \"{path}\"") { UseShellExecute = false });
+            change.WaitForExit();
+            Assert.That(change.ExitCode, Is.Zero);
+        }
+
+        // Fills both slots. The newer one is B, with an unfinished plan.
+        void PlayTwice()
+        {
+            var store = Store();
+            store.Load(out _);
+            Assert.That(store.Save(With(new BridgeSession().Uncover())));
+            Assert.That(store.Save(With(Pending())));
+        }
+
+        static string Edit(string file, string original, string altered)
+        {
+            var text = File.ReadAllText(file);
+            var changed = text.Replace(original, altered);
+            Assert.That(changed, Is.Not.EqualTo(text));
+            File.WriteAllText(file, changed);
+            return changed;
+        }
 
         static GameSnapshot With(BridgeSession session) => new GameSnapshot
         {
@@ -179,6 +213,122 @@ namespace Zuppi.Saves.Tests
             var changed = text.Replace(original, altered);
             Assert.That(changed, Is.Not.EqualTo(text));
             Assert.That(() => SnapshotCodec.Read(Encoding.UTF8.GetBytes(changed)), Throws.TypeOf<FormatException>());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ASaveFromAnotherActivityVersionIsNeverReplaced(bool newest)
+        {
+            PlayTwice();
+            // The other slot also needs an activity, so that either can be the unsupported one.
+            var store = Store();
+            store.Load(out var latest);
+            Assert.That(store.Save(latest));
+            var odd = newest ? A : B;
+            var kept = Edit(odd, "\"revision\": 1", "\"revision\": 2");
+            var other = File.ReadAllText(newest ? B : A);
+            var again = Store();
+            Assert.That(again.Load(out var fresh), Is.EqualTo(LoadStatus.Unreadable));
+            Assert.That(again.Save(fresh), Is.False);
+            Assert.That(File.ReadAllText(odd), Is.EqualTo(kept));
+            Assert.That(File.ReadAllText(newest ? B : A), Is.EqualTo(other));
+        }
+
+        [Test, UnityPlatform(RuntimePlatform.OSXEditor, RuntimePlatform.LinuxEditor)]
+        public void ABlockedFolderIsNotAFirstLaunch()
+        {
+            PlayTwice();
+            string a = File.ReadAllText(A), b = File.ReadAllText(B);
+            Block(folder);
+            var store = Store();
+            Assert.That(store.Load(out var fresh), Is.EqualTo(LoadStatus.Unreadable));
+            Allow(folder);
+            Assert.That(store.Save(fresh), Is.False);
+            Assert.That(File.ReadAllText(A), Is.EqualTo(a));
+            Assert.That(File.ReadAllText(B), Is.EqualTo(b));
+            Assert.That(Store().Load(out var back), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(back.Bridge.Activity.Value.Selection, Is.EqualTo(12));
+        }
+
+        [Test]
+        public void AnAdventureThatComesBackAfterLaunchIsNotReplaced()
+        {
+            PlayTwice();
+            string a = File.ReadAllText(A), b = File.ReadAllText(B);
+            // Storage that is not mounted looks empty.
+            Directory.Move(folder, folder + "-away");
+            var store = Store();
+            Assert.That(store.Load(out var fresh), Is.EqualTo(LoadStatus.FirstLaunch));
+            Directory.Move(folder + "-away", folder);
+            Assert.That(store.Save(fresh), Is.False);
+            Assert.That(store.Save(fresh), Is.False);
+            Assert.That(store.Replaced);
+            Assert.That(File.ReadAllText(A), Is.EqualTo(a));
+            Assert.That(File.ReadAllText(B), Is.EqualTo(b));
+        }
+
+        [Test]
+        public void AnAdventureThatComesBackAfterNewSavesIsNotReplaced()
+        {
+            PlayTwice();
+            string a = File.ReadAllText(A), b = File.ReadAllText(B), away = folder + "-away";
+            Directory.Move(folder, away);
+            var store = Store();
+            store.Load(out var fresh);
+            Assert.That(store.Save(fresh) && store.Save(fresh));
+            Directory.Delete(folder, true);
+            Directory.Move(away, folder);
+            Assert.That(store.Save(fresh), Is.False);
+            Assert.That(store.Save(fresh), Is.False);
+            Assert.That(File.ReadAllText(A), Is.EqualTo(a));
+            Assert.That(File.ReadAllText(B), Is.EqualTo(b));
+            Assert.That(store.Load(out var back), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(store.Save(back), "Loading again opens it for play");
+        }
+
+        [TestCase("\"revision\": 1", "\"revision\": 0")]
+        [TestCase("\"id\": \"math.equal-groups.total\"", "\"id\": null")]
+        [TestCase("\"id\": \"" + Rules.Adventure.BridgeMission.Id + "\"", "\"id\": null")]
+        public void ADamagedNameOrRevisionFallsBackToThePreviousSave(string original, string altered)
+        {
+            PlayTwice();
+            Edit(B, original, altered);
+            var store = Store();
+            Assert.That(store.Load(out var found), Is.EqualTo(LoadStatus.Recovered));
+            Assert.That(store.Save(found));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        [UnityPlatform(RuntimePlatform.OSXEditor, RuntimePlatform.LinuxEditor)]
+        public void OneBlockedSlotDoesNotStopTheOther(bool newest)
+        {
+            PlayTwice();
+            var blocked = newest ? B : A;
+            var kept = File.ReadAllText(blocked);
+            Block(blocked);
+            var store = Store();
+            Assert.That(store.Load(out var found), Is.EqualTo(LoadStatus.Recovered));
+            Assert.That(found.Bridge.FoundStack);
+            found.Landmark = "bridge";
+            Assert.That(store.Save(found));
+            Assert.That(store.Save(found));
+            Allow(blocked);
+            Assert.That(File.ReadAllText(blocked), Is.EqualTo(kept));
+            // What the child did since then wins once both open again.
+            Assert.That(Store().Load(out var latest), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(latest.Landmark, Is.EqualTo("bridge"));
+        }
+
+        [Test]
+        public void AnImpossibleGenerationFallsBackAndStillSaves()
+        {
+            PlayTwice();
+            Edit(B, "\"generation\": 2", "\"generation\": " + long.MaxValue);
+            var store = Store();
+            Assert.That(store.Load(out var found), Is.EqualTo(LoadStatus.Recovered));
+            Assert.That(store.Save(found));
+            Assert.That(Store().Load(out _), Is.EqualTo(LoadStatus.Loaded));
         }
 
         [Test]

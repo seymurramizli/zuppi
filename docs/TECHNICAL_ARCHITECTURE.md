@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.8 · Playable vertical slice · Forest, bridge mission and local saves**
+**Draft 0.10 · Playable vertical slice · Forest, bridge mission and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -47,13 +47,15 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 
 ### Mission in the forest
 
-[BridgeStory](../game/Assets/Zuppi/Exploration/BridgeStory.cs) is the only scene component that advances the mission. It asks [BridgeSession](../game/Assets/Zuppi/Rules/BridgeSession.cs) for a candidate, saves it through [ForestJournal](../game/Assets/Zuppi/Exploration/ForestJournal.cs) and then updates the scene. If the save fails it keeps the candidate, offers Retry and leaves exploration open.
+[BridgeStory](../game/Assets/Zuppi/Exploration/BridgeStory.cs) is the only scene component that advances the mission. It asks [BridgeSession](../game/Assets/Zuppi/Rules/BridgeSession.cs) for a candidate, saves it through [ForestJournal](../game/Assets/Zuppi/Exploration/ForestJournal.cs) and then updates the scene. If the save fails it keeps the candidate, offers Retry and leaves exploration open. Pausing or leaving the app tries that save again. What the change shows, such as the finished bridge, waits until the child resumes.
 
 - [NotePanel](../game/Assets/Zuppi/Exploration/NotePanel.cs) shows messages with one or two answers. [PlanBoard](../game/Assets/Zuppi/Exploration/PlanBoard.cs) shows the activity and reports taps. [BundlePicture](../game/Assets/Zuppi/Exploration/BundlePicture.cs) and [BridgeDeck](../game/Assets/Zuppi/Exploration/BridgeDeck.cs) both draw their counts from the chosen plan.
 - One solid surface carries the child as soon as the bridge is built. Plank animation is decoration. Reduced effects shows the finished deck at once.
 - [BuildMission](../game/Assets/Zuppi/Editor/BuildMission.cs) places these objects and can run again. Expect hand edits to the objects it makes to be replaced. Rebuilding the forest art runs it too.
 - The bundled [activity](../game/Assets/Zuppi/Content/equal-groups.json) is a copy of the reviewed [fixture](examples/equal-groups.json). A test fails if they differ.
 - **New adventure** on Pause has its own NotePanel, so a paused message or board stays as it was. ForestJournal first saves a fresh snapshot with the current preferences. Only then does ForestWalk reload the scene. The older save slot still holds the previous adventure until the next save, which happens at Explore.
+- Buttons on the board ignore presses for half a second after its screen changes or a message uncovers it, because **Hint** and **Show me** appear where the smaller plan was. The second half of a double tap does nothing.
+- If the bundled plan is missing, unreadable or for another version, the forest stays open, the board offers **Try again**, and nothing is saved for that session, so the files stay as they were.
 - Tests set `ForestJournal.Folder` to a temporary folder. Never run them against a real save.
 
 [TrailCompanion](../game/Assets/Zuppi/Exploration/TrailCompanion.cs) turns toward the focused landmark or a nearby fern in the clearing. The fern has no interaction button. Zuppi checks for free space on either side and glides behind the explorer when changing sides. If separated by more than 3 m and out of sight, Zuppi rejoins from behind the explorer. The glider has no collider and cannot push the player or activate a discovery.
@@ -66,7 +68,7 @@ Sound never changes the game. If a sound is missing, the game logs a warning, hi
 
 - [ForestSounds](../game/Assets/Zuppi/Exploration/ForestSounds.cs) plays the dawn background, river, birds, footsteps and planks. The river source stays at the point of the water nearest the camera. TrailWalker reports a step each time the walk or run animation plants a foot, and BridgeDeck reports each plank as it settles.
 - [ForestMusic](../game/Assets/Zuppi/Exploration/ForestMusic.cs) plays the harp tune once, rests for a minute and plays it again. It is softer while the board is open.
-- [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's words when they change or the board opens, and again when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. Turning **Read aloud** off in Settings leaves only Listen. Music and forest sounds step back while it speaks, unless the voice level is 0. Listening is not a hint and is not recorded.
+- [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's words when they change or the board opens, and again when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. A missing recording hides **Listen** for that line only. Turning **Read aloud** off in Settings leaves only Listen. Music and forest sounds step back while it speaks, unless the voice level is 0. Listening is not a hint and is not recorded.
 - Pause and backgrounding are quiet and freeze a spoken line. Settings keeps the forest audible so a child can hear the level they choose. Sounds ease in at launch and after a pause.
 - The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Read aloud is saved at once. Saves from before sound or Read aloud load with the starting choices, so the schema version stays at 1.
 - [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources, sliders, Read aloud choice and Listen button. It can run again.
@@ -114,7 +116,17 @@ The walkable deck, its plank pattern, keeper dialogue and visible patch are proj
 
 ## Saving and recovery
 
-`BridgeSession.Record` captures the mission, board and learning state. `TryResume` validates the binding, evidence and reward together before returning a session. An interrupted offer returns to exploration. [SaveStore](../game/Assets/Zuppi/Saves/SaveStore.cs) keeps the snapshot in two JSON slots under the app's private `Saves` folder. [SnapshotCodec](../game/Assets/Zuppi/Saves/SnapshotCodec.cs) reads and writes each field explicitly and rejects unknown values. Writes run on the main thread at each checkpoint. Measure their cost on the phone.
+`BridgeSession.Record` captures the mission, board and learning state. `TryResume` validates the binding, evidence and reward together before returning a session. An interrupted offer returns to exploration. [SaveStore](../game/Assets/Zuppi/Saves/SaveStore.cs) keeps the snapshot in two JSON slots under the app's private `Saves` folder. [SnapshotCodec](../game/Assets/Zuppi/Saves/SnapshotCodec.cs) reads and writes each field explicitly and rejects unknown values. It tells these cases apart when it opens the slots:
+
+| Slots | What happens |
+| --- | --- |
+| Both files are absent | First launch. If an adventure appears later in the session, as when storage was not ready, nothing is written over it. **Save again** or **New adventure** opens it |
+| One is damaged | Recover from the other and replace the damaged one |
+| One cannot be opened | Recover from the other and keep saving there. The blocked file is left alone, and newer play wins once both open again |
+| Either needs a newer save format or another version of the activity | Keep both files and ask for a grown-up |
+| None can be read | Keep the files and ask for a grown-up |
+
+Writes run on the main thread at each checkpoint. Measure their cost on the phone.
 
 Use one anonymous local save for the prototype. Keep data in app-private storage. Never write it to project assets or diagnostics. A later parent-managed profile model needs its own migration and privacy review.
 
@@ -150,6 +162,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.10** — Documented recovery from blocked, returning and unsupported saves, saving on pause and double taps on the board.
 - **0.9** — Added Read aloud.
 - **0.8** — Added forest sounds, music, the board voice, their saved levels and the built-in audio module.
 - **0.7** — Documented the connected mission, save slots and mission builder.

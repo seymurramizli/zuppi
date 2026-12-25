@@ -79,6 +79,13 @@ namespace Zuppi.Exploration
             if (back.gameObject.activeSelf) Close(onBack);
         }
 
+        // Takes the message away without choosing an answer.
+        public void Clear()
+        {
+            open = false;
+            Refresh();
+        }
+
         void Close(Action next)
         {
             open = false;

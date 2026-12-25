@@ -17,10 +17,11 @@ namespace Zuppi.Exploration
         public GameSnapshot Current => current;
         public LoadStatus Status { get; private set; }
         public bool Unsaved { get; private set; }
+        public bool Replaced => store.Replaced;
 
-        public ForestJournal(Func<GameSnapshot, bool> valid)
+        public ForestJournal(Func<GameSnapshot, bool> valid, Func<GameSnapshot, bool> supported)
         {
-            store = new SaveStore(Folder ?? Path.Combine(Application.persistentDataPath, "Saves"), valid);
+            store = new SaveStore(Folder ?? Path.Combine(Application.persistentDataPath, "Saves"), valid, supported);
             Status = store.Load(out current);
         }
 
@@ -40,6 +41,9 @@ namespace Zuppi.Exploration
         }
 
         public void Retry() => Keep(current);
+
+        // Leaves the files alone when the saved mission cannot be checked.
+        public void Protect() => store.Protect();
 
         // A fresh explorer and mission. Settings stay, because they suit the person and the phone.
         // Returns false and keeps the present adventure when the new one cannot be stored.

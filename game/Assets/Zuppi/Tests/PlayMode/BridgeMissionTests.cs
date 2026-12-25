@@ -7,6 +7,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using Zuppi.Rules.Learning;
+using Zuppi.Saves;
 
 namespace Zuppi.Exploration.Tests
 {
@@ -202,6 +204,226 @@ namespace Zuppi.Exploration.Tests
             Assert.That(GameObject.Find("Save again"), Is.Null);
             yield return Launch();
             Assert.That(Deck(), Is.EqualTo(6));
+        }
+
+        [UnityTest]
+        public IEnumerator ADoubleTapNeverActsOnWhatAppearsNext()
+        {
+            yield return Tap("Explore");
+            StandAt(GameObject.Find("RiverKeeper").transform.position - Vector3.forward * 1.8f);
+            yield return null;
+            yield return DoubleTap(Center("Interact"));
+            Assert.That(Saved().Bridge.Accepted, Is.False, "Talking is not agreeing to help");
+            Assert.That(GameObject.Find("Discovery"), Is.Not.Null, "The keeper's question stays open");
+            yield return Tap("Back");
+            yield return Accept();
+
+            // The smaller plan covers the place where Hint and Show me appear.
+            var card = GameObject.Find("Plan 1").transform.parent;
+            foreach (var x in new[] { -478f, -292f, -96f })
+            {
+                yield return new WaitUntil(() => !GameObject.Find("Plan 1").GetComponent<TrailButton>().Resting);
+                yield return DoubleTap(RectTransformUtility.WorldToScreenPoint(null, card.TransformPoint(new Vector3(x, -238))));
+                var plan = Saved().Bridge.Activity.Value;
+                Assert.That(plan.PlanId, Is.EqualTo("two-bundles"));
+                Assert.That(plan.Outcome, Is.EqualTo(Outcome.Pending));
+                Assert.That(plan.HintStep, Is.Zero);
+                Assert.That(plan.Selection, Is.Null);
+                yield return Tap("Change plan");
+            }
+
+            // Reopening the board with a waiting answer must not check it.
+            yield return Tap("Plan 1");
+            yield return Tap("Answer 3");
+            var check = Center("Check");
+            yield return Launch();
+            yield return Tap("Explore");
+            yield return Tap("Answer");
+            yield return TapAt(check);
+            Assert.That(Saved().Bridge.Activity.Value.Submissions, Is.Zero);
+            yield return Tap("Check");
+            Assert.That(Saved().Bridge.Activity.Value.Submissions, Is.EqualTo(1), "A calm tap still works");
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTheAppSavesAWaitingHint()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            var block = BlockWrites();
+            yield return Tap("Hint");
+            Assert.That(Words("Observation"), Is.EqualTo("We couldn't save yet."));
+            yield return Tap("Back");
+            Directory.Delete(block);
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            Assert.That(Saved().Bridge.Activity.Value.HintStep, Is.EqualTo(1));
+            yield return Tap("Resume");
+            Assert.That(GameObject.Find("Save again"), Is.Null);
+            Assert.That(GameObject.Find("Plan board"), Is.Null, "The child had chosen to explore");
+            yield return Visit("Work board", "Continue");
+            Assert.That(Words("Cue"), Is.EqualTo("This bundle has three planks."));
+            Assert.That(Saved().Bridge.Activity.Value.HintStep, Is.EqualTo(1), "Counted once");
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTheAppSavesAWaitingBridgeAndShowsItOnReturn()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Show me");
+            var block = BlockWrites();
+            yield return Tap("Build");
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            Assert.That(Saved().Bridge.Completed, Is.False, "Still blocked");
+            Directory.Delete(block);
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            Assert.That(Saved().Bridge.OwnedRewardId, Is.EqualTo("patch.bridge"));
+            yield return Tap("Resume");
+            Assert.That(Words("Observation"), Does.StartWith("We can cross again!"));
+            Assert.That(Deck(), Is.EqualTo(6));
+            Assert.That(Part("Bridge patch").gameObject.activeSelf);
+            yield return Tap("Back");
+            yield return Launch();
+            Assert.That(Deck(), Is.EqualTo(6));
+        }
+
+        [UnityTest]
+        public IEnumerator AMissingPlanLeavesTheForestOpenAndTheSaveAlone([Values(null, "not a plan", "newer")] string text)
+        {
+            if (text == "newer")
+                text = File.ReadAllText(Path.Combine(Application.dataPath, "Zuppi", "Content", "equal-groups.json"))
+                    .Replace("\"revision\": 1", "\"revision\": 2");
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Answer 1");
+            var files = Directory.GetFiles(folder, "*.json").ToDictionary(file => file, File.ReadAllText);
+
+            void Lose(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) =>
+                typeof(BridgeStory).GetField("content", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    .SetValue(Object.FindAnyObjectByType<BridgeStory>(), text == null ? null : new TextAsset(text));
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += Lose;
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("^The bridge plan could not be read"));
+            yield return Launch();
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Lose;
+            yield return Tap("Explore");
+            yield return Visit("Work board", "Look");
+            Assert.That(Words("Observation"), Is.EqualTo("The plan isn't ready yet."));
+            CheckLabels();
+            yield return Tap("Answer");
+            Assert.That(Words("Observation"), Is.EqualTo("The plan isn't ready yet."), "Try again");
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+            foreach (var file in files) Assert.That(File.ReadAllText(file.Key), Is.EqualTo(file.Value));
+
+            yield return Launch();
+            yield return Tap("Explore");
+            yield return Tap("Answer");
+            Assert.That(GameObject.Find("Answer 1").GetComponent<Outline>().enabled, "The plan and answer are still there");
+        }
+
+        [UnityTest]
+        public IEnumerator ResumingDoesNotReopenABoardTheChildLeft()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            var block = BlockWrites();
+            yield return Tap("Hint");
+            yield return Tap("Back");
+            yield return Visit("RiverKeeper", "Talk");
+            Assert.That(Words("Observation"), Is.EqualTo("We couldn't save yet."));
+            Directory.Delete(block);
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            yield return Tap("Resume");
+            Assert.That(GameObject.Find("Discovery"), Is.Null);
+            Assert.That(GameObject.Find("Plan board"), Is.Null);
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+            Assert.That(Saved().Bridge.Activity.Value.HintStep, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator ADoubleTapOnRetryDoesNotPressTheBoardBehindIt()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Answer 1");
+            var check = Center("Check");
+            var block = BlockWrites();
+            yield return Tap("Answer 3");
+            Directory.Delete(block);
+            yield return Tap("Answer");
+            yield return TapAt(check);
+            Assert.That(Saved().Bridge.Activity.Value.Selection, Is.Not.Null);
+            Assert.That(Saved().Bridge.Activity.Value.Submissions, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator AnAdventureThatComesBackCanBeOpenedAgain()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            var away = folder + "-away";
+            Directory.Move(folder, away);
+            yield return Launch();
+            Assert.That(Words("Explore"), Is.EqualTo("Explore"), "Storage that is not ready looks like a first launch");
+            Directory.Move(away, folder);
+            yield return Tap("Explore");
+            yield return Tap("Save again");
+            yield return null;
+            Find();
+            Assert.That(Words("Explore"), Is.EqualTo("Continue"));
+            yield return Tap("Explore");
+            Assert.That(Words("Observation"), Is.EqualTo("Your bridge plan is waiting."));
+        }
+
+        [UnityTest]
+        public IEnumerator NewAdventureOpensAnAdventureThatCameBack()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            var away = folder + "-away";
+            Directory.Move(folder, away);
+            yield return Launch();
+            yield return Tap("Explore");
+            Directory.Delete(folder, true);
+            Directory.Move(away, folder);
+            yield return Tap("Pause");
+            yield return Tap("New adventure");
+            yield return Tap("Start new");
+            yield return null;
+            Find();
+            Assert.That(Words("Explore"), Is.EqualTo("Continue"));
+            Assert.That(Saved().Bridge.Activity.Value.PlanId, Is.EqualTo("two-bundles"), "Not replaced");
+        }
+
+        // A folder in place of the draft makes writes fail and leaves both slots readable.
+        string BlockWrites()
+        {
+            var draft = Path.Combine(folder, "zuppi-save.tmp");
+            Directory.CreateDirectory(draft);
+            return draft;
+        }
+
+        GameSnapshot Saved()
+        {
+            new SaveStore(folder, _ => true).Load(out var save);
+            return save;
+        }
+
+        IEnumerator DoubleTap(Vector2 position)
+        {
+            yield return TapAt(position);
+            yield return TapAt(position);
         }
 
         [UnityTest]

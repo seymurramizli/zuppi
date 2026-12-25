@@ -30,6 +30,8 @@ namespace Zuppi.Exploration
         BridgeSession session;
         BridgeSession pending;
         Action afterPending;
+        // A change saved while the app was paused, shown when the child returns.
+        Action saved;
         Action changed;
         Action built;
         Action uncovered;
@@ -40,7 +42,7 @@ namespace Zuppi.Exploration
         public bool Busy => note.Open || board.Open;
         public bool Completed => session.Mission.Completed;
         public ForestJournal Journal => journal;
-        public bool Ready => content && focus && note && note.Ready && board && board.Ready && deck && deck.Ready &&
+        public bool Ready => focus && note && note.Ready && board && board.Ready && deck && deck.Ready &&
             cover && patch && goal && goalText && retry;
 
         public void Bind(Action onChanged, Action onUncovered, Action onBuilt, Func<bool> reducedEffects)
@@ -49,14 +51,7 @@ namespace Zuppi.Exploration
             uncovered = onUncovered;
             built = onBuilt;
             still = reducedEffects;
-            try
-            {
-                definition = EqualGroupsDefinition.Parse(content.text);
-            }
-            catch (FormatException problem)
-            {
-                Debug.LogError("The bridge plan could not be read. " + problem.Message, this);
-            }
+            if (!ReadPlan(out var problem)) Debug.LogError("The bridge plan could not be read. " + problem, this);
 
             note.Bind(onChanged);
             board.Bind(id => Try(session.ChoosePlan(id)), choice => Try(session.Select(choice)),
@@ -64,11 +59,30 @@ namespace Zuppi.Exploration
                 Leave, Build);
             retry.onClick.AddListener(Retry);
             deck.Clear();
-            journal = new ForestJournal(Valid);
+            journal = new ForestJournal(Valid, save => BridgeSession.Supports(save.Bridge));
+            if (definition == null) journal.Protect();
             Restore();
         }
 
-        // Without its plan the game still opens, and keeps the saved mission as it was.
+        bool ReadPlan(out string problem)
+        {
+            problem = content ? null : "The file is missing.";
+            if (!content) return false;
+            try
+            {
+                var plan = EqualGroupsDefinition.Parse(content.text);
+                if (!BridgeSession.Supports(plan)) throw new FormatException("It is for another version of the game.");
+                definition = plan;
+                return true;
+            }
+            catch (FormatException error)
+            {
+                problem = error.Message;
+                return false;
+            }
+        }
+
+        // Without its plan the game still opens, and leaves the saved mission as it was.
         bool Valid(GameSnapshot save) => definition == null || BridgeSession.TryResume(definition, save.Bridge, out _);
 
         void Restore()
@@ -144,7 +158,7 @@ namespace Zuppi.Exploration
 
         void Plan()
         {
-            if (definition == null) note.Tell(Board, "The plan isn't ready yet.");
+            if (definition == null) note.Ask(Board, "The plan isn't ready yet.", "Try again", FindPlan, "Explore", null);
             else if (Completed) note.Tell(Board, PlanBoard.Describe(session.Activity.Plan) + ". " + PlanBoard.Equation(session.Activity.Plan));
             else if (session.Mission.CanPlan)
             {
@@ -153,6 +167,12 @@ namespace Zuppi.Exploration
                 else Try(session.OpenBoard(definition));
             }
             else note.Tell(Board, "The planks by the ferns have the same ties.");
+        }
+
+        void FindPlan()
+        {
+            if (ReadPlan(out _)) SceneManager.LoadScene(gameObject.scene.buildIndex);
+            else Plan();
         }
 
         void Leave() => Try(session.LeaveBoard());
@@ -173,20 +193,26 @@ namespace Zuppi.Exploration
             }
             if (next != session)
             {
-                var save = journal.Current;
-                save.Bridge = next.Record;
-                if (!journal.Commit(save))
+                if (!Store(next))
                 {
                     pending = next;
                     afterPending = then;
                     Trouble();
                     return;
                 }
-                session = next;
             }
             Refresh();
             then?.Invoke();
             changed();
+        }
+
+        bool Store(BridgeSession next)
+        {
+            var save = journal.Current;
+            save.Bridge = next.Record;
+            if (!journal.Commit(save)) return false;
+            session = next;
+            return true;
         }
 
         void Trouble()
@@ -202,6 +228,12 @@ namespace Zuppi.Exploration
 
         void Retry()
         {
+            // Trying again cannot help once another adventure is there. Open that one.
+            if (journal.Replaced)
+            {
+                SceneManager.LoadScene(gameObject.scene.buildIndex);
+                return;
+            }
             if (pending == null)
             {
                 journal.Retry();
@@ -215,6 +247,32 @@ namespace Zuppi.Exploration
             afterPending = null;
             aside = false;
             Try(next, then);
+        }
+
+        // Pausing may be the last chance to save. What the change shows waits for the child to return.
+        public void Flush()
+        {
+            if (pending == null)
+            {
+                if (journal.Unsaved) journal.Retry();
+                return;
+            }
+            if (!Store(pending)) return;
+            saved = afterPending ?? (() => { });
+            pending = null;
+            afterPending = null;
+        }
+
+        public void Return()
+        {
+            if (saved == null) return;
+            var then = saved;
+            saved = null;
+            // Only the message about saving can be open here, and it no longer applies.
+            if (note.Open) note.Clear();
+            Refresh();
+            then();
+            changed();
         }
 
         public void Dismiss()

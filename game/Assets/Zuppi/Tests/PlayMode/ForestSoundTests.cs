@@ -406,6 +406,37 @@ namespace Zuppi.Exploration.Tests
         }
 
         [UnityTest]
+        public IEnumerator AHintSavedWhilePausedIsReadOnReturn()
+        {
+            SceneManager.sceneLoaded += Record;
+            yield return OpenPlan(NewPlan());
+            SceneManager.sceneLoaded -= Record;
+            yield return Tap("Plan 1");
+            var block = System.IO.Path.Combine(folder, "zuppi-save.tmp");
+            System.IO.Directory.CreateDirectory(block);
+            yield return Tap("Hint");
+            System.IO.Directory.Delete(block);
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            yield return Tap("Resume");
+            var voice = Source("Voice");
+            Assert.That(voice.clip.name, Is.EqualTo("one-bundle-two-bundles"));
+            Assert.That(voice.isPlaying);
+        }
+
+        [UnityTest]
+        public IEnumerator OneMissingRecordingDoesNotStopTheGame()
+        {
+            void Lose(Scene scene, LoadSceneMode mode) => SetLines(null, AudioClip.Create("count", 4800, 1, 48000, false));
+            SceneManager.sceneLoaded += Lose;
+            yield return OpenPlan(NewPlan());
+            SceneManager.sceneLoaded -= Lose;
+            Assert.That(GameObject.Find("Listen"), Is.Null, "This line is missing");
+            yield return Tap("Plan 1");
+            Assert.That(GameObject.Find("Listen"), Is.Not.Null);
+        }
+
+        [UnityTest]
         public IEnumerator TheForestStillWorksWithoutItsSounds()
         {
             // Lose a sound before the scene starts, as a damaged install would.

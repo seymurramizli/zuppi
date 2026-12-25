@@ -37,13 +37,13 @@ Open **Settings** on the picker, while exploring or from **Pause**. Try 100%, 12
 | --- | --- | --- |
 | [Product requirements](PRD.md) | Baseline 1.2 | Who is the game for and which features belong in each milestone? |
 | [Game design](GDD.md) | Baseline 1.2 | How does the world feel and what does a complete first mission include? |
-| [Technical architecture](TECHNICAL_ARCHITECTURE.md) | Draft 0.8 | How do the Unity client, rules, content and recovery fit together? |
+| [Technical architecture](TECHNICAL_ARCHITECTURE.md) | Draft 0.10 | How do the Unity client, rules, content and recovery fit together? |
 | [Learning architecture](LEARNING_ARCHITECTURE.md) | Draft 0.2 | What does the child practice and what evidence can one activity provide? |
 | [Art bible](ART_BIBLE.md) | Draft 0.6 | What should the [companion](art/zuppi-seed-glider-v1.png), characters, path and bridge look like on a phone? |
 | [Graphics roadmap](GRAPHICS_ROADMAP.md) | Draft 0.1 | Which views, measurements and play checks will show whether each change helps? |
 | [Asset pipeline](ASSET_PIPELINE.md) | Draft 0.1 | How do we take a reference through Blender, Unity import, measurement and approval? |
 | [Mobile UX specification](UX_SPECIFICATION.md) | Draft 0.1 | What happens on each screen, when the player asks for help or when play is interrupted? |
-| [MVP backlog](MVP_BACKLOG.md) | Draft 0.11 | What should be built first and what evidence will demonstrate readiness? |
+| [MVP backlog](MVP_BACKLOG.md) | Draft 0.13 | What should be built first and what evidence will demonstrate readiness? |
 
 The [equal-groups example](examples/equal-groups.json) and its [schema](examples/equal-groups.schema.json) support design review and [automated checks](LEARNING_ARCHITECTURE.md#check-the-fixture). They are unpublished teaching material. The [art study and prompt](ART_BIBLE.md#provenance) are for prototype review.
 
