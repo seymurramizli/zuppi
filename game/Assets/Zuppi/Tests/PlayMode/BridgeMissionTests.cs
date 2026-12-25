@@ -115,7 +115,7 @@ namespace Zuppi.Exploration.Tests
             Assert.That(Planks("Bundles"), Is.EqualTo(12));
             yield return Tap("Answer 3");
             yield return Tap("Check");
-            Assert.That(Words("Cue"), Is.EqualTo("Each bundle has the same number of planks."));
+            Assert.That(Words("Cue"), Is.EqualTo("Point to each plank as you count."));
             CheckLabels();
             yield return Tap("Hint");
             Assert.That(Words("Cue"), Is.EqualTo("This bundle has four planks."));
@@ -168,7 +168,7 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Answer");
             Assert.That(GameObject.Find("Answer 1").GetComponent<Outline>().enabled);
             yield return Tap("Check");
-            Assert.That(Words("Cue"), Is.EqualTo("Each bundle has the same number of planks."));
+            Assert.That(Words("Cue"), Is.EqualTo("Point to each plank as you count."));
         }
 
         [UnityTest]

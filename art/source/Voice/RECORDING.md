@@ -9,11 +9,11 @@ Record each line as its own file, with exactly the name below. WAV is best. MP3 
 | `choose-plan` | Pick a plan for the bridge. |
 | `count` | How many planks are there altogether? Count the planks in every bundle. |
 | `other-bundles` | What about the other bundles? |
-| `same-number` | Each bundle has the same number of planks. |
+| `same-number` | Point to each plank as you count. |
 | `one-bundle-two-bundles` | This bundle has three planks. |
 | `one-bundle-three-bundles` | This bundle has four planks. |
-| `add-two-bundles` | Three plus three equals what? |
-| `add-three-bundles` | Four plus four plus four equals what? |
+| `add-two-bundles` | What's three plus three? |
+| `add-three-bundles` | What's four plus four plus four? |
 | `answer-two-bundles` | Three and three make six. |
 | `answer-three-bundles` | Four and four and four make twelve. |
 

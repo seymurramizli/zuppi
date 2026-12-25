@@ -69,7 +69,7 @@ The activity starts with no selection, no hints and zero submissions. The plan c
 | Leave before finishing | Save the unfinished session | Return to exploration. Resume from the board |
 | Any input after resolution | Keep the recorded result | Offer Build or return to the forest |
 
-For a wrong choice matching one group's size, outline the other groups and ask “What about the other bundles?” For the sum of the group count and size, point to each band and say “Each bundle has the same number of planks.” Store counts by observed choice category. These are possible explanations to try, never diagnoses of a child's thinking. Selecting a new answer is required before another Check. No timer or retry limit applies.
+For a wrong choice matching one group's size, outline the other groups and ask “What about the other bundles?” For the sum of the group count and size, outline every group and say “Point to each plank as you count.” This helps whether the child added the wrong numbers, miscounted or guessed. Store counts by observed choice category. These are possible explanations to try, never diagnoses of a child's thinking. Selecting a new answer is required before another Check. No timer or retry limit applies.
 
 ### Evidence and progression
 

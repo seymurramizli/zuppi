@@ -3,7 +3,7 @@
 **Status** — prototype. The creator chose Amy from six voices on 24 December 2026. An educator should approve the wording. No release approval.
 **Prepared by** — Claude Code for Zuppi, 24 December 2026.
 
-This is a computer voice, Amy (British English), from [Amazon Polly's generative engine](https://docs.aws.amazon.com/polly/latest/dg/generative-voices.html). It was made in the creator's AWS account from the ten lines in [RECORDING.md](RECORDING.md). Only those lines were sent. The game ships the finished audio, so it works offline and never contacts AWS.
+This is a computer voice, Amy (British English), from [Amazon Polly's generative engine](https://docs.aws.amazon.com/polly/latest/dg/generative-voices.html). It was made in the creator's AWS account from the ten lines in [RECORDING.md](RECORDING.md). Only those lines were sent. On 25 December 2026 `same-number`, `add-two-bundles` and `add-three-bundles` were made again with the same settings after a wording change. `same-number` keeps its file name, although its words changed. The game ships the finished audio, so it works offline and never contacts AWS.
 
 - **Settings** — `us-east-1`, `Engine=generative`, `VoiceId=Amy`, `LanguageCode=en-GB`, MP3 at 24 kHz, SSML with `<prosody rate='85%'>`. The `count` line has a 450 ms pause between its two sentences. The engine may speak a little differently each time, so the [original files](Amy/) are kept.
 - **Changes** — `python3 art/source/Voice/make_voice.py art/source/Voice/Amy` trims the quiet, removes rumble and gives every line the same loudness. Then run **Zuppi → Rebuild sounds** in Unity.
