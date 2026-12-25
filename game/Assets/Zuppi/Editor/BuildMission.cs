@@ -75,6 +75,7 @@ public static class BuildMission
         landmarks.ApplyModifiedPropertiesWithoutUndo();
 
         Set(walk, ("story", story), ("workBoard", panel));
+        StartOver(walk);
         var flow = new SerializedObject(walk);
         var places = flow.FindProperty("places");
         var spots = new (string id, Vector3 at, float yaw, bool across)[]
@@ -471,6 +472,43 @@ public static class BuildMission
             ("backLabel", back.GetComponentInChildren<Text>(true)), ("action", answer),
             ("actionLabel", answer.GetComponentInChildren<Text>(true)), ("picture", reward.gameObject));
         return note;
+    }
+
+    // New adventure on the pause screen, with its own question so a paused message or board stays as it was.
+    internal static void StartOver(ForestWalk walk)
+    {
+        hud = walk.transform.Find("Explorer HUD/Safe area");
+        var paused = hud.Find("Paused");
+        Remove(paused, "New adventure");
+        Remove(hud, "Start over");
+        // Four rows fit the shortest safe area, even with large controls.
+        foreach (var (row, y) in new[] { ("Title", 222), ("Resume", 84), ("Settings", -48) })
+            ((RectTransform)paused.Find(row)).anchoredPosition = new Vector2(0, y);
+        var open = Press("Paused/Settings", "New adventure", paused, new Vector2(0, -176), new Vector2(256, 96), "New adventure");
+
+        var cover = Object.Instantiate(paused.gameObject, hud).transform;
+        cover.name = "Start over";
+        cover.SetSiblingIndex(paused.GetSiblingIndex() + 1);
+        while (cover.childCount > 0) Object.DestroyImmediate(cover.GetChild(0).gameObject);
+        var card = (RectTransform)Object.Instantiate(hud.Find("Discovery").gameObject, cover).transform;
+        card.name = "Card";
+        card.gameObject.SetActive(true);
+        card.anchorMin = card.anchorMax = card.pivot = Vector2.one * 0.5f;
+        card.anchoredPosition = Vector2.zero;
+        TrailButton keep = card.Find("Back").GetComponent<TrailButton>(), start = card.Find("Answer").GetComponent<TrailButton>();
+        keep.name = "Keep mine";
+        start.name = "Start new";
+        Text keepLabel = keep.GetComponentInChildren<Text>(true), startLabel = start.GetComponentInChildren<Text>(true);
+        // Gold marks the choice that loses nothing.
+        (keep.image.color, start.image.color) = (start.image.color, keep.image.color);
+        (keepLabel.color, startLabel.color) = (startLabel.color, keepLabel.color);
+
+        var ask = cover.gameObject.AddComponent<NotePanel>();
+        Set(ask, ("panel", cover.gameObject), ("title", card.Find("Speaker").GetComponent<Text>()),
+            ("message", card.Find("Observation").GetComponent<Text>()), ("back", keep), ("backLabel", keepLabel),
+            ("action", start), ("actionLabel", startLabel), ("picture", card.Find("Reward").gameObject));
+        cover.gameObject.SetActive(false);
+        Set(walk, ("newAdventure", open), ("confirm", ask));
     }
 
     static GameObject Goal(out Text text)

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Zuppi.Exploration
 {
@@ -27,6 +28,8 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton recenter;
         [SerializeField] TrailButton pause;
         [SerializeField] TrailButton resume;
+        [SerializeField] TrailButton newAdventure;
+        [SerializeField] NotePanel confirm;
         [SerializeField] ForestFocus focus;
         [SerializeField] ForestSettings settings;
         [SerializeField] BridgeStory story;
@@ -66,6 +69,7 @@ namespace Zuppi.Exploration
                 !picker.ReadyFor(appearance) || !safeArea || !controls ||
                 !moveZone || !moveZone.HasStick || !lookZone || !lookZone.IsLookSurface ||
                 !recenter || !pause || !resume || !pausePanel ||
+                !newAdventure || !confirm || !confirm.Ready ||
                 !focus || !focus.Ready || !settings || !settings.Ready || !worldCamera ||
                 !story || !story.Ready || !voice || !voice.Ready || !workBoard || places == null || places.Length == 0 ||
                 move == null || look == null || interact == null || cancel == null)
@@ -94,6 +98,8 @@ namespace Zuppi.Exploration
             recenter.onClick.AddListener(Recenter);
             pause.onClick.AddListener(Pause);
             resume.onClick.AddListener(Resume);
+            newAdventure.onClick.AddListener(AskToStartOver);
+            confirm.Bind(UpdatePanels);
             focus.Bind();
             ready = true;
             story.Bind(UpdatePanels, () => { if (sounds) sounds.Uncover(); }, FaceTheBridge, () => settings.ReducedEffects);
@@ -118,7 +124,8 @@ namespace Zuppi.Exploration
             var keyboard = Keyboard.current;
             if (cancel.WasPressedThisFrame())
             {
-                if (settings.Open) ShowSettings(false);
+                if (confirm.Open) confirm.Dismiss();
+                else if (settings.Open) ShowSettings(false);
                 else if (paused) Resume();
                 else if (story.Busy) story.Dismiss();
                 else Pause();
@@ -239,6 +246,7 @@ namespace Zuppi.Exploration
         void Pause()
         {
             paused = true;
+            if (confirm.Open) confirm.Dismiss();
             settings.Show(false);
             UpdatePanels();
         }
@@ -247,6 +255,28 @@ namespace Zuppi.Exploration
         {
             paused = false;
             UpdatePanels();
+        }
+
+        // Back always keeps the adventure. Only the second button gives it up.
+        void AskToStartOver()
+        {
+            confirm.Ask("New adventure", "This adventure will be gone. Start a new one?",
+                "Start\nnew", StartOver, "Keep\nmine", null);
+            UpdatePanels();
+        }
+
+        void StartOver()
+        {
+            if (!story.Journal.StartOver())
+            {
+                confirm.Ask("New adventure", "We couldn't save yet. Your adventure is safe.",
+                    "Try\nagain", StartOver, "Keep\nmine", null);
+                return;
+            }
+            // Reopen the forest from the new save, as a first launch does. Ignore input until then.
+            ready = false;
+            enabled = false;
+            SceneManager.LoadScene(gameObject.scene.buildIndex);
         }
 
         void ShowSettings(bool show)
@@ -268,7 +298,9 @@ namespace Zuppi.Exploration
             controls.SetActive(walking);
             pause.CancelPress();
             pause.gameObject.SetActive(!Paused && !choosing);
-            pausePanel.SetActive(paused && !settings.Open);
+            pausePanel.SetActive(paused && !settings.Open && !confirm.Open);
+            // Before the first Explore there is no adventure to replace.
+            newAdventure.gameObject.SetActive(story.Journal.Current.Avatar.HasValue);
             story.Allow(!Paused, !choosing);
             if (sounds) sounds.Hold(paused && !settings.Open);
             if (music) music.Hold(paused && !settings.Open);

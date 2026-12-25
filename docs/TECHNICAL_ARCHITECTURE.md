@@ -53,6 +53,7 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 - One solid surface carries the child as soon as the bridge is built. Plank animation is decoration. Reduced effects shows the finished deck at once.
 - [BuildMission](../game/Assets/Zuppi/Editor/BuildMission.cs) places these objects and can run again. Expect hand edits to the objects it makes to be replaced. Rebuilding the forest art runs it too.
 - The bundled [activity](../game/Assets/Zuppi/Content/equal-groups.json) is a copy of the reviewed [fixture](examples/equal-groups.json). A test fails if they differ.
+- **New adventure** on Pause has its own NotePanel, so a paused message or board stays as it was. ForestJournal first saves a fresh snapshot with the current preferences. Only then does ForestWalk reload the scene. The older save slot still holds the previous adventure until the next save, which happens at Explore.
 - Tests set `ForestJournal.Folder` to a temporary folder. Never run them against a real save.
 
 [TrailCompanion](../game/Assets/Zuppi/Exploration/TrailCompanion.cs) turns toward the focused landmark or a nearby fern in the clearing. The fern has no interaction button. Zuppi checks for free space on either side and glides behind the explorer when changing sides. If separated by more than 3 m and out of sight, Zuppi rejoins from behind the explorer. The glider has no collider and cannot push the player or activate a discovery.

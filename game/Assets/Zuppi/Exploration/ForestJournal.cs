@@ -40,5 +40,17 @@ namespace Zuppi.Exploration
         }
 
         public void Retry() => Keep(current);
+
+        // A fresh explorer and mission. Settings stay, because they suit the person and the phone.
+        // Returns false and keeps the present adventure when the new one cannot be stored.
+        public bool StartOver()
+        {
+            var next = GameSnapshot.New;
+            next.Preferences = current.Preferences;
+            if (!store.Save(next)) return false;
+            current = next;
+            Unsaved = false;
+            return true;
+        }
     }
 }

@@ -21,10 +21,11 @@ On [**Your explorer**](art/explorer-picker-prototype.png), tap a skin tone, hair
 | Return from a message | Escape or Back | Back |
 | Pause or continue | Escape while walking, Pause or Resume | Pause or Resume |
 | Change controls or display | Settings, then Done or Escape | Settings, then Done |
+| Start a new adventure | Pause, New adventure, then Start new | Pause, New adventure, then Start new |
 
 Follow the left trail and watch Zuppi turn toward the fern clearing. Approach the covered planks. When gold corners appear, choose **Uncover** at the bottom right. Turn right along the river and **Talk** to the keeper, who asks for help. Once you have found the planks and agreed to help, choose **Plan** at the work board. Pick a plan, count the planks and **Check**. **Hint** and **Show me** are always available. **Build** repairs the bridge, and you can cross it. Every step is optional, and you can find the planks or meet the keeper first.
 
-To start over in the Editor, close Play and delete the `Saves` folder inside Unity's [persistent data folder](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) for Zuppi.
+**New adventure** on the Pause screen replaces the explorer, mission and patch, for example when another child plays on the same phone. It asks first and keeps your settings. The old adventure cannot be brought back. To clear the settings too, close Play and delete the `Saves` folder inside Unity's [persistent data folder](https://docs.unity3d.com/ScriptReference/Application-persistentDataPath.html) for Zuppi.
 
 Sliding off a button cancels the tap. On a gamepad, use the top face button to interact and the right face button to go back.
 

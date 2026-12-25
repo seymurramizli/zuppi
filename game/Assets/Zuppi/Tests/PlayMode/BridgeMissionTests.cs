@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -221,6 +222,140 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Answer");
             yield return null;
             Assert.That(GameObject.Find("Explore"), Is.Not.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator ANewAdventureAsksFirstAndKeepsSettings()
+        {
+            Assert.That(NewAdventure().gameObject.activeSelf, Is.False, "Nothing to replace yet");
+            yield return Tap("Outfit Berry");
+            yield return Tap("Settings");
+            foreach (var choice in new[] { "150%", "Large", "Reduced", "Done" }) yield return Tap(choice);
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Show me");
+            yield return Tap("Build");
+
+            // The question covers the reward message without closing it.
+            yield return Tap("Pause");
+            foreach (var inset in new[] { 0f, 0.12f })
+            {
+                Inset(inset);
+                yield return null;
+                CheckLabels();
+            }
+            var twice = Center("New adventure");
+            yield return Tap("New adventure");
+            Assert.That(GameObject.Find("Resume"), Is.Null);
+            Assert.That(Words("Observation"), Is.EqualTo("This adventure will be gone. Start a new one?"));
+            CheckLabels();
+            Inset(0);
+            yield return null;
+            CheckLabels();
+            var danger = GameObject.Find("Start new").GetComponent<RectTransform>();
+            Assert.That(RectTransformUtility.RectangleContainsScreenPoint(danger, twice), Is.False, "A double tap is not an answer");
+            yield return Tap("Keep mine");
+            Assert.That(walk.Paused);
+            yield return Tap("New adventure");
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            Assert.That(GameObject.Find("Start new"), Is.Null, "Escape keeps the adventure");
+            yield return Tap("New adventure");
+            walk.SendMessage("OnApplicationPause", true);
+            walk.SendMessage("OnApplicationPause", false);
+            yield return null;
+            Assert.That(GameObject.Find("Start new"), Is.Null, "Leaving the app keeps the adventure");
+            yield return Tap("Resume");
+            Assert.That(Words("Observation"), Does.StartWith("We can cross again!"));
+            yield return Tap("Back");
+            Assert.That(Deck(), Is.EqualTo(6));
+
+            yield return Tap("Pause");
+            yield return Tap("New adventure");
+            yield return Tap("Start new");
+            yield return Reopen();
+            CheckFresh();
+            yield return Launch();
+            CheckFresh();
+            Assert.That(NewAdventure().gameObject.activeSelf, Is.False);
+
+            // The whole mission is there again, with every line on the board.
+            yield return Tap("Explore");
+            Assert.That(Vector3.Distance(player.position, new Vector3(0, 0, -4)), Is.LessThan(0.5f));
+            yield return Accept();
+            yield return Tap("Plan 2");
+            yield return Tap("Show me");
+            yield return Tap("Build");
+            Assert.That(Deck(), Is.EqualTo(12));
+            Assert.That(Part("Bridge patch").gameObject.activeSelf);
+
+            void CheckFresh()
+            {
+                Assert.That(Words("Explore"), Is.EqualTo("Explore"));
+                Assert.That(Deck(), Is.Zero);
+                Assert.That(Part("Bridge patch").gameObject.activeSelf, Is.False);
+                Assert.That(GameObject.Find("PlankCover"), Is.Not.Null);
+                Assert.That(Part("Jacket").sharedMaterial.name, Is.Not.EqualTo("Coat Berry"));
+                Assert.That(walk.GetComponent<ForestSettings>().ReducedEffects, "Settings stay");
+                Assert.That(Object.FindAnyObjectByType<BridgeStory>().Journal.Current.Preferences.TextSize, Is.EqualTo(2));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AFailedNewAdventureKeepsTheOldOne()
+        {
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Show me");
+            yield return Tap("Build");
+            yield return Tap("Back");
+            var kept = folder + "-kept";
+            Directory.Move(folder, kept);
+            File.WriteAllText(folder, "");
+
+            yield return Tap("Pause");
+            yield return Tap("New adventure");
+            yield return Tap("Start new");
+            Assert.That(Words("Observation"), Is.EqualTo("We couldn't save yet. Your adventure is safe."));
+            CheckLabels();
+            Assert.That(Deck(), Is.EqualTo(6));
+            yield return Tap("Keep mine");
+            yield return Tap("Resume");
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+            Assert.That(GameObject.Find("Save again"), Is.Null, "Nothing of the child's is waiting to be saved");
+
+            yield return Tap("Pause");
+            yield return Tap("New adventure");
+            yield return Tap("Start new");
+            File.Delete(folder);
+            Directory.Move(kept, folder);
+            yield return Tap("Start new");
+            yield return Reopen();
+            Assert.That(Words("Explore"), Is.EqualTo("Explore"));
+            Assert.That(Deck(), Is.Zero);
+        }
+
+        TrailButton NewAdventure() => walk.GetComponentsInChildren<TrailButton>(true).Single(button => button.name == "New adventure");
+
+        static void Inset(float edge)
+        {
+            var area = GameObject.Find("Safe area").GetComponent<RectTransform>();
+            area.anchorMin = new Vector2(edge / 3, edge);
+            area.anchorMax = new Vector2(1 - edge, 1 - edge / 6);
+        }
+
+        // Wait for the game to open its own scene again.
+        IEnumerator Reopen()
+        {
+            for (var i = 0; i < 30 && walk; i++) yield return null;
+            Assert.That(!walk, "The forest did not reopen");
+            yield return null;
+            Find();
         }
 
         // Accept the mission, uncover the planks and open the board.

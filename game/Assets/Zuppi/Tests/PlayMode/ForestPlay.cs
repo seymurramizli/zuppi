@@ -52,6 +52,11 @@ namespace Zuppi.Exploration.Tests
         {
             yield return SceneManager.LoadSceneAsync("Assets/Scenes/EnchantedForest.unity");
             yield return null;
+            Find();
+        }
+
+        protected void Find()
+        {
             walk = Object.FindAnyObjectByType<ForestWalk>();
             player = Object.FindAnyObjectByType<TrailWalker>().transform;
             camera = Camera.main;

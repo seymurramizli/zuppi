@@ -73,7 +73,9 @@ This is the smaller plan after selecting an answer. Each pair of brackets in the
 | Simplified display | Suppress ambient callouts and decorative movement. Keep one objective, the current verb, pause, help and essential feedback |
 | Controls | Larger targets, camera sensitivity, recenter and the assisted navigation trial. Settings are reachable from the first screen and Pause |
 
-**Pause** freezes movement, input, dialogue and instruction audio. Offer Resume, Settings and, on the board, Back to forest. Restore exactly the pending choice and feedback. Backgrounding also pauses. On return require an explicit resume so an accidental touch cannot move the child. Saving happens at meaningful changes throughout play.
+**Pause** freezes movement, input, dialogue and instruction audio. Offer Resume, Settings, New adventure and, on the board, Back to forest. Restore exactly the pending choice and feedback. Backgrounding also pauses. On return require an explicit resume so an accidental touch cannot move the child. Saving happens at meaningful changes throughout play.
+
+**New adventure** appears on Pause once a child has started exploring. It asks “This adventure will be gone. Start a new one?” **Keep mine** is the gold button, and Back or leaving the app also keeps the adventure. A double tap on New adventure must not land on **Start new**. A new adventure returns to the first explorer screen and keeps the settings, so nobody loses large text or reduced effects. If it cannot be saved, the old adventure stays.
 
 | Failure | Visible recovery |
 | --- | --- |
@@ -92,4 +94,4 @@ Proposed starting values use logical units. Calibrate them against physical devi
 - With sound muted, reduced effects and simplified display, find the keeper, uncover the stack, leave after a hint, reopen, finish with Show me and cross. Repeat without hints and compare the reward.
 - Test the discovery-first route and a full lap without accepting. Observe whether the player finds the path, can explain the next action and can leave the board without coaching. With appropriate parent permission, test comprehension and comfort with children of different reading and motor abilities. Record design issues without personal identifiers or recordings.
 
-**History** · 0.1 covers the proposed mission flow, accessible interaction and recovery.
+**History** · 24 December 2026 added New adventure. 0.1 covers the proposed mission flow, accessible interaction and recovery.
