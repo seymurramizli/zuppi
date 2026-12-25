@@ -48,6 +48,7 @@ namespace Zuppi.Saves
                 json.WriteNumber("effectsVolume", snapshot.Preferences.EffectsVolume);
                 json.WriteNumber("voiceVolume", snapshot.Preferences.VoiceVolume);
                 json.WriteBoolean("readAloud", snapshot.Preferences.ReadAloud);
+                json.WriteBoolean("tapToWalk", snapshot.Preferences.TapToWalk);
                 json.WriteEndObject();
 
                 var bridge = snapshot.Bridge;
@@ -120,7 +121,8 @@ namespace Zuppi.Saves
                     EffectsVolume = Volume(preferences, "effectsVolume", Preferences.Default.EffectsVolume),
                     VoiceVolume = Volume(preferences, "voiceVolume", Preferences.Default.VoiceVolume),
                     // Saves from before this choice start with it on, as a new game does.
-                    ReadAloud = preferences.TryGetProperty("readAloud", out var aloud) ? aloud.GetBoolean() : Preferences.Default.ReadAloud
+                    ReadAloud = preferences.TryGetProperty("readAloud", out var aloud) ? aloud.GetBoolean() : Preferences.Default.ReadAloud,
+                    TapToWalk = preferences.TryGetProperty("tapToWalk", out var taps) && taps.GetBoolean()
                 };
 
                 var mission = root.GetProperty("mission");

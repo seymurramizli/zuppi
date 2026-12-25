@@ -559,10 +559,12 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("125%");
             yield return Tap("150%");
             yield return Tap("Large");
-            yield return Tap("Slow");
             yield return Tap("Reduced");
             CheckLabels();
-            Assert.That(GameObject.Find("Heading").GetComponent<Text>().fontSize, Is.EqualTo(63));
+            Assert.That(Button("Display tab").GetComponentInChildren<Text>().fontSize, Is.EqualTo(39));
+            yield return Tap("Walking tab");
+            yield return Tap("Slow");
+            CheckLabels();
             Assert.That(walk.GetComponent<ForestSettings>().Sensitivity, Is.LessThan(1));
             Assert.That(GameObject.Find("Ripple").GetComponent<Renderer>().enabled, Is.False);
             yield return Tap("Done");
@@ -618,6 +620,7 @@ namespace Zuppi.Exploration.Tests
             area.anchorMax = top;
             yield return null;
             CheckLabels();
+            CheckShade("Forest settings");
             area.anchorMin = Vector2.one - top;
             area.anchorMax = Vector2.one - bottom;
             yield return null;
@@ -627,6 +630,7 @@ namespace Zuppi.Exploration.Tests
             walk.SendMessage("OnApplicationFocus", true);
             yield return null;
             Assert.That(walk.Paused);
+            CheckShade("Paused");
             var point = Center("Resume");
             Touch(1, TouchPhase.Began, point);
             yield return null;
@@ -642,6 +646,17 @@ namespace Zuppi.Exploration.Tests
             CheckLabels();
             yield return Tap("Interact");
             CheckLabels();
+
+            // The dimming reaches the edges of the screen, not only the safe area.
+            void CheckShade(string screenName)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)GameObject.Find("Safe area/" + screenName).transform.Find("Shade")).GetWorldCorners(corners);
+                Assert.That(corners[0].x, Is.LessThanOrEqualTo(0));
+                Assert.That(corners[0].y, Is.LessThanOrEqualTo(0));
+                Assert.That(corners[2].x, Is.GreaterThanOrEqualTo(Screen.width));
+                Assert.That(corners[2].y, Is.GreaterThanOrEqualTo(Screen.height));
+            }
         }
     }
 }

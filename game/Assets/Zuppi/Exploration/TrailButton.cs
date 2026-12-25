@@ -39,11 +39,14 @@ namespace Zuppi.Exploration
         {
             if (owner != data.pointerId || data.button != PointerEventData.InputButton.Left) return;
             owner = null;
-            // The UI module can deliver a click for a system-cancelled touch.
-            if (data is ExtendedPointerEventData pointer && pointer.control?.parent is TouchControl touch &&
-                touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Ended) return;
+            if (Cancelled(data)) return;
             base.OnPointerClick(data);
         }
+
+        // The UI module also reports a release for a system-cancelled touch.
+        internal static bool Cancelled(PointerEventData data) =>
+            data is ExtendedPointerEventData pointer && pointer.control?.parent is TouchControl touch &&
+            touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Ended;
 
         public void CancelPress() => owner = null;
 

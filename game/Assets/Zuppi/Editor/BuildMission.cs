@@ -489,7 +489,7 @@ public static class BuildMission
         var cover = Object.Instantiate(paused.gameObject, hud).transform;
         cover.name = "Start over";
         cover.SetSiblingIndex(paused.GetSiblingIndex() + 1);
-        while (cover.childCount > 0) Object.DestroyImmediate(cover.GetChild(0).gameObject);
+        foreach (var part in cover.Cast<Transform>().Where(part => part.name != "Shade").ToArray()) Object.DestroyImmediate(part.gameObject);
         var card = (RectTransform)Object.Instantiate(hud.Find("Discovery").gameObject, cover).transform;
         card.name = "Card";
         card.gameObject.SetActive(true);

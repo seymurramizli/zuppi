@@ -46,9 +46,12 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton[] controlSizes;
         [SerializeField] TrailButton[] cameraSpeeds;
         [SerializeField] TrailButton[] effects;
-        [SerializeField] TrailButton turnPage;
-        [SerializeField] Text turnPageLabel;
+        // Stick, then Tap.
+        [SerializeField] TrailButton[] walkStyles;
+        // Display, Walking and Sound.
+        [SerializeField] TrailButton[] tabs;
         [SerializeField] GameObject[] displayRows;
+        [SerializeField] GameObject[] walkingRows;
         [SerializeField] SoundRow music;
         [SerializeField] SoundRow sounds;
         [SerializeField] SoundRow voice;
@@ -68,23 +71,24 @@ namespace Zuppi.Exploration
         Preferences chosen;
         Action<Preferences> keepChosen;
         bool levelMoved;
-        bool soundPage;
         float textScale = 1;
         bool large;
 
         public bool ReducedEffects => chosen.ReducedEffects;
+        public bool TapToWalk => chosen.TapToWalk;
         public float Sensitivity { get; private set; } = 1;
         public bool Open => panel && panel.activeSelf;
         public bool Ready => panel && fromWalk && fromPause && done &&
             Valid(textSizes, 3) && Valid(controlSizes, 2) && Valid(cameraSpeeds, 3) && Valid(effects, 2) &&
-            turnPage && turnPageLabel && displayRows != null && displayRows.Length > 0 &&
-            Array.TrueForAll(displayRows, row => row) &&
+            Valid(walkStyles, 2) && Valid(tabs, 3) && Valid(displayRows) && Valid(walkingRows) &&
             music != null && music.Ready && sounds != null && sounds.Ready && voice != null && voice.Ready &&
             readAloudRow && Valid(readAloud, 2) &&
             ripples != null && ripples.Length > 0 && Array.TrueForAll(ripples, ripple => ripple);
 
         static bool Valid(TrailButton[] row, int count) => row != null && row.Length == count &&
             ChoiceRow.Valid(row);
+
+        static bool Valid(GameObject[] rows) => rows != null && rows.Length > 0 && Array.TrueForAll(rows, row => row);
 
         public void Bind(RectTransform area, DragSurface stick, Transform[] fixedLayouts, Action<bool> show,
             Preferences saved, Action<Preferences> keep,
@@ -135,6 +139,11 @@ namespace Zuppi.Exploration
                 };
                 Keep();
             });
+            ChoiceRow.Bind(walkStyles, saved.TapToWalk ? 1 : 0, index =>
+            {
+                chosen.TapToWalk = index == 1;
+                Keep();
+            });
             ChoiceRow.Bind(effects, saved.ReducedEffects ? 1 : 0, index =>
             {
                 chosen.ReducedEffects = index == 1;
@@ -172,23 +181,27 @@ namespace Zuppi.Exploration
                 chosen.VoiceVolume = volume;
                 levelMoved = true;
             });
-            turnPage.gameObject.SetActive(hearMusic != null || hearSounds != null || hearVoice != null);
-            turnPage.onClick.AddListener(() => Turn(!soundPage));
-            Turn(false);
+            tabs[2].gameObject.SetActive(hearMusic != null || hearSounds != null || hearVoice != null);
+            for (var i = 0; i < tabs.Length; i++)
+            {
+                var page = i;
+                tabs[i].onClick.AddListener(() => Turn(page));
+            }
+            Turn(0);
         }
 
-        void Turn(bool toSound)
+        void Turn(int page)
         {
-            soundPage = toSound;
-            turnPageLabel.text = toSound ? "Display" : "Sound";
-            foreach (var row in displayRows) row.SetActive(!toSound);
-            foreach (var level in new[] { music, sounds, voice }) level.row.SetActive(toSound && level.Hear != null);
-            readAloudRow.SetActive(toSound && voice.Hear != null);
+            for (var i = 0; i < tabs.Length; i++) ChoiceRow.Mark(tabs[i], i == page);
+            foreach (var row in displayRows) row.SetActive(page == 0);
+            foreach (var row in walkingRows) row.SetActive(page == 1);
+            foreach (var level in new[] { music, sounds, voice }) level.row.SetActive(page == 2 && level.Hear != null);
+            readAloudRow.SetActive(page == 2 && voice.Hear != null);
         }
 
         public void Show(bool visible)
         {
-            if (visible && !Open) Turn(false);
+            if (visible && !Open) Turn(0);
             panel.SetActive(visible);
             // A drag passes many levels. Save the last one when the panel closes, including when the app is suspended.
             if (visible || !levelMoved) return;

@@ -23,6 +23,8 @@ namespace Zuppi.Saves
         public int VoiceVolume;
         // Speak each new line on the board without being asked.
         public bool ReadAloud;
+        // Tap a place to walk there. The stick still works.
+        public bool TapToWalk;
 
         public static Preferences Default => new Preferences
         {

@@ -7,6 +7,8 @@
 ## Where we are
 
 - A child can choose an explorer, help the keeper, uncover the planks, plan the bridge, build it, cross and keep one backpack patch. The adventure, avatar and settings survive a relaunch. This passes in the Editor. The creator completed the two-bundle plan and crossed on the Galaxy S25 FE. On 25 December the finished adventure, avatar and settings survived an app update and relaunch there. The creator then used **New adventure** and finished the three-bundle plan with guided help. The creator also confirmed reopening halfway through a plan, playing in airplane mode and turning between both landscape rotations there.
+- Every row of the [recovery matrix](MVP_BACKLOG.md#recovery-matrix) passes in the Editor and on the Galaxy S25 FE, including killing the real app around the moment the bridge is saved.
+- A child can now walk by tapping a place instead of using the stick. It is off until chosen under **Settings, Walking**. It passes in the Editor and works on the Galaxy S25 FE at 60 FPS. A child has not tried it.
 - The first Git checkout passed the Editor suites. See the backlog for evidence. The first phone run held 60 FPS for 90 seconds. Comfort and long sessions remain unverified.
 - The forest has recorded nature sounds and a harp tune, with separate levels in Settings. The creator found the first, calculated sounds too artificial, so they were replaced. The creator finds the new ones natural. They also passed the creator's check on the Galaxy S25 FE's speaker and headphones.
 - The creator approved the [new forest and characters](art/reviews/v03/README.md) on 24 December 2026. Editable sources live in [art/source](../art/source/).
@@ -16,9 +18,10 @@
 
 | Priority | Next action |
 | --- | --- |
-| Device | Walk the rest of the [recovery matrix](MVP_BACKLOG.md#recovery-matrix) on the Galaxy S25 FE. The game turns only when the phone's Auto rotate is on. Find a slower phone to compare. |
+| Device | Install the build with the ring and dimming fixes on the Galaxy S25 FE and cross the bridge with taps. The game turns only when the phone's Auto rotate is on. Find a slower phone to compare. |
 | Visual | The creator accepted the [mission views](art/reviews/v04/README.md) on 24 December 2026. Keep the walking controls and turning as they are, by the creator's choice. |
 | **Sound, start here** | The [recorded sounds and harp tune](../art/source/Sound/ASSET.md) passed the creator's listening checks. The board now reads each new instruction aloud in a [prototype computer voice](../art/source/Voice/ASSET.md), and **Listen** repeats it. **Read aloud** in Settings turns this off. The creator chose the voice, Amy, and heard it on the Galaxy S25 FE on 25 December. To hear every line, choose **New adventure** on Pause. An [AI review](educator-review/ai-review.md) improved three lines. Next, a human educator approves the wording with the [one-page sheet](educator-review/bridge-wording.pdf). Record provenance for every sound. Keep every instruction usable without sound. |
+| Access | Try **Walk by Tap** on the Galaxy S25 FE with a finger, then with a child who finds the stick hard. Next in E02: subtitles and simplified display. |
 | Gameplay | Ask a child to play the mission, then continue with E01. Use **New adventure** between children. |
 
 Keep this page short. Replace the current observation and next action as work advances. Store detailed test results in the [backlog](MVP_BACKLOG.md) and matched screenshots in [visual reviews](art/reviews/).

@@ -31,6 +31,7 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton newAdventure;
         [SerializeField] NotePanel confirm;
         [SerializeField] ForestFocus focus;
+        [SerializeField] TrailGuide guide;
         [SerializeField] ForestSettings settings;
         [SerializeField] BridgeStory story;
         [SerializeField] ForestSounds sounds;
@@ -70,7 +71,7 @@ namespace Zuppi.Exploration
                 !moveZone || !moveZone.HasStick || !lookZone || !lookZone.IsLookSurface ||
                 !recenter || !pause || !resume || !pausePanel ||
                 !newAdventure || !confirm || !confirm.Ready ||
-                !focus || !focus.Ready || !settings || !settings.Ready || !worldCamera ||
+                !focus || !focus.Ready || !guide || !guide.Ready || !settings || !settings.Ready || !worldCamera ||
                 !story || !story.Ready || !voice || !voice.Ready || !workBoard || places == null || places.Length == 0 ||
                 move == null || look == null || interact == null || cancel == null)
             {
@@ -152,9 +153,17 @@ namespace Zuppi.Exploration
             var turn = lookZone.ConsumeTurn() * dragDegreesPerScreenHeight +
                 axis * stickDegreesPerSecond * Time.deltaTime;
             view.Turn(turn * settings.Sensitivity);
+            var tap = moveZone.ConsumeTap() ?? lookZone.ConsumeTap();
 
             if (moveZone.Movement != Vector2.zero) motion = moveZone.Movement;
             else if (keyboard?.shiftKey.isPressed == true) motion *= 0.5f;
+            // Walking by hand always takes over from a tapped place.
+            if (motion != Vector2.zero) guide.Stop();
+            else
+            {
+                if (tap.HasValue) guide.Go(tap.Value, worldCamera);
+                motion = guide.Lead();
+            }
             player.Walk(view.Steer(motion, settings.Sensitivity));
             view.Follow(player.transform.position);
             var visited = focus.Refresh(player.transform.position, worldCamera, out var discovery);
@@ -191,6 +200,7 @@ namespace Zuppi.Exploration
         void FaceTheBridge()
         {
             StandAt(Array.Find(places, item => item.id == "bridge"));
+            guide.Resurvey();
             // Reduced effects skips the falling planks and their knocks. One knock marks the finished bridge.
             if (sounds && settings.ReducedEffects) sounds.Knock();
         }
@@ -297,7 +307,9 @@ namespace Zuppi.Exploration
             {
                 waitForRelease = true;
                 focus.Clear();
+                guide.Stop();
             }
+            else UseTaps(settings.TapToWalk);
             picker.gameObject.SetActive(choosing && !Paused && !story.Busy);
             controls.SetActive(walking);
             pause.CancelPress();
@@ -309,6 +321,13 @@ namespace Zuppi.Exploration
             if (sounds) sounds.Hold(paused && !settings.Open);
             if (music) music.Hold(paused && !settings.Open);
             voice.Hold(Paused);
+        }
+
+        void UseTaps(bool on)
+        {
+            moveZone.SetTaps(on);
+            lookZone.SetTaps(on);
+            guide.Use(on);
         }
 
         void OnApplicationPause(bool suspended)

@@ -103,7 +103,7 @@ namespace Zuppi.Exploration.Tests
             var river = Source("River");
             var usual = river.volume;
             yield return Tap("Settings");
-            foreach (var choice in new[] { "150%", "Large", "Turn page" }) yield return Tap(choice);
+            foreach (var choice in new[] { "150%", "Large", "Sound tab" }) yield return Tap(choice);
             CheckLabels();
             var slider = GameObject.Find("Sounds level").GetComponent<Slider>();
             Assert.That(slider.value, Is.EqualTo(7));
@@ -121,7 +121,7 @@ namespace Zuppi.Exploration.Tests
             for (var i = 0; i < 10; i++) yield return null;
             foreach (var name in new[] { "Air", "River", "Bird", "Steps", "Wood" }) Assert.That(Source(name).isPlaying, Is.False, name);
             yield return Tap("Settings");
-            yield return Tap("Turn page");
+            yield return Tap("Sound tab");
             Assert.That(GameObject.Find("Sounds level").GetComponent<Slider>().value, Is.Zero);
             // Suspending the app also keeps a level that was just chosen.
             yield return Slide("Sounds level", 0, 0.4f);
@@ -130,10 +130,10 @@ namespace Zuppi.Exploration.Tests
             yield return Launch();
             yield return Tap("Settings");
             Assert.That(GameObject.Find("Sounds level"), Is.Null, "Settings opens on the first page");
-            yield return Tap("Turn page");
+            yield return Tap("Sound tab");
             Assert.That(GameObject.Find("Sounds level").GetComponent<Slider>().value, Is.EqualTo(4));
             Assert.That(GameObject.Find("Music level").GetComponent<Slider>().value, Is.EqualTo(6), "Each level is separate");
-            yield return Tap("Turn page");
+            yield return Tap("Display tab");
             Assert.That(GameObject.Find("Effects"), Is.Not.Null);
         }
 
@@ -187,7 +187,7 @@ namespace Zuppi.Exploration.Tests
             Assert.That(tune.isPlaying, Is.False, "Rests between tunes");
 
             yield return Tap("Settings");
-            yield return Tap("Turn page");
+            yield return Tap("Sound tab");
             yield return Slide("Music level", 0.6f, 0.8f);
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(tune.isPlaying, "Moving the level lets the child hear it");
@@ -263,7 +263,7 @@ namespace Zuppi.Exploration.Tests
                 // Turning it off from Pause silences the frozen line, and is kept.
                 yield return Tap("Pause");
                 yield return Tap("Settings");
-                foreach (var choice in new[] { "150%", "Large", "Turn page" }) yield return Tap(choice);
+                foreach (var choice in new[] { "150%", "Large", "Sound tab" }) yield return Tap(choice);
                 CheckLabels();
                 yield return Tap("Off");
                 yield return Tap("Done");
@@ -281,7 +281,7 @@ namespace Zuppi.Exploration.Tests
                 Assert.That(voice.isPlaying, Is.False, "The choice survives a relaunch");
                 yield return Tap("Pause");
                 yield return Tap("Settings");
-                yield return Tap("Turn page");
+                yield return Tap("Sound tab");
                 yield return Tap("On");
                 yield return Tap("Done");
                 yield return Tap("Resume");
@@ -382,7 +382,7 @@ namespace Zuppi.Exploration.Tests
 
             yield return Tap("Leave");
             yield return Tap("Settings");
-            yield return Tap("Turn page");
+            yield return Tap("Sound tab");
             yield return Slide("Voice level", 1, 0.5f);
             Assert.That(voice.isPlaying, "Moving the level lets the child hear it");
             Assert.That(voice.volume, Is.EqualTo(0.25f).Within(0.01f));
@@ -451,7 +451,7 @@ namespace Zuppi.Exploration.Tests
             yield return Launch();
             SceneManager.sceneLoaded -= Lose;
             yield return Tap("Settings");
-            yield return Tap("Turn page");
+            yield return Tap("Sound tab");
             Assert.That(GameObject.Find("Sounds level"), Is.Null, "No level to choose without sounds");
             Assert.That(GameObject.Find("Voice level"), Is.Null, "No level to choose without recordings");
             Assert.That(GameObject.Find("Read aloud"), Is.Null, "Nothing to read without recordings");

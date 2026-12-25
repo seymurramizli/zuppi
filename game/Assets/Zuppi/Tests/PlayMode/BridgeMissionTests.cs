@@ -144,7 +144,7 @@ namespace Zuppi.Exploration.Tests
         {
             foreach (var choice in new[] { "Tone 5", "Style Curls", "Hair Honey", "Outfit Berry" }) yield return Tap(choice);
             yield return Tap("Settings");
-            foreach (var choice in new[] { "125%", "Fast", "Done" }) yield return Tap(choice);
+            foreach (var choice in new[] { "125%", "Walking tab", "Fast", "Done" }) yield return Tap(choice);
             yield return Tap("Explore");
             yield return Accept();
             yield return Tap("Plan 1");
@@ -406,20 +406,6 @@ namespace Zuppi.Exploration.Tests
             Assert.That(Saved().Bridge.Activity.Value.PlanId, Is.EqualTo("two-bundles"), "Not replaced");
         }
 
-        // A folder in place of the draft makes writes fail and leaves both slots readable.
-        string BlockWrites()
-        {
-            var draft = Path.Combine(folder, "zuppi-save.tmp");
-            Directory.CreateDirectory(draft);
-            return draft;
-        }
-
-        GameSnapshot Saved()
-        {
-            new SaveStore(folder, _ => true).Load(out var save);
-            return save;
-        }
-
         IEnumerator DoubleTap(Vector2 position)
         {
             yield return TapAt(position);
@@ -580,26 +566,6 @@ namespace Zuppi.Exploration.Tests
             Find();
         }
 
-        // Accept the mission, uncover the planks and open the board.
-        IEnumerator Accept()
-        {
-            yield return Visit("RiverKeeper", "Talk");
-            yield return Tap("Answer");
-            yield return Tap("Back");
-            yield return Visit("Covered planks", "Uncover");
-            yield return Tap("Back");
-            yield return Visit("Work board", "Plan");
-        }
-
-        IEnumerator Visit(string place, string verb)
-        {
-            StandAt(GameObject.Find(place).transform.position - Vector3.forward * 1.8f);
-            yield return null;
-            yield return null;
-            Assert.That(Verb(), Is.EqualTo(verb));
-            yield return Tap("Interact");
-        }
-
         // Walk over the new deck, push against every side and come back.
         IEnumerator Cross()
         {
@@ -642,13 +608,5 @@ namespace Zuppi.Exploration.Tests
             }
             Assert.Fail($"Blocked on the way to {target} at {player.position}");
         }
-
-        static string Words(string name) => GameObject.Find(name).GetComponentInChildren<Text>().text;
-        static Button Button(string name) => GameObject.Find(name).GetComponent<Button>();
-        static int Planks(string name) => GameObject.Find(name).GetComponentsInChildren<Image>().Count(part => part.name == "Plank");
-        static bool[] Outlined() => GameObject.Find("Bundles").GetComponentsInChildren<Image>()
-            .Where(part => part.name == "Outline").Select(part => part.enabled).ToArray();
-        static int Deck() => Object.FindAnyObjectByType<BridgeDeck>().transform.Cast<Transform>()
-            .Count(part => part.name == "Plank" && part.gameObject.activeSelf);
     }
 }

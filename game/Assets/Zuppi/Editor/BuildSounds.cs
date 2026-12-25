@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Zuppi.Exploration;
 
-// Places the forest's sounds, their levels and the Read aloud choice in Settings.
+// Places the forest's sounds and the Listen button, and rebuilds Settings with their levels.
 // Safe to run again. It replaces only the objects it made.
 public static class BuildSounds
 {
@@ -74,7 +74,7 @@ public static class BuildSounds
         for (var i = 0; i < spots.Length; i++) perches.GetArrayElementAtIndex(i).vector3Value = spots[i];
         data.ApplyModifiedPropertiesWithoutUndo();
 
-        Levels(walk);
+        BuildSettings.Place(walk);
         BuildMission.Set(walk, ("sounds", sounds), ("music", music), ("voice", voice));
         if (!sounds.Ready || !music.Ready || !voice.Ready || !walk.GetComponent<ForestSettings>().Ready) throw new System.InvalidOperationException("The forest sounds are incomplete.");
         EditorSceneManager.MarkSceneDirty(scene);
@@ -108,7 +108,7 @@ public static class BuildSounds
         return voice;
     }
 
-    static TrailButton Copy(TrailButton like, string name, Transform parent, Vector2 at, Vector2 size, string text)
+    internal static TrailButton Copy(TrailButton like, string name, Transform parent, Vector2 at, Vector2 size, string text)
     {
         BuildMission.Remove(parent, name);
         var made = Object.Instantiate(like.gameObject, parent).GetComponent<TrailButton>();
@@ -166,119 +166,5 @@ public static class BuildSounds
         source.maxDistance = far;
         source.dopplerLevel = 0;
         return source;
-    }
-
-    // Settings has a page for the display and controls, and one for sound.
-    static void Levels(ForestWalk walk)
-    {
-        var panel = (RectTransform)walk.transform.Find("Explorer HUD/Safe area/Forest settings/Preferences");
-        var settings = walk.GetComponent<ForestSettings>();
-        foreach (var name in new[] { "Music", "Sounds", "Voice", "Read aloud" }) BuildMission.Remove(panel, name);
-        const float gap = 126;
-        panel.sizeDelta = new Vector2(922, 660);
-        var heading = (RectTransform)panel.Find("Heading");
-        heading.sizeDelta = new Vector2(270, 92);
-        heading.anchoredPosition = new Vector2(-280, 2 * gap);
-        var done = (RectTransform)panel.Find("Done");
-        done.anchoredPosition = new Vector2(316, 2 * gap);
-        var rows = new[] { "Text size", "Controls", "Camera", "Effects" };
-        for (var i = 0; i < rows.Length; i++) ((RectTransform)panel.Find(rows[i])).anchoredPosition = new Vector2(0, (1 - i) * gap);
-
-        var turn = Copy(panel.Find("Text size/125%").GetComponent<TrailButton>(), "Turn page", panel,
-            new Vector2(84, 2 * gap), new Vector2(216, 96), "Sound");
-        turn.image.color = new Color32(206, 232, 207, 255);
-        BuildMission.Set(settings, ("turnPage", turn), ("turnPageLabel", turn.GetComponentInChildren<Text>(true)));
-
-        var data = new SerializedObject(settings);
-        var display = data.FindProperty("displayRows");
-        display.arraySize = rows.Length;
-        for (var i = 0; i < rows.Length; i++) display.GetArrayElementAtIndex(i).objectReferenceValue = panel.Find(rows[i]).gameObject;
-        Level(panel, data.FindProperty("music"), "Music", 1 * gap, 6);
-        Level(panel, data.FindProperty("sounds"), "Sounds", 0, 7);
-        Level(panel, data.FindProperty("voice"), "Voice", -1 * gap, 10);
-        data.ApplyModifiedPropertiesWithoutUndo();
-        ReadAloud(panel, settings, -2 * gap);
-    }
-
-    static void ReadAloud(RectTransform panel, ForestSettings settings, float y)
-    {
-        var row = Object.Instantiate(panel.Find("Effects").gameObject, panel).transform;
-        row.name = "Read aloud";
-        ((RectTransform)row).anchoredPosition = new Vector2(0, y);
-        row.Find("Name").GetComponent<Text>().text = "Read aloud";
-        TrailButton Choice(string from, string to)
-        {
-            var button = row.Find(from).GetComponent<TrailButton>();
-            button.name = to;
-            button.GetComponentInChildren<Text>(true).text = to;
-            return button;
-        }
-
-        TrailButton on = Choice("Full", "On"), off = Choice("Reduced", "Off");
-        row.gameObject.SetActive(false);
-        var data = new SerializedObject(settings);
-        data.FindProperty("readAloudRow").objectReferenceValue = row.gameObject;
-        var choices = data.FindProperty("readAloud");
-        choices.arraySize = 2;
-        choices.GetArrayElementAtIndex(0).objectReferenceValue = on;
-        choices.GetArrayElementAtIndex(1).objectReferenceValue = off;
-        data.ApplyModifiedPropertiesWithoutUndo();
-    }
-
-    static void Level(RectTransform panel, SerializedProperty slot, string name, float y, int usual)
-    {
-        var row = Object.Instantiate(panel.Find("Effects").gameObject, panel).transform;
-        row.name = name;
-        ((RectTransform)row).anchoredPosition = new Vector2(0, y);
-        foreach (var button in row.GetComponentsInChildren<TrailButton>(true)) Object.DestroyImmediate(button.gameObject);
-        var label = row.Find("Name").GetComponent<Text>();
-        label.text = name;
-
-        var look = panel.Find("Done").GetComponent<Image>();
-        Image Paint(string name, Transform parent, Vector2 size, Color color)
-        {
-            var image = BuildMission.Area(name, parent, Vector2.zero, size).gameObject.AddComponent<Image>();
-            image.sprite = look.sprite;
-            image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = look.pixelsPerUnitMultiplier;
-            image.color = color;
-            return image;
-        }
-
-        const float knob = 72;
-        var area = BuildMission.Area(name + " level", row, new Vector2(66, 0), new Vector2(428, 96));
-        // The whole height accepts a finger, not only the thin bar.
-        var touch = area.gameObject.AddComponent<Image>();
-        touch.color = Color.clear;
-        Paint("Bar", area, new Vector2(428, 28), new Color32(206, 232, 207, 255)).raycastTarget = false;
-        var track = BuildMission.Area("Track", area, Vector2.zero, new Vector2(428 - knob, 28));
-        var fill = Paint("Fill", track, new Vector2(knob, 0), look.color);
-        fill.raycastTarget = false;
-        var handle = Paint("Handle", track, new Vector2(knob, knob - 28), new Color32(255, 189, 87, 255));
-        var edge = handle.gameObject.AddComponent<Outline>();
-        edge.effectColor = label.color;
-        edge.effectDistance = new Vector2(2, -2);
-
-        var slider = area.gameObject.AddComponent<Slider>();
-        slider.fillRect = fill.rectTransform;
-        slider.handleRect = handle.rectTransform;
-        slider.targetGraphic = handle;
-        slider.navigation = new Navigation { mode = Navigation.Mode.None };
-        slider.minValue = 0;
-        slider.maxValue = ForestSounds.Loudest;
-        slider.wholeNumbers = true;
-        slider.value = usual;
-
-        var number = Object.Instantiate(label.gameObject, row).GetComponent<Text>();
-        number.name = name + " number";
-        number.text = usual.ToString();
-        number.alignment = TextAnchor.MiddleCenter;
-        number.rectTransform.anchoredPosition = new Vector2(352, 0);
-        number.rectTransform.sizeDelta = new Vector2(120, 94);
-
-        row.gameObject.SetActive(false);
-        slot.FindPropertyRelative("row").objectReferenceValue = row.gameObject;
-        slot.FindPropertyRelative("slider").objectReferenceValue = slider;
-        slot.FindPropertyRelative("number").objectReferenceValue = number;
     }
 }

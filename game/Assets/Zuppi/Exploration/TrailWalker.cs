@@ -22,6 +22,7 @@ namespace Zuppi.Exploration
         // A foot touches the ground. The pace runs from 0 to 1 at full speed.
         public event Action<float> Stepped;
 
+        public float RunSpeed => runSpeed;
         public bool Ready => body && animator && animator.runtimeAnimatorController;
 
         void Awake() => body = GetComponent<CharacterController>();

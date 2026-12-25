@@ -21,11 +21,13 @@ cp -cR game "$D/" && cp -cR docs/examples "$D/docs/" && rm -rf "$D/game/Temp"
 
 `EnchantedForest.unity` may have unsaved changes in the open editor. Make scene changes in a copy, test there, then copy back only the files you changed. Tell the creator to reload the scene when Unity asks.
 
-`BuildForest`, `BuildMission` and `BuildSounds` in `Assets/Zuppi/Editor/` regenerate parts of the scene. Change the builder, not the objects it makes, or the next rebuild will discard the edit.
+`BuildForest`, `BuildMission`, `BuildSounds`, `BuildSettings` and `BuildGuide` in `Assets/Zuppi/Editor/` regenerate parts of the scene. Change the builder, not the objects it makes, or the next rebuild will discard the edit.
 
 ## Build for the phone
 
 Build in a copy with `-buildTarget Android -executeMethod AndroidBuild.Run`. The APK lands in that copy's `game/Builds/Zuppi-dev.apk`. The reference phone is the Galaxy S25 FE and the package is `com.zuppi.prototype`.
+
+Unity cannot read the installed Android command-line tools 24.0 and stops with "Platform Tools version 0.0". Without changing the creator's SDK or preferences, make a temporary folder that links to everything in `~/Library/Android/sdk`, with a copy of `cmdline-tools/21.0` as `cmdline-tools/latest`. Pass it for that one build as `ANDROID_HOME` and `ANDROID_SDK_ROOT`, and pass `~/Library/Android/sdk/ndk/27.2.12479018` as `ANDROID_NDK_ROOT`. Unity restarts adb while building, so check that `adb devices` lists the phone again before installing.
 
 Install only when the creator wants it. The phone holds a real adventure, so before each install:
 

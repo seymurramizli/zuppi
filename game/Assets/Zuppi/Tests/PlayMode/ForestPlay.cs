@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,7 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using Zuppi.Saves;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace Zuppi.Exploration.Tests
@@ -167,5 +169,47 @@ namespace Zuppi.Exploration.Tests
             var local = Quaternion.Inverse(camera.GetComponent<TrailCamera>().Heading) * new Vector3(way.x, 0, way.y);
             Move(new Vector2(local.x, local.z));
         }
+
+        // Accept the mission, uncover the planks and open the board.
+        protected IEnumerator Accept()
+        {
+            yield return Visit("RiverKeeper", "Talk");
+            yield return Tap("Answer");
+            yield return Tap("Back");
+            yield return Visit("Covered planks", "Uncover");
+            yield return Tap("Back");
+            yield return Visit("Work board", "Plan");
+        }
+
+        protected IEnumerator Visit(string place, string verb)
+        {
+            StandAt(GameObject.Find(place).transform.position - Vector3.forward * 1.8f);
+            yield return null;
+            yield return null;
+            Assert.That(Verb(), Is.EqualTo(verb));
+            yield return Tap("Interact");
+        }
+
+        // A folder in place of the draft makes writes fail and leaves both slots readable.
+        protected string BlockWrites()
+        {
+            var draft = Path.Combine(folder, "zuppi-save.tmp");
+            Directory.CreateDirectory(draft);
+            return draft;
+        }
+
+        protected GameSnapshot Saved()
+        {
+            new SaveStore(folder, _ => true).Load(out var save);
+            return save;
+        }
+
+        protected static string Words(string name) => GameObject.Find(name).GetComponentInChildren<Text>().text;
+        protected static Button Button(string name) => GameObject.Find(name).GetComponent<Button>();
+        protected static int Planks(string name) => GameObject.Find(name).GetComponentsInChildren<Image>().Count(part => part.name == "Plank");
+        protected static bool[] Outlined() => GameObject.Find("Bundles").GetComponentsInChildren<Image>()
+            .Where(part => part.name == "Outline").Select(part => part.enabled).ToArray();
+        protected static int Deck() => Object.FindAnyObjectByType<BridgeDeck>().transform.Cast<Transform>()
+            .Count(part => part.name == "Plank" && part.gameObject.activeSelf);
     }
 }
