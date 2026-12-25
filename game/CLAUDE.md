@@ -1,0 +1,37 @@
+# Unity work with Claude Code
+
+## Run the tests
+
+The creator usually has this project open in Unity, and Unity allows one editor per project. Never run batch mode on `game/` itself or close their editor. Test an isolated copy. On APFS, `cp -c` makes it quickly and keeps the import cache. Run this from the repository root, in the background:
+
+```sh
+U=/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity
+P=PlayMode   # or EditMode
+D="$OUT/run-$P"; rm -rf "$D"; mkdir -p "$D/docs"
+cp -cR game "$D/" && cp -cR docs/examples "$D/docs/" && rm -rf "$D/game/Temp"
+"$U" -batchmode -projectPath "$D/game" -runTests -testPlatform $P -testResults "$OUT/$P.xml" -logFile "$OUT/$P.log"
+```
+
+- `OUT` is a temporary folder outside the repository. Give each suite its own copy to run both at once.
+- Don't add `-quit`, which can end the run before the tests do. Read the counts from the XML. No XML usually means a compile error, so search the log for `error CS`.
+- Add `-testFilter Zuppi.Exploration.Tests.BridgeMissionTests` to run one class.
+- Tests must set `ForestJournal.Folder` to a temporary folder. Never point them at a real save.
+
+## Change the scene
+
+`EnchantedForest.unity` may have unsaved changes in the open editor. Make scene changes in a copy, test there, then copy back only the files you changed. Tell the creator to reload the scene when Unity asks.
+
+`BuildForest`, `BuildMission` and `BuildSounds` in `Assets/Zuppi/Editor/` regenerate parts of the scene. Change the builder, not the objects it makes, or the next rebuild will discard the edit.
+
+## Build for the phone
+
+Build in a copy with `-buildTarget Android -executeMethod AndroidBuild.Run`. The APK lands in that copy's `game/Builds/Zuppi-dev.apk`. The reference phone is the Galaxy S25 FE and the package is `com.zuppi.prototype`.
+
+Install only when the creator wants it. The phone holds a real adventure, so before each install:
+
+1. Check with `adb shell dumpsys window | grep mCurrentFocus` that nobody is playing.
+2. Pull `/sdcard/Android/data/com.zuppi.prototype/files/Saves` to a new folder outside the repository and compare checksums.
+3. Use `adb install -r`, which keeps the save. Never uninstall or clear app data to get past an error.
+4. Compare the save again after installing.
+
+Report Editor results and phone results separately.
