@@ -43,6 +43,9 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton build;
         [SerializeField] TrailButton listen;
         [SerializeField] BoardVoice voice;
+        // Bands of light behind the question and the cue.
+        [SerializeField] Image questionLight;
+        [SerializeField] Image cueLight;
 
         static readonly string[] Words =
         {
@@ -62,7 +65,7 @@ namespace Zuppi.Exploration
         public bool Ready => panel && question && cue && bundles && bundles.Ready &&
             plans != null && plans.Length == 2 && Array.TrueForAll(plans, item => item != null && item.Ready) &&
             answers != null && answers.Length == 3 && Array.TrueForAll(answers, item => item != null && item.Ready) &&
-            leave && change && hint && showMe && check && build && listen && voice;
+            leave && change && hint && showMe && check && build && listen && voice && questionLight && cueLight;
 
         public void Bind(Action<string> choosePlan, Action<int> select, Action onCheck, Action onHint,
             Action onShowMe, Action onLeave, Action onBuild)
@@ -116,8 +119,11 @@ namespace Zuppi.Exploration
 
         public void Allow(bool visible)
         {
-            if (visible && !allowed) Rest();
+            var returned = visible && !allowed;
+            if (returned) Rest();
             allowed = visible;
+            // Settings may have turned subtitles on or off.
+            if (returned && open) Render();
             Refresh();
         }
 
@@ -135,6 +141,23 @@ namespace Zuppi.Exploration
         }
 
         void Refresh() => panel.SetActive(open && allowed);
+
+        // With subtitles, the words light up while they are spoken.
+        void LateUpdate()
+        {
+            if (session == null) return;
+            var spoken = open && allowed && voice.Subtitles && line != null && voice.Saying == line;
+            Light(questionLight, question, spoken && (line == "choose-plan" || line == "count"));
+            Light(cueLight, cue, spoken && line != "choose-plan");
+        }
+
+        static void Light(Image light, Text words, bool on)
+        {
+            if (light.gameObject.activeSelf != on) light.gameObject.SetActive(on);
+            if (!on) return;
+            var room = words.rectTransform.rect.size;
+            light.rectTransform.sizeDelta = new Vector2(Mathf.Min(words.preferredWidth + 48, room.x), room.y);
+        }
 
         void Render()
         {
@@ -183,6 +206,9 @@ namespace Zuppi.Exploration
             bundles.Draw(plan.Groups, plan.PerGroup);
             question.text = session.Resolved ? Equation(plan) : "How many planks are there altogether?";
             cue.text = session.Resolved ? Explain(plan) : Prompt(session.Record.Feedback, plan);
+            // Every other line is already written on the board, word for word.
+            if (!session.Resolved && session.Record.Feedback == Cue.RepeatedAddition && voice.Subtitles && voice.Has(line))
+                cue.text += "    What's " + Repeat(plan, Words[plan.PerGroup], " plus ") + "?";
             bundles.Outline(Marked(session.Resolved ? Cue.None : session.Record.Feedback));
         }
 

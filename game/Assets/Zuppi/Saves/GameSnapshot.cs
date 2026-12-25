@@ -25,10 +25,14 @@ namespace Zuppi.Saves
         public bool ReadAloud;
         // Tap a place to walk there. The stick still works.
         public bool TapToWalk;
+        // Light up the words on the board while they are spoken, and write any that are only heard.
+        public bool Subtitles;
+        // Fewer buttons and a still forest.
+        public bool SimpleScreen;
 
         public static Preferences Default => new Preferences
         {
-            CameraSpeed = 1, MusicVolume = 6, EffectsVolume = 7, VoiceVolume = 10, ReadAloud = true
+            CameraSpeed = 1, MusicVolume = 6, EffectsVolume = 7, VoiceVolume = 10, ReadAloud = true, Subtitles = true
         };
     }
 

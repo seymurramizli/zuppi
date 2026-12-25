@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
@@ -108,8 +109,8 @@ namespace Zuppi.Exploration.Tests
             yield return null;
             walk.SendMessage("OnApplicationPause", true);
             walk.SendMessage("OnApplicationPause", false);
-            Assert.That(walk.Paused);
-            yield return Tap("Resume");
+            Assert.That(walk.Paused, Is.False, "There is nothing to resume on the explorer screen");
+            yield return null;
             Touch(1, TouchPhase.Ended, explorePoint);
             yield return null;
             Assert.That(GameObject.Find("Explore"), Is.Not.Null);
@@ -117,6 +118,82 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Explore");
             Assert.That(player.position, Is.EqualTo(start), "Release held input before walking");
             Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator LosingFocusWhileOpeningStillShowsTheExplorerScreen()
+        {
+            void Leave(Scene scene, LoadSceneMode mode) => Object.FindAnyObjectByType<ForestWalk>().SendMessage("OnApplicationFocus", false);
+            SceneManager.sceneLoaded += Leave;
+            yield return Launch();
+            SceneManager.sceneLoaded -= Leave;
+            Assert.That(GameObject.Find("Explore"), Is.Not.Null);
+            // The same signal can also arrive just after the first frame.
+            walk.SendMessage("OnApplicationFocus", false);
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            Assert.That(walk.Paused, Is.False);
+            Assert.That(GameObject.Find("Paused"), Is.Null);
+            yield return Tap("Settings");
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            Assert.That(GameObject.Find("Explore"), Is.Not.Null, "Leaving from Settings returns to the explorer screen");
+            yield return Tap("Explore");
+            Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+            walk.SendMessage("OnApplicationPause", true);
+            yield return null;
+            Assert.That(walk.Paused, "Leaving mid-walk still pauses");
+        }
+
+        [UnityTest]
+        public IEnumerator ASimpleScreenKeepsOnlyWhatIsNeededAndSurvivesARelaunch()
+        {
+            yield return Tap("Settings");
+            foreach (var choice in new[] { "150%", "Large", "Simple screen" }) yield return Tap(choice);
+            CheckLabels();
+            yield return Tap("Done");
+            yield return Tap("Explore");
+            Check(true);
+            yield return Visit("RiverKeeper", "Talk");
+            yield return Tap("Answer");
+            yield return Tap("Back");
+            Assert.That(GameObject.Find("Goal"), Is.Not.Null);
+            Assert.That(Verb(), Is.EqualTo("Talk"));
+            Assert.That(GameObject.Find("Focus frame"), Is.Not.Null);
+            CheckLabels();
+
+            // Zuppi looks ahead at the ferns' clearing instead of pointing them out.
+            StandAt(new Vector3(-7, 0, 3.6f));
+            for (var i = 0; i < 24; i++) yield return null;
+            var friend = Object.FindAnyObjectByType<TrailCompanion>().transform;
+            Assert.That(Vector3.Angle(friend.forward, player.forward), Is.LessThan(5));
+
+            yield return Launch();
+            yield return Tap("Explore");
+            Check(true);
+            yield return Tap("Pause");
+            yield return Tap("Settings");
+            yield return Tap("Reduced");
+            yield return Tap("Standard screen");
+            yield return Tap("Done");
+            yield return Tap("Resume");
+            Assert.That(GameObject.Find("Recenter"), Is.Not.Null);
+            Assert.That(GameObject.Find("Ripple").GetComponent<Renderer>().enabled, Is.False, "Reduced effects stay reduced");
+            yield return Tap("Settings");
+            yield return Tap("Full");
+            yield return Tap("Done");
+            Check(false);
+
+            void Check(bool simple)
+            {
+                Assert.That(GameObject.Find("Exploration/Recenter"), simple ? Is.Null : Is.Not.Null);
+                Assert.That(GameObject.Find("Exploration/Settings"), simple ? Is.Null : Is.Not.Null);
+                Assert.That(GameObject.Find("Pause"), Is.Not.Null);
+                Assert.That(GameObject.Find("Stick"), Is.Not.Null);
+                Assert.That(GameObject.Find("Ripple").GetComponent<Renderer>().enabled, Is.EqualTo(!simple));
+                Assert.That(Shader.GetGlobalFloat("_ForestStill"), Is.EqualTo(simple ? 1 : 0));
+                Assert.That(GameObject.Find("RiverKeeper").GetComponentInChildren<Animator>().speed, Is.EqualTo(simple ? 0 : 1));
+            }
         }
 
         [UnityTest]

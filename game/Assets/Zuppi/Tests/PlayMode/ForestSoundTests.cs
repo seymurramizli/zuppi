@@ -263,7 +263,7 @@ namespace Zuppi.Exploration.Tests
                 // Turning it off from Pause silences the frozen line, and is kept.
                 yield return Tap("Pause");
                 yield return Tap("Settings");
-                foreach (var choice in new[] { "150%", "Large", "Sound tab" }) yield return Tap(choice);
+                foreach (var choice in new[] { "150%", "Large", "Words tab" }) yield return Tap(choice);
                 CheckLabels();
                 yield return Tap("Off");
                 yield return Tap("Done");
@@ -281,11 +281,88 @@ namespace Zuppi.Exploration.Tests
                 Assert.That(voice.isPlaying, Is.False, "The choice survives a relaunch");
                 yield return Tap("Pause");
                 yield return Tap("Settings");
-                yield return Tap("Sound tab");
+                yield return Tap("Words tab");
                 yield return Tap("On");
                 yield return Tap("Done");
                 yield return Tap("Resume");
                 Assert.That(voice.isPlaying, Is.False, "Only new words are read");
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= Record;
+            }
+        }
+
+        static bool Lit(string words) => GameObject.Find(words + " light");
+
+        [UnityTest]
+        public IEnumerator SpokenWordsLightUpAndAreWrittenUnlessTheChildTurnsSubtitlesOff()
+        {
+            SceneManager.sceneLoaded += Record;
+            try
+            {
+                yield return OpenPlan(NewPlan());
+                Assert.That(Lit("Question"));
+                Assert.That(Lit("Cue"), Is.False);
+                yield return Tap("Plan 2");
+                Assert.That(Lit("Question") && Lit("Cue"), "Both sentences are spoken");
+                Source("Voice").Stop();
+                yield return null;
+                Assert.That(Lit("Question") || Lit("Cue"), Is.False, "The light goes out with the voice");
+                yield return Tap("Hint");
+                Assert.That(Lit("Cue"));
+                Assert.That(Lit("Question"), Is.False);
+                yield return Tap("Hint");
+                const string written = "4 + 4 + 4 = ?", spoken = "What's four plus four plus four?";
+                Assert.That(Words("Cue"), Does.StartWith(written).And.EndWith(spoken));
+                CheckLabels();
+
+                yield return Tap("Pause");
+                yield return Tap("Settings");
+                foreach (var choice in new[] { "150%", "Large", "Words tab" }) yield return Tap(choice);
+                CheckLabels();
+                yield return Tap("Done");
+                yield return Tap("Resume");
+                Assert.That(Lit("Cue"), "Resume finishes the line");
+                Assert.That(GameObject.Find("Cue").GetComponent<Text>().preferredWidth,
+                    Is.LessThan(GameObject.Find("Cue").GetComponent<RectTransform>().rect.width), "Fits one line at the largest size");
+                CheckLabels();
+
+                yield return Tap("Pause");
+                yield return Tap("Settings");
+                yield return Tap("Words tab");
+                yield return Tap("Subtitles off");
+                yield return Tap("Done");
+                yield return Tap("Resume");
+                Assert.That(Words("Cue"), Is.EqualTo(written));
+                Assert.That(Source("Voice").isPlaying, "Subtitles leave the voice alone");
+                Assert.That(Lit("Cue"), Is.False);
+                Assert.That(Saved().Preferences.Subtitles, Is.False);
+
+                yield return Launch();
+                yield return Tap("Explore");
+                yield return Tap("Answer");
+                Assert.That(Words("Cue"), Is.EqualTo(written), "The choice survives a relaunch");
+                Assert.That(Lit("Cue"), Is.False);
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= Record;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WordsLightUpWithTheVoiceTurnedDownToOff()
+        {
+            SceneManager.sceneLoaded += Record;
+            try
+            {
+                var store = new SaveStore(folder, _ => true);
+                store.Load(out var save);
+                save.Preferences.VoiceVolume = 0;
+                Assert.That(store.Save(save));
+                yield return OpenPlan(NewPlan());
+                Assert.That(Lit("Question"));
             }
             finally
             {
@@ -454,7 +531,7 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Sound tab");
             Assert.That(GameObject.Find("Sounds level"), Is.Null, "No level to choose without sounds");
             Assert.That(GameObject.Find("Voice level"), Is.Null, "No level to choose without recordings");
-            Assert.That(GameObject.Find("Read aloud"), Is.Null, "Nothing to read without recordings");
+            Assert.That(GameObject.Find("Words tab"), Is.Null, "Nothing to read without recordings");
             Assert.That(GameObject.Find("Music level"), Is.Not.Null);
             CheckLabels();
             yield return Tap("Done");

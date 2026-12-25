@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Zuppi.Exploration;
 
-// Places the forest's sounds and the Listen button, and rebuilds Settings with their levels.
+// Places the forest's sounds, the Listen button and the light behind spoken words, and rebuilds Settings with their levels.
 // Safe to run again. It replaces only the objects it made.
 public static class BuildSounds
 {
@@ -44,7 +44,8 @@ public static class BuildSounds
 
         var voice = Voice(walk, root);
         var board = walk.GetComponent<PlanBoard>();
-        BuildMission.Set(board, ("voice", voice), ("listen", ListenButton(walk)));
+        BuildMission.Set(board, ("voice", voice), ("listen", ListenButton(walk)),
+            ("questionLight", WordLight(walk, "Question")), ("cueLight", WordLight(walk, "Cue")));
 
         var tune = Source("Music", root, 0, 1, 10);
         tune.clip = Clip("HarpTune");
@@ -130,6 +131,25 @@ public static class BuildSounds
             new Vector2(122, 262), new Vector2(196, 90), "Listen");
         listen.gameObject.SetActive(false);
         return listen;
+    }
+
+    // A soft gold band behind words while they are spoken.
+    static Image WordLight(ForestWalk walk, string words)
+    {
+        var card = walk.transform.Find("Explorer HUD/Safe area/Plan board/Card");
+        BuildMission.Remove(card, words + " light");
+        var label = (RectTransform)card.Find(words);
+        var light = BuildMission.Area(words + " light", card, label.anchoredPosition, label.sizeDelta).gameObject.AddComponent<Image>();
+        var look = card.Find("Leave").GetComponent<Image>();
+        light.sprite = look.sprite;
+        light.type = look.type;
+        light.pixelsPerUnitMultiplier = look.pixelsPerUnitMultiplier;
+        light.color = new Color32(255, 224, 160, 255);
+        light.raycastTarget = false;
+        // Behind the words, the pictures and the buttons.
+        light.transform.SetAsFirstSibling();
+        light.gameObject.SetActive(false);
+        return light;
     }
 
     static void Fill(SerializedObject data, string field, string prefix, string except = null)

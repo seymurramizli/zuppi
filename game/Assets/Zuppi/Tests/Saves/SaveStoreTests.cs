@@ -71,7 +71,7 @@ namespace Zuppi.Saves.Tests
         {
             Avatar = new AvatarChoice { Skin = "skin.5", Style = "style.curls", Hair = "hair.midnight", Outfit = "outfit.honey" },
             Preferences = new Preferences { TextSize = 2, LargeControls = true, CameraSpeed = 0, ReducedEffects = true, 
-                MusicVolume = 2, EffectsVolume = 3, VoiceVolume = 4, TapToWalk = true },
+                MusicVolume = 2, EffectsVolume = 3, VoiceVolume = 4, TapToWalk = true, SimpleScreen = true },
             Landmark = "planks",
             Bridge = session.Record
         };
@@ -184,13 +184,16 @@ namespace Zuppi.Saves.Tests
             store.Load(out _);
             store.Save(With(Pending()));
             var text = File.ReadAllText(A);
-            var older = System.Text.RegularExpressions.Regex.Replace(text, ",\\s*\"((music|effects|voice)Volume\": \\d|(readAloud|tapToWalk)\": (true|false))", "");
+            var older = System.Text.RegularExpressions.Regex.Replace(text, ",\\s*\"((music|effects|voice)Volume\": \\d|(readAloud|tapToWalk|subtitles|simpleScreen)\": (true|false))", "");
             Assert.That(older, Is.Not.EqualTo(text));
             File.WriteAllText(A, older);
             Assert.That(Store().Load(out var kept), Is.EqualTo(LoadStatus.Loaded));
-            Assert.That(older, Does.Not.Contain("Volume").And.Not.Contain("readAloud").And.Not.Contain("tapToWalk"));
+            Assert.That(older, Does.Not.Contain("Volume").And.Not.Contain("readAloud").And.Not.Contain("tapToWalk")
+                .And.Not.Contain("subtitles").And.Not.Contain("simpleScreen"));
             Assert.That(kept.Preferences.ReadAloud, "Reads aloud unless the child chose otherwise");
             Assert.That(kept.Preferences.TapToWalk, Is.False, "The stick stays until someone chooses Tap");
+            Assert.That(kept.Preferences.Subtitles, "Spoken words are shown unless the child chose otherwise");
+            Assert.That(kept.Preferences.SimpleScreen, Is.False);
             Assert.That(kept.Preferences.MusicVolume, Is.EqualTo(Preferences.Default.MusicVolume));
             Assert.That(kept.Preferences.EffectsVolume, Is.EqualTo(Preferences.Default.EffectsVolume));
             Assert.That(kept.Preferences.VoiceVolume, Is.EqualTo(Preferences.Default.VoiceVolume));
@@ -203,6 +206,8 @@ namespace Zuppi.Saves.Tests
         [TestCase("\"voiceVolume\": 4", "\"voiceVolume\": \"4\"")]
         [TestCase("\"readAloud\": false", "\"readAloud\": 0")]
         [TestCase("\"tapToWalk\": true", "\"tapToWalk\": 1")]
+        [TestCase("\"subtitles\": false", "\"subtitles\": 0")]
+        [TestCase("\"simpleScreen\": true", "\"simpleScreen\": 1")]
         [TestCase("\"cameraSpeed\": 0", "\"cameraSpeed\": 9")]
         [TestCase("\"feedback\": \"OutlineOneGroup\"", "\"feedback\": \"3\"")]
         [TestCase("\"hintStep\": 1", "\"hintStep\": \"1\"")]

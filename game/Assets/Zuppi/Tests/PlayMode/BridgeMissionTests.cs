@@ -14,6 +14,38 @@ namespace Zuppi.Exploration.Tests
 {
     public class BridgeMissionTests : ForestPlay
     {
+        // Every cue has to work without sound, movement or extra buttons.
+        [UnityTest]
+        public IEnumerator TheMissionCanBeFinishedInSilenceWithReducedEffectsAndASimpleScreen()
+        {
+            var store = new SaveStore(folder, _ => true);
+            store.Load(out var save);
+            save.Preferences.MusicVolume = save.Preferences.EffectsVolume = save.Preferences.VoiceVolume = 0;
+            save.Preferences.ReducedEffects = save.Preferences.SimpleScreen = true;
+            Assert.That(store.Save(save));
+            yield return Launch();
+            yield return Tap("Explore");
+            yield return Accept();
+            yield return Tap("Plan 1");
+            yield return Tap("Hint");
+            Assert.That(Outlined(), Is.EqualTo(new[] { true, false }));
+            yield return Tap("Leave");
+            Assert.That(GameObject.Find("Goal"), Is.Not.Null);
+            yield return Visit("Work board", "Continue");
+            Assert.That(Words("Cue"), Is.EqualTo("This bundle has three planks."));
+            yield return Tap("Show me");
+            Assert.That(Words("Question"), Is.EqualTo("3 + 3 = 6"));
+            yield return Tap("Build");
+            Assert.That(Object.FindAnyObjectByType<BridgeDeck>().Settled, "The finished deck appears at once");
+            Assert.That(Deck(), Is.EqualTo(6));
+            Assert.That(Saved().Bridge.OwnedRewardId, Is.EqualTo("patch.bridge"));
+            yield return Tap("Back");
+            pad = InputSystem.AddDevice<Gamepad>();
+            Move(Vector2.up);
+            for (var i = 0; i < 90; i++) yield return null;
+            Assert.That(player.position.z, Is.GreaterThan(17), "Walks across");
+        }
+
         [UnityTest]
         public IEnumerator PlanksFirstThenRetryBuildCrossAndKeepOnePatch()
         {
@@ -122,7 +154,7 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Hint");
             Assert.That(Words("Cue"), Is.EqualTo("This bundle has four planks."));
             yield return Tap("Hint");
-            Assert.That(Words("Cue"), Is.EqualTo("4 + 4 + 4 = ?"));
+            Assert.That(Words("Cue"), Does.StartWith("4 + 4 + 4 = ?"));
             yield return Tap("Pause");
             Assert.That(GameObject.Find("Plan board"), Is.Null);
             CheckLabels();

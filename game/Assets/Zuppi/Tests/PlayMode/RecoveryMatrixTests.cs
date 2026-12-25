@@ -162,7 +162,7 @@ namespace Zuppi.Exploration.Tests
                 CheckUnbuilt();
                 walk.SendMessage("OnApplicationPause", true);
                 yield return null;
-                yield return Tap("Resume");
+                Assert.That(Words("Observation"), Does.StartWith("We can't open your adventure yet."), "Leaving keeps the message");
                 yield return Tap("Answer");
                 yield return null;
                 Find();

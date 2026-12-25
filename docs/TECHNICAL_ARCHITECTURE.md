@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.11 · Playable vertical slice · Forest, bridge mission and local saves**
+**Draft 0.12 · Playable vertical slice · Forest, bridge mission and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -41,6 +41,10 @@ Run the [rules tests](../game/Assets/Zuppi/Tests/EditMode/) in the Test Runner's
 
 The walker uses a CharacterController on level ground. [TrailCamera](../game/Assets/Zuppi/Exploration/TrailCamera.cs) keeps the walking direction separate from the view. Pulling the stick back turns the walking direction 180° once and the view eases around behind the explorer. Steering sideways turns both together, scaled by the camera speed setting. A look drag pauses that turn for 1.2 seconds. The camera follows a smoothed pivot, shortens its distance at obstacles and rises in tight spaces. The explorer and invisible boundaries use Unity's Ignore Raycast layer so they block movement without obstructing the camera. The river boundaries stay when the gap barrier opens.
 
+**Simple screen** is a choice in [ForestSettings](../game/Assets/Zuppi/Exploration/ForestSettings.cs). It hides Settings and Recenter while walking, moves the goal into their corner, stops the keeper's animation and shares the still forest with reduced effects.
+
+**Leaving the app** pauses the forest. The explorer screen stays as it is, apart from closing Settings and dropping a held press. Android can report a loss of focus while the game is still opening, and ForestWalk ignores it until the scene is ready.
+
 **Tap to walk** is off until someone chooses it in Settings. The drag surfaces then hold back until a finger has clearly moved, and report a tap if it never does. [TrailGuide](../game/Assets/Zuppi/Exploration/TrailGuide.cs) turns the tap into a place and steers through the same path as the stick, so walking speed and camera turning match. [TrailMap](../game/Assets/Zuppi/Exploration/TrailMap.cs) finds the way over 25 cm squares checked against the scene's colliders. It is made when the choice is turned on and again when the bridge opens. On the development Mac that takes about 7 ms and a tap takes 1 to 4 ms. A small search was enough here, so Unity's navigation package was not added. [BuildGuide](../game/Assets/Zuppi/Editor/BuildGuide.cs) places the ring and [BuildSettings](../game/Assets/Zuppi/Editor/BuildSettings.cs) arranges the Settings tabs. Saves from before this choice load with the stick, so the schema version stays at 1.
 
 [TrailWalker](../game/Assets/Zuppi/Exploration/TrailWalker.cs) and [CompanionMotion](../game/Assets/Zuppi/Exploration/CompanionMotion.cs) pass actual travel speed to the Animators. Animation never moves a character. [BuildForest](../game/Assets/Zuppi/Editor/BuildForest.cs) regenerates the visible forest under **Forest art** and leaves colliders on their original roots. Run it after changing the forest kit and expect hand edits under that object to be replaced. [FramePacing](../game/Assets/Zuppi/Exploration/FramePacing.cs) requests 60 FPS and logs frame times in development builds. [AndroidBuild](../game/Assets/Zuppi/Editor/AndroidBuild.cs) writes a test APK to `game/Builds/`. Unity 6000.7.1f1 cannot read the package list from Android command-line tools 24.0 and reports Platform Tools as 0.0. Point its Android SDK setting at an SDK whose `cmdline-tools/latest` is 21.0.
@@ -62,7 +66,7 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 
 [TrailCompanion](../game/Assets/Zuppi/Exploration/TrailCompanion.cs) turns toward the focused landmark or a nearby fern in the clearing. The fern has no interaction button. Zuppi checks for free space on either side and glides behind the explorer when changing sides. If separated by more than 3 m and out of sight, Zuppi rejoins from behind the explorer. The glider has no collider and cannot push the player or activate a discovery.
 
-[ForestSettings](../game/Assets/Zuppi/Exploration/ForestSettings.cs) applies text size, target size, camera sensitivity and effects for this session. Opening Settings or reading a message clears walking and camera gestures. Pause preserves an open message. Backgrounding from Settings returns to Pause and requires a fresh Resume. Preference persistence and scene integration are pending.
+[ForestSettings](../game/Assets/Zuppi/Exploration/ForestSettings.cs) applies each saved choice at launch and saves it again when it changes. Opening Settings or reading a message clears walking and camera gestures. Pause preserves an open message. Backgrounding from Settings returns to Pause and requires a fresh Resume, or to the explorer screen before Explore.
 
 ### Sound
 
@@ -71,9 +75,10 @@ Sound never changes the game. If a sound is missing, the game logs a warning, hi
 - [ForestSounds](../game/Assets/Zuppi/Exploration/ForestSounds.cs) plays the dawn background, river, birds, footsteps and planks. The river source stays at the point of the water nearest the camera. TrailWalker reports a step each time the walk or run animation plants a foot, and BridgeDeck reports each plank as it settles.
 - [ForestMusic](../game/Assets/Zuppi/Exploration/ForestMusic.cs) plays the harp tune once, rests for a minute and plays it again. It is softer while the board is open.
 - [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's words when they change or the board opens, and again when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. A missing recording hides **Listen** for that line only. Turning **Read aloud** off in Settings leaves only Listen. Music and forest sounds step back while it speaks, unless the voice level is 0. Listening is not a hint and is not recorded.
+- **Subtitles** use the same line names. PlanBoard lights the question or cue while BoardVoice says it, whatever the voice level, and writes the one kind of line whose words are not already on the board.
 - Pause and backgrounding are quiet and freeze a spoken line. Settings keeps the forest audible so a child can hear the level they choose. Sounds ease in at launch and after a pause.
-- The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Read aloud is saved at once. Saves from before sound or Read aloud load with the starting choices, so the schema version stays at 1.
-- [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources and Listen button, then runs BuildSettings for the sliders and Read aloud choice. It can run again.
+- The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Read aloud and Subtitles are saved at once. Saves from before sound, Read aloud, Subtitles or the Simple screen load with the starting choices, so the schema version stays at 1.
+- [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources, Listen button and subtitle lights, then runs BuildSettings for the sliders and the Words tab. It can run again.
 - The manifest now includes Unity's built-in `com.unity.modules.audio`. Without it the project cannot play sound. No third-party package was added.
 
 ## Responsibilities and dependencies
@@ -164,6 +169,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.12** — Added subtitles, the Simple screen and leaving the app from the explorer screen.
 - **0.11** — Added tap to walk and the Settings tabs.
 - **0.10** — Documented recovery from blocked, returning and unsupported saves, saving on pause and double taps on the board.
 - **0.9** — Added Read aloud.

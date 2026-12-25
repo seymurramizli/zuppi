@@ -111,7 +111,7 @@ namespace Zuppi.Exploration
                 {
                     save.Preferences = chosen;
                     return save;
-                }), music ? HearMusic : null, sounds ? HearSounds : null, voice.HasLines ? HearVoice : null, voice.ReadAloud);
+                }), music ? HearMusic : null, sounds ? HearSounds : null, voice.HasLines ? HearVoice : null, voice.ReadAloud, voice.ShowWords);
             if (sounds) sounds.Bind(saved.Preferences.EffectsVolume);
             if (music) music.Bind(saved.Preferences.MusicVolume);
             voice.SetVolume(saved.Preferences.VoiceVolume);
@@ -309,7 +309,11 @@ namespace Zuppi.Exploration
                 focus.Clear();
                 guide.Stop();
             }
-            else UseTaps(settings.TapToWalk);
+            else
+            {
+                UseTaps(settings.TapToWalk);
+                focus.NoticesFerns = !settings.SimpleScreen;
+            }
             picker.gameObject.SetActive(choosing && !Paused && !story.Busy);
             controls.SetActive(walking);
             pause.CancelPress();
@@ -332,10 +336,17 @@ namespace Zuppi.Exploration
 
         void OnApplicationPause(bool suspended)
         {
-            if (!suspended || !isActiveAndEnabled) return;
-            if (!ready)
+            // Android can report a loss of focus while the game is still opening. Nothing has started yet.
+            if (!suspended || !isActiveAndEnabled || !ready) return;
+            if (choosing && !paused)
             {
-                paused = true;
+                // Nothing moves on the explorer screen and Explore is a fresh choice, so it needs no Resume.
+                // Hiding it for a moment discards a press that was held when the child left.
+                picker.gameObject.SetActive(false);
+                settings.Show(false);
+                story.Allow(false, false);
+                story.Flush();
+                UpdatePanels();
                 return;
             }
             // Discard any press on Resume before returning from the background.

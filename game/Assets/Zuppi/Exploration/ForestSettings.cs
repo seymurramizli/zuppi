@@ -48,16 +48,23 @@ namespace Zuppi.Exploration
         [SerializeField] TrailButton[] effects;
         // Stick, then Tap.
         [SerializeField] TrailButton[] walkStyles;
-        // Display, Walking and Sound.
+        // Standard, then Simple.
+        [SerializeField] TrailButton[] screens;
+        // Display, Walking, Sound and Words.
         [SerializeField] TrailButton[] tabs;
         [SerializeField] GameObject[] displayRows;
         [SerializeField] GameObject[] walkingRows;
         [SerializeField] SoundRow music;
         [SerializeField] SoundRow sounds;
         [SerializeField] SoundRow voice;
-        [SerializeField] GameObject readAloudRow;
+        [SerializeField] GameObject[] wordsRows;
         // On, then Off.
         [SerializeField] TrailButton[] readAloud;
+        [SerializeField] TrailButton[] subtitles;
+        // Buttons a simple screen leaves out while walking. Pause still leads to Settings.
+        [SerializeField] GameObject[] extras;
+        [SerializeField] RectTransform goal;
+        [SerializeField] Animator keeper;
         [SerializeField] Renderer[] ripples;
 
         static readonly int Still = Shader.PropertyToID("_ForestStill");
@@ -71,18 +78,20 @@ namespace Zuppi.Exploration
         Preferences chosen;
         Action<Preferences> keepChosen;
         bool levelMoved;
+        float goalHeight;
         float textScale = 1;
         bool large;
 
         public bool ReducedEffects => chosen.ReducedEffects;
         public bool TapToWalk => chosen.TapToWalk;
+        public bool SimpleScreen => chosen.SimpleScreen;
         public float Sensitivity { get; private set; } = 1;
         public bool Open => panel && panel.activeSelf;
         public bool Ready => panel && fromWalk && fromPause && done &&
             Valid(textSizes, 3) && Valid(controlSizes, 2) && Valid(cameraSpeeds, 3) && Valid(effects, 2) &&
-            Valid(walkStyles, 2) && Valid(tabs, 3) && Valid(displayRows) && Valid(walkingRows) &&
+            Valid(walkStyles, 2) && Valid(tabs, 4) && Valid(screens, 2) && Valid(displayRows) && Valid(walkingRows) &&
             music != null && music.Ready && sounds != null && sounds.Ready && voice != null && voice.Ready &&
-            readAloudRow && Valid(readAloud, 2) &&
+            Valid(wordsRows) && Valid(readAloud, 2) && Valid(subtitles, 2) && Valid(extras) && goal && keeper &&
             ripples != null && ripples.Length > 0 && Array.TrueForAll(ripples, ripple => ripple);
 
         static bool Valid(TrailButton[] row, int count) => row != null && row.Length == count &&
@@ -92,7 +101,8 @@ namespace Zuppi.Exploration
 
         public void Bind(RectTransform area, DragSurface stick, Transform[] fixedLayouts, Action<bool> show,
             Preferences saved, Action<Preferences> keep,
-            Action<int> hearMusic, Action<int> hearSounds, Action<int> hearVoice, Action<bool> readLines)
+            Action<int> hearMusic, Action<int> hearSounds, Action<int> hearVoice, Action<bool> readLines,
+            Action<bool> showWords)
         {
             movement = stick;
             reserved = fixedLayouts;
@@ -147,15 +157,30 @@ namespace Zuppi.Exploration
             ChoiceRow.Bind(effects, saved.ReducedEffects ? 1 : 0, index =>
             {
                 chosen.ReducedEffects = index == 1;
-                foreach (var ripple in ripples) ripple.enabled = index == 0;
-                // Holds leaves, water and light rays still in the forest shaders.
-                Shader.SetGlobalFloat(Still, index);
+                Settle();
                 foreach (var button in buttons)
                 {
                     var colors = button.colors;
                     colors.fadeDuration = index == 0 ? 0.1f : 0;
                     button.colors = colors;
                 }
+                Keep();
+            });
+            goalHeight = goal.anchoredPosition.y;
+            ChoiceRow.Bind(screens, saved.SimpleScreen ? 1 : 0, index =>
+            {
+                var simple = chosen.SimpleScreen = index == 1;
+                foreach (var extra in extras) extra.SetActive(!simple);
+                // The goal takes the corner that the Settings button leaves free.
+                goal.anchoredPosition = new Vector2(goal.anchoredPosition.x, simple ? -28 : goalHeight);
+                keeper.speed = simple ? 0 : 1;
+                Settle();
+                Keep();
+            });
+            ChoiceRow.Bind(subtitles, saved.Subtitles ? 0 : 1, index =>
+            {
+                chosen.Subtitles = index == 0;
+                showWords(chosen.Subtitles);
                 Keep();
             });
             ChoiceRow.Bind(readAloud, saved.ReadAloud ? 0 : 1, index =>
@@ -182,6 +207,7 @@ namespace Zuppi.Exploration
                 levelMoved = true;
             });
             tabs[2].gameObject.SetActive(hearMusic != null || hearSounds != null || hearVoice != null);
+            tabs[3].gameObject.SetActive(hearVoice != null);
             for (var i = 0; i < tabs.Length; i++)
             {
                 var page = i;
@@ -190,13 +216,21 @@ namespace Zuppi.Exploration
             Turn(0);
         }
 
+        // Holds leaves, water and light rays still in the forest shaders.
+        void Settle()
+        {
+            var still = chosen.ReducedEffects || chosen.SimpleScreen;
+            foreach (var ripple in ripples) ripple.enabled = !still;
+            Shader.SetGlobalFloat(Still, still ? 1 : 0);
+        }
+
         void Turn(int page)
         {
             for (var i = 0; i < tabs.Length; i++) ChoiceRow.Mark(tabs[i], i == page);
             foreach (var row in displayRows) row.SetActive(page == 0);
             foreach (var row in walkingRows) row.SetActive(page == 1);
             foreach (var level in new[] { music, sounds, voice }) level.row.SetActive(page == 2 && level.Hear != null);
-            readAloudRow.SetActive(page == 2 && voice.Hear != null);
+            foreach (var row in wordsRows) row.SetActive(page == 3);
         }
 
         public void Show(bool visible)

@@ -4,11 +4,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using Zuppi.Exploration;
 
-// Arranges Settings into a Display, a Walking and a Sound tab.
+// Arranges Settings into Display, Walking, Sound and Words tabs.
 // Safe to run again. It replaces only the objects it made.
 public static class BuildSettings
 {
-    const float Gap = 126;
+    const float Gap = 126, TabGap = 186;
 
     [MenuItem("Zuppi/Rebuild settings")]
     public static void Run()
@@ -24,46 +24,72 @@ public static class BuildSettings
     {
         var panel = (RectTransform)walk.transform.Find("Explorer HUD/Safe area/Forest settings/Preferences");
         var settings = walk.GetComponent<ForestSettings>();
-        foreach (var name in new[] { "Heading", "Turn page", "Music", "Sounds", "Voice", "Read aloud", "Walk by", "Walk by note" })
+        foreach (var name in new[] { "Heading", "Turn page", "Music", "Sounds", "Voice", "Read aloud", "Walk by", "Walk by note", "Screen", "Subtitles", "Subtitles note" })
             BuildMission.Remove(panel, name);
-        panel.sizeDelta = new Vector2(922, 660);
-        ((RectTransform)panel.Find("Done")).anchoredPosition = new Vector2(333, 2 * Gap);
+        panel.sizeDelta = new Vector2(960, 660);
+        var done = (RectTransform)panel.Find("Done");
+        done.anchoredPosition = new Vector2(2 * TabGap, 2 * Gap);
+        done.sizeDelta = new Vector2(172, 96);
 
         var data = new SerializedObject(settings);
-        var names = new[] { "Display", "Walking", "Sound" };
+        var names = new[] { "Display", "Walking", "Sound", "Words" };
         var tabs = new Object[names.Length];
         for (var i = 0; i < names.Length; i++)
             tabs[i] = BuildSounds.Copy(panel.Find("Text size/125%").GetComponent<TrailButton>(), names[i] + " tab", panel,
-                new Vector2(-334 + i * 222, 2 * Gap), new Vector2(206, 96), names[i]);
+                new Vector2((i - 2) * TabGap, 2 * Gap), new Vector2(172, 96), names[i]);
         Fill(data, "tabs", tabs);
 
         // Display
-        Fill(data, "displayRows", Row(panel, "Text size", 1), Row(panel, "Controls", 0), Row(panel, "Effects", -1));
+        var screen = TwoChoices(panel, "Screen", -2, "Standard", "Simple", out var standard, out var simple);
+        // Controls also has a Standard button.
+        standard.name = "Standard screen";
+        simple.name = "Simple screen";
+        screen.SetActive(true);
+        Fill(data, "screens", standard, simple);
+        Fill(data, "displayRows", Row(panel, "Text size", 1), Row(panel, "Controls", 0), Row(panel, "Effects", -1), screen);
+        var walking = panel.parent.parent.Find("Exploration");
+        Fill(data, "extras", walking.Find("Recenter").gameObject, walking.Find("Settings").gameObject);
+        data.FindProperty("goal").objectReferenceValue = walking.Find("Goal");
+        data.FindProperty("keeper").objectReferenceValue = GameObject.Find("RiverKeeper").GetComponentInChildren<Animator>();
 
         // Walking
         var walkBy = TwoChoices(panel, "Walk by", 1, "Stick", "Tap", out var stick, out var tap);
         // The stick itself is called Stick, so these buttons have fuller names.
         stick.name = "Walk by stick";
         tap.name = "Walk by tap";
-        var note = Object.Instantiate(panel.Find("Effects/Name").gameObject, panel).GetComponent<Text>();
-        note.name = "Walk by note";
-        note.text = "With Tap, touch a place and your explorer walks there. You can still use the stick.";
-        note.rectTransform.anchoredPosition = new Vector2(0, -1.4f * Gap);
-        note.rectTransform.sizeDelta = new Vector2(840, 190);
-        note.gameObject.SetActive(false);
+        var note = Note(panel, "Walk by note", "With Tap, touch a place and your explorer walks there. You can still use the stick.");
         Fill(data, "walkStyles", stick, tap);
-        Fill(data, "walkingRows", walkBy, Row(panel, "Camera", 0), note.gameObject);
+        Fill(data, "walkingRows", walkBy, Row(panel, "Camera", 0), note);
         panel.Find("Camera").gameObject.SetActive(false);
 
         // Sound
         Level(panel, data.FindProperty("music"), "Music", 1 * Gap, 6);
         Level(panel, data.FindProperty("sounds"), "Sounds", 0, 7);
         Level(panel, data.FindProperty("voice"), "Voice", -1 * Gap, 10);
-        data.FindProperty("readAloudRow").objectReferenceValue = TwoChoices(panel, "Read aloud", -2, "On", "Off", out var on, out var off);
+
+        // Words
+        var readAloud = TwoChoices(panel, "Read aloud", 1, "On", "Off", out var on, out var off);
+        var subtitles = TwoChoices(panel, "Subtitles", 0, "On", "Off", out var shown, out var hidden);
+        shown.name = "Subtitles on";
+        hidden.name = "Subtitles off";
         Fill(data, "readAloud", on, off);
+        Fill(data, "subtitles", shown, hidden);
+        Fill(data, "wordsRows", readAloud, subtitles,
+            Note(panel, "Subtitles note", "With subtitles, words on the work board light up while you hear them."));
         data.ApplyModifiedPropertiesWithoutUndo();
-        foreach (var screen in new[] { "Forest settings", "Paused", "Start over" }) Shade(panel.parent.parent.Find(screen));
+        foreach (var cover in new[] { "Forest settings", "Paused", "Start over" }) Shade(panel.parent.parent.Find(cover));
         if (!settings.Ready) throw new System.InvalidOperationException("Settings are incomplete.");
+    }
+
+    static GameObject Note(Transform panel, string name, string text)
+    {
+        var note = Object.Instantiate(panel.Find("Effects/Name").gameObject, panel).GetComponent<Text>();
+        note.name = name;
+        note.text = text;
+        note.rectTransform.anchoredPosition = new Vector2(0, -1.4f * Gap);
+        note.rectTransform.sizeDelta = new Vector2(840, 190);
+        note.gameObject.SetActive(false);
+        return note.gameObject;
     }
 
     // Moves a screen's dimming onto a child that also reaches past the safe area, around a camera cutout.

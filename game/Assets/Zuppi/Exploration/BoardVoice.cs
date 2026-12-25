@@ -17,11 +17,18 @@ namespace Zuppi.Exploration
         bool held;
         bool readsAloud;
         bool sampling;
+        string said;
 
         public bool Ready => source && lines != null;
         public bool HasLines => Ready && Array.Exists(lines, clip => clip);
         // At level 0 nobody hears a line, so nothing needs to step back for it.
         public bool Speaking => source && source.isPlaying && level > 0;
+
+        // The line being spoken now, also at level 0, so its words can light up for a child who cannot hear it.
+        public string Saying => source && source.isPlaying ? said : null;
+        public bool Subtitles { get; private set; }
+
+        public void ShowWords(bool on) => Subtitles = on;
 
         public bool Has(string line) => HasLines && Find(line);
 
@@ -37,6 +44,7 @@ namespace Zuppi.Exploration
         {
             if (held || !Has(line)) return;
             source.clip = Find(line);
+            said = line;
             source.Play();
         }
 
@@ -62,6 +70,7 @@ namespace Zuppi.Exploration
         public void Sample()
         {
             sampling = true;
+            said = null;
             source.clip = Array.Find(lines, clip => clip);
             source.Play();
         }

@@ -29,6 +29,9 @@ namespace Zuppi.Exploration
         Landmark current;
         Landmark requested;
 
+        // Whether Zuppi may point out the ferns, which have nothing to do there.
+        public bool NoticesFerns { get; set; } = true;
+
         public bool Ready => fern && fernReach > 0 && landmarks != null && landmarks.Length > 0 &&
             Array.TrueForAll(landmarks, item => item != null && item.Ready) &&
             reach > 0 && release >= reach && frame && action && verb;
@@ -124,7 +127,7 @@ namespace Zuppi.Exploration
         Vector3? NearbyFern(Vector3 position)
         {
             // The clearing has no action or message. Zuppi can still notice it.
-            if (!fern.gameObject.activeInHierarchy ||
+            if (!NoticesFerns || !fern.gameObject.activeInHierarchy ||
                 (fern.position - position).sqrMagnitude > fernReach * fernReach) return null;
             var eyeLevel = Vector3.up * 0.5f;
             if (Physics.Linecast(position + eyeLevel, fern.position + eyeLevel, Physics.DefaultRaycastLayers,
