@@ -210,17 +210,38 @@ namespace Zuppi.Exploration.Tests
 
             // An open view, or one the child has just turned, stays as it is.
             var settled = rig.View;
-            rig.MakeRoom(180);
+            rig.MakeRoom(player.position, 180);
             for (var i = 0; i < 10; i++) yield return null;
             Assert.That(Quaternion.Angle(settled, rig.View), Is.LessThan(0.1f));
             StandAt(new Vector3(-3.57f, 0, 4.52f));
             rig.Turn(5);
             var chosen = rig.View;
-            rig.MakeRoom(180);
+            rig.MakeRoom(player.position, 180);
             for (var i = 0; i < 10; i++) yield return null;
             Assert.That(Quaternion.Angle(chosen, rig.View), Is.LessThan(0.1f));
 
             float Away() => Vector3.ProjectOnPlane(camera.transform.position - player.position, Vector3.up).magnitude;
+        }
+
+        // Each of these walks ends beside a trunk that is just behind the view.
+        [UnityTest]
+        public IEnumerator WalkingUpToATreeEndsWithAClearView()
+        {
+            yield return Begin();
+            var guide = Object.FindAnyObjectByType<TrailGuide>();
+            foreach (var (yaw, across) in new[] { (90, 0.75f), (120, 0.4f), (210, 0.25f) })
+            {
+                StandAt(new Vector3(-6.5f, 0, 5));
+                player.GetComponent<TrailWalker>().Place(player.position, yaw);
+                camera.GetComponent<TrailCamera>().SnapTo(player);
+                yield return null;
+                guide.Go(new Vector2(Screen.width * across, Screen.height * 0.45f), camera);
+                Assert.That(guide.Leading);
+                yield return Arrive();
+                for (var i = 0; i < 45; i++) yield return null;
+                var away = Vector3.ProjectOnPlane(camera.transform.position - player.position, Vector3.up).magnitude;
+                Assert.That(away, Is.GreaterThan(2.3f), $"Looking down at {player.position} after facing {yaw}");
+            }
         }
 
         [UnityTest]

@@ -158,7 +158,7 @@ namespace Zuppi.Exploration
             if (!facing.HasValue)
             {
                 Stop();
-                view.MakeRoom(180);
+                view.MakeRoom(walker.transform.position, 180);
                 return Vector2.zero;
             }
             turning = true;
@@ -168,7 +168,7 @@ namespace Zuppi.Exploration
             var yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
             if (Mathf.Abs(Mathf.DeltaAngle(view.Heading.eulerAngles.y, yaw)) > 25) view.Recenter(yaw);
             // Turn less here, so the landmark stays in view.
-            view.MakeRoom(30);
+            view.MakeRoom(walker.transform.position, 30);
             return Turn();
         }
 
