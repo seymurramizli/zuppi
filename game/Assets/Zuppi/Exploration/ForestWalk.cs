@@ -168,6 +168,7 @@ namespace Zuppi.Exploration
             view.Follow(player.transform.position);
             var visited = focus.Refresh(player.transform.position, worldCamera, out var discovery);
             companion.Follow(player.transform, worldCamera, view.View, discovery);
+            guide.KeepBehind(companion.transform.position);
             if (visited != null) story.Visit(visited);
             else RememberPlace();
         }

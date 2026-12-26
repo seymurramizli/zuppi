@@ -23,9 +23,14 @@ namespace Zuppi.Exploration
         const float Patience = 0.5f;
         // A little more than the ring's radius.
         const float Inside = 0.75f;
+        // The ring's radius and half a body, with an arm out.
+        const float Apart = 1;
+        static readonly int Reach = Shader.PropertyToID("_Reach");
 
         readonly List<Vector2> route = new List<Vector2>();
         readonly Collider[] touching = new Collider[8];
+        MaterialPropertyBlock look;
+        Renderer ring;
         TrailMap map;
         int next;
         Vector2? facing;
@@ -106,6 +111,18 @@ namespace Zuppi.Exploration
             if (marker) marker.SetActive(false);
         }
 
+        // The ring shows through nearby plants. Let less through as someone comes close, so it never covers their legs.
+        public void KeepBehind(Vector3 companion)
+        {
+            if (!marker.activeSelf) return;
+            if (!ring) ring = marker.GetComponent<Renderer>();
+            look ??= new MaterialPropertyBlock();
+            var place = Flat(marker.transform.position);
+            var gap = Mathf.Min((Here - place).magnitude, (Flat(companion) - place).magnitude) - Apart;
+            look.SetFloat(Reach, Mathf.Clamp01(gap));
+            ring.SetPropertyBlock(look);
+        }
+
         // Returns the stick position that brings the explorer closer, or zero after arriving.
         public Vector2 Lead()
         {
@@ -141,6 +158,7 @@ namespace Zuppi.Exploration
             if (!facing.HasValue)
             {
                 Stop();
+                view.MakeRoom(180);
                 return Vector2.zero;
             }
             turning = true;
@@ -149,6 +167,8 @@ namespace Zuppi.Exploration
             var way = facing.Value - Here;
             var yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
             if (Mathf.Abs(Mathf.DeltaAngle(view.Heading.eulerAngles.y, yaw)) > 25) view.Recenter(yaw);
+            // Turn less here, so the landmark stays in view.
+            view.MakeRoom(30);
             return Turn();
         }
 

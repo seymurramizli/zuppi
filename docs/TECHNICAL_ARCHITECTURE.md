@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.13 · Playable vertical slice · Forest, bridge mission and local saves**
+**Draft 0.14 · Playable vertical slice · Forest, bridge mission and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -45,7 +45,7 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 
 **Leaving the app** pauses the forest. The explorer screen stays as it is, apart from closing Settings and dropping a held press. Android can report a loss of focus while the game is still opening, and ForestWalk ignores it until the scene is ready.
 
-**Tap to walk** is off until someone chooses it in Settings. The drag surfaces then hold back until a finger has clearly moved, and report a tap if it never does. [TrailGuide](../game/Assets/Zuppi/Exploration/TrailGuide.cs) turns the tap into a place and steers through the same path as the stick, so walking speed and camera turning match. [TrailMap](../game/Assets/Zuppi/Exploration/TrailMap.cs) finds the way over 25 cm squares checked against the scene's colliders. It is made when the choice is turned on and again when the bridge opens. On the development Mac that takes about 7 ms and a tap takes 1 to 4 ms. A small search was enough here, so Unity's navigation package was not added. [BuildGuide](../game/Assets/Zuppi/Editor/BuildGuide.cs) places the ring and [BuildSettings](../game/Assets/Zuppi/Editor/BuildSettings.cs) arranges the Settings tabs. Saves from before this choice load with the stick, so the schema version stays at 1.
+**Tap to walk** is off until someone chooses it in Settings. The drag surfaces then hold back until a finger has clearly moved, and report a tap if it never does. [TrailGuide](../game/Assets/Zuppi/Exploration/TrailGuide.cs) turns the tap into a place and steers through the same path as the stick, so walking speed and camera turning match. [TrailMap](../game/Assets/Zuppi/Exploration/TrailMap.cs) finds the way over 25 cm squares checked against the scene's colliders. It is made when the choice is turned on and again when the bridge opens. On the development Mac that takes about 7 ms and a tap takes 1 to 4 ms. A small search was enough here, so Unity's navigation package was not added. The ring shows through plants up to 1 m in front of it. That distance shrinks to nothing as the explorer or Zuppi comes close, so it never covers their legs. If a walk ends with something right behind the explorer, the camera turns the least it can to find room, up to 30° beside a landmark. [BuildGuide](../game/Assets/Zuppi/Editor/BuildGuide.cs) places the ring and [BuildSettings](../game/Assets/Zuppi/Editor/BuildSettings.cs) arranges the Settings tabs. Saves from before this choice load with the stick, so the schema version stays at 1.
 
 [TrailWalker](../game/Assets/Zuppi/Exploration/TrailWalker.cs) and [CompanionMotion](../game/Assets/Zuppi/Exploration/CompanionMotion.cs) pass actual travel speed to the Animators. Animation never moves a character. [BuildForest](../game/Assets/Zuppi/Editor/BuildForest.cs) regenerates the visible forest under **Forest art** and leaves colliders on their original roots. Run it after changing the forest kit and expect hand edits under that object to be replaced. [FramePacing](../game/Assets/Zuppi/Exploration/FramePacing.cs) requests 60 FPS and logs frame times in development builds. [AndroidBuild](../game/Assets/Zuppi/Editor/AndroidBuild.cs) writes a test APK to `game/Builds/`. Unity 6000.7.1f1 cannot read the package list from Android command-line tools 24.0 and reports Platform Tools as 0.0. Point its Android SDK setting at an SDK whose `cmdline-tools/latest` is 21.0.
 
@@ -170,6 +170,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.14** — Added the camera's search for room after a tap and the ring's shrinking reach.
 - **0.13** — Added the button prompts and the bundled font.
 - **0.12** — Added subtitles, the Simple screen and leaving the app from the explorer screen.
 - **0.11** — Added tap to walk and the Settings tabs.

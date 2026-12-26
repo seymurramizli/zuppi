@@ -51,6 +51,31 @@ namespace Zuppi.Exploration
             Face(facing, 0);
         }
 
+        // Turns the least it can to stop looking steeply down when something stands right behind the explorer.
+        // A view the child has just chosen stays.
+        public void MakeRoom(float most)
+        {
+            if (dragHold > 0 || Room(heading) >= closeRange) return;
+            var best = heading;
+            var widest = Room(heading);
+            for (var turn = 15f; turn <= most; turn += 15)
+            {
+                foreach (var side in new[] { turn, -turn })
+                {
+                    var room = Room(heading + side);
+                    if (room <= widest + 0.01f) continue;
+                    widest = room;
+                    best = heading + side;
+                }
+                if (widest >= distance) break;
+            }
+            if (best != heading) Face(best, 0);
+        }
+
+        // How far the camera could stand back with the view turned this way.
+        float Room(float facing) => Physics.SphereCast(focus, clearance, Quaternion.Euler(pitch, facing, 0) * Vector3.back,
+            out var hit, distance, obstacles, QueryTriggerInteraction.Ignore) ? hit.distance : distance;
+
         public void Turn(float delta)
         {
             if (delta == 0)

@@ -192,6 +192,62 @@ namespace Zuppi.Exploration.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheViewMakesRoomWhenATapEndsInFrontOfATree()
+        {
+            yield return Begin();
+            var rig = camera.GetComponent<TrailCamera>();
+            // A trunk stands right behind this spot, so the view looks steeply down.
+            StandAt(new Vector3(-3.57f, 0, 4.52f));
+            yield return null;
+            Assert.That(Away(), Is.LessThan(2));
+            yield return TapGround(player.position + Vector3.forward * 0.3f);
+            yield return Arrive();
+            var stood = player.position;
+            for (var i = 0; i < 60; i++) yield return null;
+            Assert.That(Away(), Is.GreaterThan(3), "Still looking down on the explorer");
+            Assert.That(player.position, Is.EqualTo(stood));
+
+            // An open view, or one the child has just turned, stays as it is.
+            var settled = rig.View;
+            rig.MakeRoom(180);
+            for (var i = 0; i < 10; i++) yield return null;
+            Assert.That(Quaternion.Angle(settled, rig.View), Is.LessThan(0.1f));
+            StandAt(new Vector3(-3.57f, 0, 4.52f));
+            rig.Turn(5);
+            var chosen = rig.View;
+            rig.MakeRoom(180);
+            for (var i = 0; i < 10; i++) yield return null;
+            Assert.That(Quaternion.Angle(chosen, rig.View), Is.LessThan(0.1f));
+
+            float Away() => Vector3.ProjectOnPlane(camera.transform.position - player.position, Vector3.up).magnitude;
+        }
+
+        [UnityTest]
+        public IEnumerator TheRingStopsShowingThroughBeforeItCanCoverAnyone()
+        {
+            yield return Begin();
+            StandAt(Vector3.zero);
+            yield return null;
+            yield return TapGround(new Vector3(0, 0, 4));
+            var ring = Marker().GetComponent<Renderer>();
+            var companion = Object.FindAnyObjectByType<TrailCompanion>().transform;
+            var look = new MaterialPropertyBlock();
+            var place = ring.transform.position;
+            var far = 0f;
+            while (Marker())
+            {
+                ring.GetPropertyBlock(look);
+                var reach = look.GetFloat("_Reach");
+                foreach (var body in new[] { player.position, companion.position })
+                    // The ring's radius and a body's width.
+                    Assert.That(reach, Is.LessThanOrEqualTo(Mathf.Max(0, new Vector2(body.x - place.x, body.z - place.z).magnitude - 0.98f)));
+                far = Mathf.Max(far, reach);
+                yield return null;
+            }
+            Assert.That(far, Is.EqualTo(1), "From afar it shows through plants");
+        }
+
+        [UnityTest]
         public IEnumerator ADoubleTapOnBackDoesNotSendTheExplorerAway()
         {
             yield return Begin();
