@@ -76,7 +76,7 @@ namespace Zuppi.Exploration.Tests
             Assert.That(Button("Check").interactable, Is.False);
             yield return Tap("Answer 3");
             yield return Tap("Check");
-            Assert.That(Words("Cue"), Is.EqualTo("What about the other bundles?"));
+            Assert.That(Words("Cue"), Is.EqualTo("Keep counting from one bundle to the next."));
             Assert.That(Outlined(), Is.EqualTo(new[] { false, true }));
             Assert.That(Button("Check").interactable, Is.False);
             yield return Tap("Hint");

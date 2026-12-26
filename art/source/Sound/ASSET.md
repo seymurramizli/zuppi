@@ -20,6 +20,6 @@ The creator found the first version, calculated from scratch, too artificial. It
 
 **Checked on 26 December 2026** — Both cloth sounds are identical to the files in [Kenney's own upload](https://opengameart.org/content/50-rpg-sound-effects), whose license file says CC0. The harp library's license file is CC0.
 
-**Open question** — The steps and planks came from a copy of Impact Sounds that states CC0. Kenney's site refuses automated downloads. Before release, download the [original](https://kenney.nl/assets/impact-sounds) in a browser and compare it with [sources.tsv](sources.tsv).
+The creator then downloaded the [original Impact Sounds](https://kenney.nl/assets/impact-sounds). All 20 files used here are identical to it, and its license file says CC0. A [rights review](../../../docs/RIGHTS_REVIEW.md) cleared every sound.
 
 Run `python3 art/source/Sound/make_sounds.py <download folder>` to download, check and prepare the sounds. It needs FFmpeg, oggenc, NumPy and SciPy, and downloads about 160 MB. Then run **Zuppi → Rebuild sounds** in Unity.

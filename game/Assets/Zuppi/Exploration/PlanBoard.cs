@@ -236,9 +236,9 @@ namespace Zuppi.Exploration
         {
             Cue.OutlineOneGroup => $"This bundle has {Words[plan.PerGroup]} planks.",
             Cue.RepeatedAddition => Repeat(plan, plan.PerGroup.ToString(), " + ") + " = ?",
-            Cue.SingleGroup => "What about the other bundles?",
+            Cue.SingleGroup => "Keep counting from one bundle to the next.",
             Cue.Sum => "Point to each plank as you count.",
-            _ => "Count the planks in every bundle."
+            _ => "Count all the planks."
         };
 
         public static string Describe(EqualGroupsPlan plan) => $"{plan.Groups} bundles of {plan.PerGroup}";

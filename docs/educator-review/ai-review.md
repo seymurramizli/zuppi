@@ -1,5 +1,28 @@
 # AI review of the bridge wording
 
+## Latest review
+
+**26 December 2026 · Codex, `gpt-6.3-astra`, high reasoning, as a teacher of children aged 6 to 8 · Ready to use**
+
+Codex saw the sheet, the board's code and pictures. It required two changes, both were made and recorded again, and it then approved all ten lines, both sets of answers and the hints. It did not hear the voice.
+
+| Line | Before | Now | Why |
+| --- | --- | --- | --- |
+| Plan chosen | Count the planks in every bundle. | Count all the planks. | A child could count each bundle separately and answer 3 or 4 |
+| Checks 3 or 4 | What about the other bundles? | Keep counting from one bundle to the next. | The question was vague. This gives a way to do it |
+
+**Still open** — a child who cannot read is never told what **Check**, **Hint**, **Show me** and **Build** do. Codex suggests three short spoken prompts, each said once while its button is gently highlighted.
+
+| When | Suggested words |
+| --- | --- |
+| After the counting instruction | Tap a number. For a clue, tap Hint. To see the answer, tap Show me. |
+| After choosing a number | Tap Check to see if you're right. |
+| After solving or Show me | Tap Build to fix the bridge. |
+
+This is still a computer's opinion. A human educator's review and watching children play remain open.
+
+## First review
+
 **25 December 2026 · Codex, `gpt-6.3-astra`, high reasoning, in the role of a teacher of children aged 6 to 8**
 
 This is a computer's opinion. It does not replace the human review that [E01](../MVP_BACKLOG.md) requires. The reviewer saw only the teacher's sheet, not the game, and did not hear the voice.

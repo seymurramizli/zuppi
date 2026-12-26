@@ -7,8 +7,8 @@ Record each line as its own file, with exactly the name below. WAV is best. MP3 
 | File name | Say |
 | --- | --- |
 | `choose-plan` | Pick a plan for the bridge. |
-| `count` | How many planks are there altogether? Count the planks in every bundle. |
-| `other-bundles` | What about the other bundles? |
+| `count` | How many planks are there altogether? Count all the planks. |
+| `other-bundles` | Keep counting from one bundle to the next. |
 | `same-number` | Point to each plank as you count. |
 | `one-bundle-two-bundles` | This bundle has three planks. |
 | `one-bundle-three-bundles` | This bundle has four planks. |
