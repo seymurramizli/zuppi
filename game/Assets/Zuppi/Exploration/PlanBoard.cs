@@ -147,9 +147,10 @@ namespace Zuppi.Exploration
 
         public void Hide()
         {
+            // A closed board must not cut off words from somewhere else.
+            if (open) voice.Stop();
             open = false;
             face = Face.Closed;
-            voice.Stop();
             // Coming back to the board reads its words again.
             line = null;
             Refresh();

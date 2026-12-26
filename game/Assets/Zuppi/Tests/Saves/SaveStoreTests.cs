@@ -73,7 +73,8 @@ namespace Zuppi.Saves.Tests
             Preferences = new Preferences { TextSize = 2, LargeControls = true, CameraSpeed = 0, ReducedEffects = true, 
                 MusicVolume = 2, EffectsVolume = 3, VoiceVolume = 4, TapToWalk = true, SimpleScreen = true },
             Landmark = "planks",
-            Bridge = session.Record
+            Bridge = session.Record,
+            Treasure = TreasureSession.NewRecord
         };
 
         BridgeSession Pending() => new BridgeSession().Uncover().Talk().Accept().OpenBoard(definition)
@@ -146,7 +147,7 @@ namespace Zuppi.Saves.Tests
         public void UnreadableAndNewerSavesAreNeverReplaced()
         {
             Directory.CreateDirectory(folder);
-            foreach (var text in new[] { "not a save", "{}", "{\"schemaVersion\": 2}" })
+            foreach (var text in new[] { "not a save", "{}", "{\"schemaVersion\": 3}" })
             {
                 File.WriteAllText(A, text);
                 var store = Store();
@@ -161,7 +162,7 @@ namespace Zuppi.Saves.Tests
             var older = Store();
             older.Load(out _);
             older.Save(With(new BridgeSession()));
-            File.WriteAllText(B, "{\"schemaVersion\": 2}");
+            File.WriteAllText(B, "{\"schemaVersion\": 3}");
             Assert.That(Store().Load(out _), Is.EqualTo(LoadStatus.Unreadable));
         }
 
@@ -199,6 +200,54 @@ namespace Zuppi.Saves.Tests
             Assert.That(kept.Preferences.VoiceVolume, Is.EqualTo(Preferences.Default.VoiceVolume));
             Assert.That(kept.Preferences.TextSize, Is.EqualTo(2));
             Assert.That(kept.Bridge.Activity.Value.Selection, Is.EqualTo(12));
+        }
+
+        static FollowCluesDefinition Clues() => FollowCluesDefinition.Parse(File.ReadAllText(
+            Path.Combine(Application.dataPath, "Zuppi", "Content", "follow-clues.json")));
+
+        // The phone that finished the bridge first keeps it, and finds the wood waiting.
+        [Test]
+        public void ASaveFromBeforeTheTreasureTrailStillLoads()
+        {
+            var store = Store();
+            store.Load(out _);
+            store.Save(With(Pending().Check().Build()));
+            var text = File.ReadAllText(A);
+            var start = text.LastIndexOf(",", text.IndexOf("\"treasure\"", StringComparison.Ordinal), StringComparison.Ordinal);
+            File.WriteAllText(A, text.Substring(0, start).Replace("\"schemaVersion\": 2", "\"schemaVersion\": 1") + "\n}");
+            var again = Store();
+            Assert.That(again.Load(out var kept), Is.EqualTo(LoadStatus.Loaded));
+            Assert.That(kept.Bridge.OwnedRewardId, Is.EqualTo("patch.bridge"));
+            Assert.That(kept.Treasure, Is.EqualTo(TreasureSession.NewRecord));
+            Assert.That(TreasureSession.TryResume(Clues(), kept.Treasure, out _));
+            Assert.That(again.Save(kept));
+            Assert.That(File.ReadAllText(B), Does.Contain("\"schemaVersion\": 2"));
+        }
+
+        [Test]
+        public void TheTreasureTrailSurvivesARelaunch()
+        {
+            var trail = new TreasureSession(Clues()).FindNote().Follow().Try("door.square-bird").Hear().Try("door.round-bird")
+                .Try("stone.frog-river").Try("stone.turtle-tree").Hint();
+            var before = With(Pending().Check().Build());
+            before.Treasure = trail.Record;
+            var store = Store();
+            store.Load(out _);
+            Assert.That(store.Save(before));
+            Assert.That(Store().Load(out var after), Is.EqualTo(LoadStatus.Loaded));
+            before.Generation = 1;
+            Assert.That(after, Is.EqualTo(before));
+            Assert.That(TreasureSession.TryResume(Clues(), after.Treasure, out var session));
+            Assert.That((session.Clue.Missed, session.Results[0].Heard, session.Results[0].Misses), Is.EqualTo(("river", true, 1)));
+
+            // Version 2 always writes the trail, so a save without it is damaged.
+            var text = File.ReadAllText(A);
+            foreach (var (original, altered) in new[] { ("\"treasure\"", "\"treasures\""), ("\"Retried\"", "\"2\""), ("\"misses\": 1", "\"misses\": \"1\""), ("\"forest.treasure-trail\"", "\"\"") })
+            {
+                var changed = text.Replace(original, altered);
+                Assert.That(changed, Is.Not.EqualTo(text));
+                Assert.That(() => SnapshotCodec.Read(Encoding.UTF8.GetBytes(changed)), Throws.TypeOf<FormatException>(), altered);
+            }
         }
 
         [TestCase("\"effectsVolume\": 3", "\"effectsVolume\": 11")]

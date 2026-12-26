@@ -38,6 +38,7 @@ public static class BuildForest
         Trees();
         Crossing();
         Planting();
+        FarWood();
         Distance();
         Light();
         Merge();
@@ -165,6 +166,8 @@ public static class BuildForest
         }
         Dot(new Vector2(0, 21.4f), new Vector2(3.1f, 3.3f));
         Dot(new Vector2(-8.4f, 8.4f), new Vector2(1.9f, 1.8f));
+        foreach (var path in FarPaths) Stroke(path, 1.05f);
+        Dot(new Vector2(-2.4f, 36.6f), new Vector2(3.6f, 1.9f));
         for (var pass = 0; pass < 3; pass++) Blur(4);
         var image = new Texture2D(Size, Size, TextureFormat.RGB24, false, true);
         image.SetPixels(trail.Select(x => new Color(x, x, x)).ToArray());
@@ -207,6 +210,18 @@ public static class BuildForest
         }
     }
 
+    // A path through the given corners, rounded like a walked trail.
+    static void Stroke(Vector2[] corners, float half)
+    {
+        for (var i = 0; i < corners.Length - 1; i++)
+            for (var t = 0f; t < 1; t += 0.04f)
+            {
+                Vector2 a = corners[Mathf.Max(0, i - 1)], b = corners[i], c = corners[i + 1], d = corners[Mathf.Min(corners.Length - 1, i + 2)];
+                var at = 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+                Dot(at, Vector2.one * (half * (0.9f + 0.1f * Mathf.Sin(at.y * 1.7f))));
+            }
+    }
+
     static void Blur(int r)
     {
         for (var axis = 0; axis < 2; axis++)
@@ -233,8 +248,28 @@ public static class BuildForest
         return trail[Mathf.Clamp((int)p.y, 0, Size - 1) * Size + Mathf.Clamp((int)p.x, 0, Size - 1)];
     }
 
+    // Two ways through the far wood, one beside the river and one past the little doors. They meet at the waterfall view.
+    static readonly Vector2[][] FarPaths =
+    {
+        new[] { new Vector2(0, 20.5f), new Vector2(2.1f, 24), new Vector2(3.4f, 28), new Vector2(3.2f, 32), new Vector2(1, 35.4f), new Vector2(-2.4f, 36.8f) },
+        new[] { new Vector2(0, 20.5f), new Vector2(-3.6f, 23.2f), new Vector2(-6.9f, 26), new Vector2(-8.6f, 30), new Vector2(-7.4f, 34), new Vector2(-2.4f, 36.8f) }
+    };
+
+    // Trees a child can walk up to, with their trunks. The others stand behind the edge of the wood.
+    internal static readonly Vector3[] FarTrees =
+    {
+        new Vector3(-3.8f, 20.4f, 1.05f), new Vector3(-10.6f, 21.4f, 1.2f), new Vector3(-15f, 20f, 1.1f), new Vector3(-4.6f, 28.4f, 1.15f),
+        new Vector3(-15.2f, 29f, 1.3f), new Vector3(0.4f, 25.6f, 1.05f)
+    };
+    internal static readonly Vector3 Arch = new Vector3(-1.9f, 0, 31.6f);
+    internal const float ArchSize = 1.15f;
+    internal const float FarWest = -12.6f, FarNorth = 39.4f;
+    // The walkable edge beside the river.
+    internal static float FarEast(float z) => RiverBend(z) - Mathf.Lerp(2.6f, 3.6f, Mathf.InverseLerp(18, 45, z)) - 1;
+    static bool InFarWood(float x, float z) => z > 18 && z < FarNorth + 2 && x > FarWest - 2 && x < FarEast(z) + 1;
+
     // The river turns away behind the crossing and winds back toward the waterfall.
-    static float RiverBend(float z) => 6.4f + 3.0f * Mathf.Sin((z - 18) * 0.13f) + (z - 18) * 0.06f;
+    internal static float RiverBend(float z) => 6.4f + 3.0f * Mathf.Sin((z - 18) * 0.13f) + (z - 18) * 0.06f;
 
     static float Height(float x, float z)
     {
@@ -245,6 +280,8 @@ public static class BuildForest
         var width = Mathf.Lerp(2.6f, 3.6f, Mathf.InverseLerp(18, 45, z));
         var land = Mathf.SmoothStep(-1.1f, 0, Mathf.InverseLerp(width - 0.6f, width + 0.9f, bend));
         var rise = Mathf.Clamp01((z - 24) / 18) * Mathf.Clamp01((bend - width - 0.5f) / 6);
+        // The far wood is level where a child can walk. Hills begin behind it.
+        if (x < RiverBend(z)) rise *= Mathf.SmoothStep(0, 1, Mathf.Clamp01(Mathf.Max(FarWest - 1 - x, z - FarNorth - 1) / 6));
         return land + rise * (0.8f + bumps * 1.3f);
     }
 
@@ -325,21 +362,27 @@ public static class BuildForest
             .OrderBy(c => c.transform.position.z).ThenBy(c => c.transform.position.x))
         {
             var at = trunk.transform.position;
-            if (at.z > 15) continue;
+            if (at.z > 15)
+            {
+                // Trees left from the first blockout. They are not drawn, so nobody should bump into them.
+                trunk.gameObject.SetActive(false);
+                continue;
+            }
             var scale = trunk.transform.lossyScale.y;
             // Turn the lean away from the trail so the crowns frame the view.
             var hero = index++ % 2 == 0;
             Put(hero ? "HeroTreeA" : "HeroTreeB", at, (at.x < 0) == hero ? Range(150, 210) : Range(-30, 30), scale);
         }
-        // ArchTree waits for its own colliders. Children can reach this side of the clearing.
-        foreach (var (x, z, s) in new[] { (-3.8f, 20.8f, 1.05f), (-9.5f, 22f, 1.2f), (-15f, 20f, 1.1f), (-6.5f, 27f, 1.25f), (-13f, 29f, 1.3f), (-1.2f, 28.5f, 1.05f),
-            (13.5f, 20.5f, 1.15f), (17.5f, 24f, 1.25f), (14.5f, 29f, 1.1f), (21f, 19.5f, 1.2f), (-21f, 25f, 1.3f) })
+        foreach (var (x, z, s) in FarTrees.Select(tree => (tree.x, tree.y, tree.z)).Concat(new[] {
+            (13.5f, 20.5f, 1.15f), (17.5f, 24f, 1.25f), (14.5f, 29f, 1.1f), (21f, 19.5f, 1.2f), (-21f, 25f, 1.3f) }))
             Put("MidTree", new Vector3(x, Height(x, z) - 0.05f, z), Range(0, 360), s);
         for (var i = 0; i < 60; i++)
         {
             float x = Range(-34, 36), z = Range(31, 56);
             if (Mathf.Abs(x - RiverBend(z)) < 6.2f) continue;
-            Scatter("FarTree", new Vector3(x, Height(x, z) - 0.1f, z), Range(0, 360), Range(0.85f, 1.45f));
+            // Draw the numbers either way, so the near bank stays exactly as it was.
+            float yaw = Range(0, 360), size = Range(0.85f, 1.45f);
+            if (!InFarWood(x, z)) Scatter("FarTree", new Vector3(x, Height(x, z) - 0.1f, z), yaw, size);
         }
         foreach (var (x, z) in new[] { (-14.6f, -9f), (-14.8f, -4.5f), (-15f, 0f), (-14.8f, 4.6f), (-14.6f, 9f), (12f, -9f), (12.2f, -4.4f), (12f, 0.2f), (12.3f, 4.8f), (12f, 9.6f),
             (-11f, -11.4f), (-6.6f, -11.2f), (-2.2f, -11.5f), (2.4f, -11.2f), (6.8f, -11.4f) })
@@ -408,6 +451,68 @@ public static class BuildForest
         }
         foreach (var (x, z, s) in new[] { (-4.6f, 14.2f, 1.1f), (4.7f, 13.4f, 1.2f), (6.6f, 15.4f, 1f), (3.6f, 16.6f, 0.8f), (-7.5f, 15.8f, 1.2f), (9f, 13.7f, 1f), (6.2f, 22f, 0.9f), (9.8f, 26f, 1.2f) })
             Put("RockLarge", new Vector3(x, -0.42f, z), Range(0, 360), s);
+    }
+
+    // ---- the far wood ------------------------------------------------------
+    static void FarWood()
+    {
+        // Its own numbers, so changes here never move a plant on the near bank.
+        var before = random;
+        random = new System.Random(31);
+        Put("ArchTree", Arch, 12, ArchSize);
+        // Close the wood off softly to the west and north, and leave the waterfall in view.
+        foreach (var (x, z, s) in new[] { (-14.6f, 24.4f, 1.15f), (-15.4f, 33.5f, 1.25f), (-14.4f, 37.6f, 1.1f), (-11f, 41.6f, 1.2f), (-6.6f, 42.4f, 1.1f), (-17.5f, 41f, 1.3f), (-10.4f, 46f, 1.3f) })
+            Put("MidTree", new Vector3(x, Height(x, z) - 0.05f, z), Range(0, 360), s);
+        foreach (var (x, z) in new[] { (-14.2f, 19.4f), (-14.4f, 22.2f), (-14.3f, 26.8f), (-14.6f, 31f), (-14.2f, 35.6f), (-12.6f, 40.6f), (-9.2f, 41.4f), (-5.4f, 42f), (-1.6f, 42.4f) })
+            Put(Range(0, 1) > 0.5f ? "BushA" : "BushB", new Vector3(x, Height(x, z), z), Range(0, 360), Range(0.95f, 1.35f));
+
+        float Near(float x, float z, float reach)
+        {
+            var near = 0f;
+            for (var a = 0; a < 8; a++) near = Mathf.Max(near, OnTrail(x + Mathf.Cos(a * 0.785f) * reach, z + Mathf.Sin(a * 0.785f) * reach));
+            return near;
+        }
+        bool Clear(float x, float z, float room)
+        {
+            if (!InFarWood(x, z) || x > FarEast(z) + 0.6f || OnTrail(x, z) > 0.12f) return false;
+            if (BuildTreasure.Spots.Any(spot => (new Vector2(x, z) - new Vector2(spot.at.x, spot.at.z)).magnitude < 1.25f + room ||
+                // Keep the way in front of each place open, so it can be seen from the path.
+                (new Vector2(x, z) - Front(spot)).magnitude < 0.9f + room)) return false;
+            return (new Vector2(x, z) - new Vector2(1, 19.5f)).magnitude > 0.8f + room && (new Vector2(x, z) - new Vector2(Arch.x, Arch.z)).magnitude > 1.4f;
+        }
+        Vector2 Front(BuildTreasure.Place spot)
+        {
+            var at = spot.at + Quaternion.Euler(0, spot.yaw, 0) * Vector3.back * 1.7f;
+            return new Vector2(at.x, at.z);
+        }
+        for (var i = 0; i < 2300; i++)
+        {
+            float x = Range(-14, 7), z = Range(18.4f, 41);
+            if (!Clear(x, z, -0.5f) || Near(x, z, 0.5f) > 0.4f) continue;
+            if (Range(0, 1) > 0.08f + Near(x, z, 1.1f) * 0.4f) continue;
+            Scatter("GrassPatch", new Vector3(x, 0, z), Range(0, 360), Range(0.8f, 1.25f));
+        }
+        foreach (var (piece, count, size) in new[] { ("FlowersCoral", 26, 1.15f), ("FlowersCream", 30, 1.15f), ("FernSmall", 26, 1.05f), ("FernLarge", 16, 0.9f), ("BroadPlant", 18, 0.8f), ("RockSmall", 26, 1f) })
+            for (int i = 0, tries = 0; i < count && tries < 3000; tries++)
+            {
+                float x = Range(-13.6f, 6.4f), z = Range(18.6f, 40.6f);
+                if (!Clear(x, z, piece == "BroadPlant" || piece == "FernLarge" ? 0.5f : 0.1f)) continue;
+                if (piece == "FernLarge" ? Near(x, z, 1.2f) > 0.3f : Near(x, z, 1.3f) < 0.25f && Range(0, 1) > 0.2f) continue;
+                // Flowers mark one of the places, so none grow beside the others.
+                if (piece.StartsWith("Flowers") && z > 35.2f) continue;
+                Scatter(piece, new Vector3(x, 0, z), Range(0, 360), size * Range(0.8f, 1.2f));
+                i++;
+            }
+        foreach (var spot in BuildTreasure.Spots.Where(spot => spot.id == "leaves.flowers"))
+            for (var i = 0; i < 16; i++)
+            {
+                var angle = i * 0.393f + Range(-0.1f, 0.1f);
+                var way = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                // Leave the front open for the child.
+                if (Vector3.Dot(way, Quaternion.Euler(0, spot.yaw, 0) * Vector3.back) > 0.72f) continue;
+                Scatter(i % 2 == 0 ? "FlowersCoral" : "FlowersCream", spot.at + way * Range(0.95f, 1.35f), Range(0, 360), Range(1.2f, 1.5f));
+            }
+        random = before;
     }
 
     static void Distance()
@@ -485,7 +590,8 @@ public static class BuildForest
         shaft.RecalculateBounds();
         Save(shaft, "LightShaft");
         var rays = new List<Renderer>();
-        foreach (var (x, z, w) in new[] { (-6.2f, 6.8f, 1.3f), (-7.6f, 7.6f, 0.8f), (-4.9f, 8.0f, 0.7f), (-9.2f, 6.4f, 1.1f), (-1.6f, 5.6f, 0.7f) })
+        foreach (var (x, z, w) in new[] { (-6.2f, 6.8f, 1.3f), (-7.6f, 7.6f, 0.8f), (-4.9f, 8.0f, 0.7f), (-9.2f, 6.4f, 1.1f), (-1.6f, 5.6f, 0.7f),
+            (-10.4f, 27.2f, 1.2f), (-9.4f, 33.4f, 0.9f), (-3.4f, 31.8f, 0.8f) })
         {
             var ray = Draw("Light ray", shaft, looks["Rays"]);
             ray.transform.position = new Vector3(x, 0.1f, z);

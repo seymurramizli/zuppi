@@ -18,7 +18,7 @@ public static class BuildMission
     const string ExplorerArt = "Assets/Zuppi/Art/Characters/Explorer/";
     const string Picker = "Assets/Zuppi/Blockout/ExplorerPicker.prefab";
 
-    static readonly Color Ink = new Color32(23, 59, 60, 255), Cream = new Color32(255, 244, 216, 255);
+    internal static readonly Color Ink = new Color32(23, 59, 60, 255), Cream = new Color32(255, 244, 216, 255);
     static Transform hud;
 
     [MenuItem("Zuppi/Rebuild bridge mission")]
@@ -47,7 +47,6 @@ public static class BuildMission
         var cover = Model("PlankCover", stack);
         cover.transform.localScale *= 1.12f;
 
-        FarBank();
         var note = Notes();
         var board = Board(out var panel);
         var story = Fresh<BridgeStory>(walk);
@@ -58,9 +57,12 @@ public static class BuildMission
             ("patch", Object.FindAnyObjectByType<ExplorerAppearance>().GetComponentsInChildren<Transform>(true)
                 .First(part => part.name == "Bridge patch").gameObject),
             ("goal", Goal(out var goalText)), ("goalText", goalText), ("retry", RetryButton()));
+        Set(story, ("treasure", BuildTreasure.Build(walk, hud, note, goalText.rectTransform)));
 
         var landmarks = new SerializedObject(focus);
         var list = landmarks.FindProperty("landmarks");
+        // Places across the bridge come after these three.
+        list.arraySize = 3;
         for (var i = 0; i < list.arraySize; i++)
         {
             var item = list.GetArrayElementAtIndex(i);
@@ -72,6 +74,7 @@ public static class BuildMission
                 var other => throw new System.InvalidOperationException("Name the landmark " + other)
             };
         }
+        BuildTreasure.AddLandmarks(list);
         landmarks.ApplyModifiedPropertiesWithoutUndo();
 
         Set(walk, ("story", story), ("workBoard", panel));
@@ -86,7 +89,10 @@ public static class BuildMission
             ("keeper", new Vector3(1.7f, 0, 9.1f), 45, false),
             ("board", new Vector3(-2.1f, 0, 9.3f), -20, false),
             ("bridge", new Vector3(0, 0, 10.7f), 0, false),
-            ("overlook", new Vector3(0, 0, 20.3f), 0, true)
+            ("overlook", new Vector3(0, 0, 20.3f), 0, true),
+            ("doors", new Vector3(-6.9f, 0, 26), -40, true),
+            ("riverside", new Vector3(3.3f, 0, 29.8f), 0, true),
+            ("falls", new Vector3(-2.4f, 0, 36.2f), 30, true)
         };
         places.arraySize = spots.Length;
         for (var i = 0; i < spots.Length; i++)
@@ -115,7 +121,7 @@ public static class BuildMission
     }
 
     // A new component picks up the script's current default layout values.
-    static T Fresh<T>(ForestWalk walk) where T : MonoBehaviour
+    internal static T Fresh<T>(ForestWalk walk) where T : MonoBehaviour
     {
         if (walk.TryGetComponent<T>(out var old)) Object.DestroyImmediate(old);
         return walk.gameObject.AddComponent<T>();
@@ -193,7 +199,7 @@ public static class BuildMission
     }
 
     // Boundaries sit on Ignore Raycast so they stop walking but not the camera.
-    static void Wall(Transform parent, Vector3 center, Vector3 size)
+    internal static void Wall(Transform parent, Vector3 center, Vector3 size)
     {
         var wall = Node("Trail boundary", parent);
         wall.layer = 2;
@@ -201,27 +207,10 @@ public static class BuildMission
         wall.AddComponent<BoxCollider>().size = size;
     }
 
-    static void FarBank()
-    {
-        var overlook = GameObject.Find("Overlook").transform;
-        Remove(overlook, "Far ground");
-        var root = Node("Far ground", overlook);
-        var ground = root.AddComponent<BoxCollider>();
-        ground.center = new Vector3(0, -0.5f, 21);
-        ground.size = new Vector3(10, 1, 6.2f);
-        Wall(root.transform, new Vector3(-3.6f, 1, 20.5f), new Vector3(1, 3, 6));
-        Wall(root.transform, new Vector3(3.2f, 1, 20.5f), new Vector3(1, 3, 6));
-        Wall(root.transform, new Vector3(0, 1, 23.2f), new Vector3(8, 3, 1));
-        Wall(root.transform, new Vector3(-2.6f, 1, 17.9f), new Vector3(2.1f, 3, 0.6f));
-        Wall(root.transform, new Vector3(2.6f, 1, 17.9f), new Vector3(2.1f, 3, 0.6f));
-        // The parcel basket.
-        Wall(root.transform, new Vector3(1, 0.5f, 19.5f), new Vector3(0.55f, 1, 0.55f));
-    }
-
     // ---- pictures and saved options ----------------------------------------
     static void Sprites()
     {
-        foreach (var (name, border) in new[] { ("Plank", 0), ("Band", 6), ("Outline", 26), ("Board", 0), ("BridgePatch", 0) })
+        foreach (var (name, border) in new[] { ("Plank", 0), ("Band", 6), ("Outline", 26), ("Board", 0), ("BridgePatch", 0), ("TrailPatch", 0) })
         {
             var import = (TextureImporter)AssetImporter.GetAtPath(Interface + name + ".png");
             import.textureType = TextureImporterType.Sprite;
@@ -261,7 +250,7 @@ public static class BuildMission
         }
     }
 
-    static Sprite Picture(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Interface + name + ".png");
+    internal static Sprite Picture(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Interface + name + ".png");
 
     static void SavedOptions()
     {
@@ -290,28 +279,15 @@ public static class BuildMission
         PrefabUtility.UnloadPrefabContents(root);
     }
 
-    // A padded badge that follows the backpack's overall curve, clears its buckle and moves with the chest bone.
+    // Padded badges for the backpack. Each follows the backpack's overall curve, clears its buckle and moves with the chest bone.
     static void Patch()
     {
-        var path = ExplorerArt + "Bridge patch.mat";
-        var cloth = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (!cloth)
-        {
-            cloth = new Material(AssetDatabase.LoadAssetAtPath<Material>(ExplorerArt + "Trail.mat"));
-            AssetDatabase.CreateAsset(cloth, path);
-        }
-        cloth.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Interface + "BridgePatch.png"));
-        cloth.SetColor("_BaseColor", Color.white);
-        cloth.SetTexture("_BumpMap", null);
-        cloth.DisableKeyword("_NORMALMAP");
-
         var root = PrefabUtility.LoadPrefabContents(Explorer);
         try
         {
             var all = root.GetComponentsInChildren<Transform>(true);
             var chest = all.First(part => part.name == "Chest");
             var pack = all.First(part => part.name == "Trail").GetComponent<SkinnedMeshRenderer>();
-            Remove(chest, "Bridge patch");
             var baked = new Mesh();
             pack.BakeMesh(baked, true);
             var points = baked.vertices.Select(point => pack.transform.TransformPoint(point)).ToArray();
@@ -324,67 +300,86 @@ public static class BuildMission
             var middle = (flat.Min(point => point.y) + flat.Max(point => point.y)) / 2;
             Debug.Log($"PATCH back {back:F3} middle {middle:F3} from {flat.Min(p => p.y):F3} to {flat.Max(p => p.y):F3}");
 
-            const float radius = 0.062f;
-            const int rings = 5, spokes = 28;
-            var offsets = new List<Vector2>();
-            for (var ring = 0; ring <= rings; ring++)
-                for (var spoke = 0; spoke < spokes; spoke++)
-                {
-                    var angle = spoke * Mathf.PI * 2 / spokes;
-                    offsets.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (radius * ring / rings));
-                }
-            var depths = offsets.Select(offset => Hit(new Vector3(offset.x, middle + offset.y, back - 1), points, faces) - 1).ToArray();
-            // Bend slightly around the pack, then push out until nothing pokes through.
-            float Bend(Vector2 offset) => offset.x * offset.x * 1.1f + offset.y * offset.y * 0.5f;
-            var front = Enumerable.Range(0, offsets.Count).Min(i => depths[i] - Bend(offsets[i])) - 0.002f;
-            Debug.Log($"PATCH rim {Enumerable.Range(offsets.Count - spokes, spokes).Max(i => depths[i] - front - Bend(offsets[i])):F3} m");
-            var vertices = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var triangles = new List<int>();
-            // The extra ring closes the edge down to the leather.
-            for (var ring = 0; ring <= rings + 1; ring++)
-                for (var spoke = 0; spoke < spokes; spoke++)
-                {
-                    var index = Mathf.Min(ring, rings) * spokes + spoke;
-                    var offset = offsets[index];
-                    var z = back + (ring > rings ? depths[index] + 0.004f : front + Bend(offset));
-                    vertices.Add(chest.InverseTransformPoint(new Vector3(offset.x, middle + offset.y, z)));
-                    // Seen from behind, right on screen is +x. Stay just inside the round picture.
-                    uvs.Add(Vector2.one * 0.5f + offset / radius * 0.47f);
-                    if (ring == 0) continue;
-                    int a = (ring - 1) * spokes + spoke, b = (ring - 1) * spokes + (spoke + 1) % spokes;
-                    int c = a + spokes, d = b + spokes;
-                    triangles.AddRange(new[] { a, d, c, a, b, d });
-                }
-            var mesh = new Mesh { name = "Bridge patch" };
-            mesh.SetVertices(vertices);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateNormals();
-            // Show the outer side whichever way the bone's axes run.
-            var outward = chest.InverseTransformDirection(Vector3.back);
-            if (Vector3.Dot(mesh.normals[spokes * 2], outward) < 0)
-            {
-                triangles.Reverse();
-                mesh.SetTriangles(triangles, 0);
-                mesh.RecalculateNormals();
-            }
-            mesh.RecalculateBounds();
-            var file = ExplorerArt + "Bridge patch.asset";
-            AssetDatabase.DeleteAsset(file);
-            AssetDatabase.CreateAsset(mesh, file);
-
-            var patch = new GameObject("Bridge patch", typeof(MeshFilter), typeof(MeshRenderer)) { layer = root.layer };
-            patch.transform.SetParent(chest, false);
-            patch.GetComponent<MeshFilter>().sharedMesh = mesh;
-            patch.GetComponent<MeshRenderer>().sharedMaterial = cloth;
-            patch.SetActive(false);
+            Badge("Bridge patch", "BridgePatch", new Vector2(0, middle), 0.062f, root, chest, points, faces, back);
+            // Smaller, on the side of the flap, so the first patch keeps its place.
+            Badge("Trail patch", "TrailPatch", new Vector2(0.088f, middle + 0.075f), 0.042f, root, chest, points, faces, back);
             PrefabUtility.SaveAsPrefabAsset(root, Explorer);
         }
         finally
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+
+    static void Badge(string name, string picture, Vector2 at, float radius, GameObject root, Transform chest, Vector3[] points, int[] faces, float back)
+    {
+        var path = ExplorerArt + name + ".mat";
+        var cloth = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!cloth)
+        {
+            cloth = new Material(AssetDatabase.LoadAssetAtPath<Material>(ExplorerArt + "Trail.mat"));
+            AssetDatabase.CreateAsset(cloth, path);
+        }
+        cloth.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Interface + picture + ".png"));
+        cloth.SetColor("_BaseColor", Color.white);
+        cloth.SetTexture("_BumpMap", null);
+        cloth.DisableKeyword("_NORMALMAP");
+        Remove(chest, name);
+
+        const int rings = 5, spokes = 28;
+        var offsets = new List<Vector2>();
+        for (var ring = 0; ring <= rings; ring++)
+            for (var spoke = 0; spoke < spokes; spoke++)
+            {
+                var angle = spoke * Mathf.PI * 2 / spokes;
+                offsets.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (radius * ring / rings));
+            }
+        var depths = offsets.Select(offset => Hit(new Vector3(at.x + offset.x, at.y + offset.y, back - 1), points, faces) - 1).ToArray();
+        // Bend slightly around the pack, then push out until nothing pokes through.
+        float Bend(Vector2 offset) => offset.x * offset.x * 1.1f + offset.y * offset.y * 0.5f;
+        var front = Enumerable.Range(0, offsets.Count).Min(i => depths[i] - Bend(offsets[i])) - 0.002f;
+        Debug.Log($"PATCH rim {Enumerable.Range(offsets.Count - spokes, spokes).Max(i => depths[i] - front - Bend(offsets[i])):F3} m");
+        var vertices = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var triangles = new List<int>();
+        // The extra ring closes the edge down to the leather.
+        for (var ring = 0; ring <= rings + 1; ring++)
+            for (var spoke = 0; spoke < spokes; spoke++)
+            {
+                var index = Mathf.Min(ring, rings) * spokes + spoke;
+                var offset = offsets[index];
+                var z = back + (ring > rings ? depths[index] + 0.004f : front + Bend(offset));
+                vertices.Add(chest.InverseTransformPoint(new Vector3(at.x + offset.x, at.y + offset.y, z)));
+                // Seen from behind, right on screen is +x. Stay just inside the round picture.
+                uvs.Add(Vector2.one * 0.5f + offset / radius * 0.47f);
+                if (ring == 0) continue;
+                int a = (ring - 1) * spokes + spoke, b = (ring - 1) * spokes + (spoke + 1) % spokes;
+                int c = a + spokes, d = b + spokes;
+                triangles.AddRange(new[] { a, d, c, a, b, d });
+            }
+        var mesh = new Mesh { name = name };
+        mesh.SetVertices(vertices);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateNormals();
+        // Show the outer side whichever way the bone's axes run.
+        var outward = chest.InverseTransformDirection(Vector3.back);
+        if (Vector3.Dot(mesh.normals[spokes * 2], outward) < 0)
+        {
+            triangles.Reverse();
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+        }
+        mesh.RecalculateBounds();
+        var file = ExplorerArt + name + ".asset";
+        AssetDatabase.DeleteAsset(file);
+        AssetDatabase.CreateAsset(mesh, file);
+
+        var patch = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = root.layer };
+        patch.transform.SetParent(chest, false);
+        patch.GetComponent<MeshFilter>().sharedMesh = mesh;
+        patch.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+        patch.SetActive(false);
     }
 
     // Distance forward to the first face.
@@ -415,7 +410,7 @@ public static class BuildMission
         return rect;
     }
 
-    static Image Show(string name, Transform parent, Vector2 at, Vector2 size, Sprite sprite)
+    internal static Image Show(string name, Transform parent, Vector2 at, Vector2 size, Sprite sprite)
     {
         var image = Area(name, parent, at, size).gameObject.AddComponent<Image>();
         image.sprite = sprite;
@@ -424,7 +419,7 @@ public static class BuildMission
         return image;
     }
 
-    static Text Words(string name, Transform parent, Vector2 at, Vector2 size, int font, Color color, string text = "")
+    internal static Text Words(string name, Transform parent, Vector2 at, Vector2 size, int font, Color color, string text = "")
     {
         var label = Area(name, parent, at, size).gameObject.AddComponent<Text>();
         var like = hud.GetComponentInChildren<Text>(true);
@@ -439,7 +434,7 @@ public static class BuildMission
     }
 
     // Copies an existing button, so new ones share its look and touch behavior.
-    static TrailButton Press(string like, string name, Transform parent, Vector2 at, Vector2 size, string text)
+    internal static TrailButton Press(string like, string name, Transform parent, Vector2 at, Vector2 size, string text)
     {
         var made = Object.Instantiate(hud.Find(like).gameObject, parent).GetComponent<TrailButton>();
         made.name = name;
@@ -454,7 +449,7 @@ public static class BuildMission
         return made;
     }
 
-    const string Teal = "Discovery/Back", Gold = "Exploration/Interact", Choice = "Forest settings/Preferences/Text size/100%";
+    internal const string Teal = "Discovery/Back", Gold = "Exploration/Interact", Choice = "Forest settings/Preferences/Text size/100%";
 
     static NotePanel Notes()
     {

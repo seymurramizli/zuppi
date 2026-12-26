@@ -16,13 +16,13 @@ The user's current instructions take priority, followed by the most specific app
 
 ## The playable goal
 
-The first milestone is [Repair the Bridge](docs/GDD.md#repair-the-bridge-walkthrough) in one small Enchanted Forest scene. It must work from first launch in airplane mode with bundled content.
+The first milestone is [Repair the Bridge](docs/GDD.md#repair-the-bridge-walkthrough) in one small Enchanted Forest scene. A reading [treasure trail](docs/GDD.md#the-treasure-trail-walkthrough) continues across the bridge. Both must work from first launch in airplane mode with bundled content.
 
 - Let the child customize their explorer, walk either trail with Zuppi and enjoy the fern clearing without accepting a mission. Support finding the planks before talking to the keeper and leaving the board mid-task.
 - Offer two equal-group plans, optional hints and guided completion. Show the same counts on the board and repaired deck. Let the child choose to build, cross immediately and receive one backpack patch, including after help or retries.
 - Preserve the avatar, settings, discoveries, unfinished activity, learning evidence and reward across interruptions and relaunch. Test recovery and duplicate actions.
 
-Keep evidence specific. The [playable scene](game/Assets/Scenes/EnchantedForest.unity) includes the explorer picker, movement, companion, settings and the bridge mission. [BridgeStory](game/Assets/Zuppi/Exploration/BridgeStory.cs) connects [BridgeSession](game/Assets/Zuppi/Rules/BridgeSession.cs) to the scene and [Zuppi.Saves](game/Assets/Zuppi/Saves/) stores progress. Verify Editor behavior, durable saves and physical device behavior separately before claiming any of them work. Track progress and test results in the backlog.
+Keep evidence specific. The [playable scene](game/Assets/Scenes/EnchantedForest.unity) includes the explorer picker, movement, companion, settings, the bridge mission and the treasure trail. [BridgeStory](game/Assets/Zuppi/Exploration/BridgeStory.cs) connects [BridgeSession](game/Assets/Zuppi/Rules/BridgeSession.cs) to the scene and [Zuppi.Saves](game/Assets/Zuppi/Saves/) stores progress. Verify Editor behavior, durable saves and physical device behavior separately before claiming any of them work. Track progress and test results in the backlog.
 
 ## Visual direction
 

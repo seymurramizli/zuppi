@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text.Json;
-using System.Text.RegularExpressions;
+using static Zuppi.Rules.Learning.ContentFields;
 
 namespace Zuppi.Rules.Learning
 {
@@ -60,9 +60,7 @@ namespace Zuppi.Rules.Learning
                 var id = Identifier(root.GetProperty("activityId"));
                 var revision = Integer(root.GetProperty("revision"), 1, int.MaxValue, "revision");
                 Identifier(root.GetProperty("conceptId"));
-                var objective = root.GetProperty("objective");
-                if (objective.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(objective.GetString()))
-                    throw new FormatException("Missing learning objective.");
+                Sentence(root.GetProperty("objective"), "objective");
 
                 var prerequisites = new HashSet<string>();
                 foreach (var prerequisite in ArrayField(root, "prerequisites").EnumerateArray())
@@ -114,38 +112,5 @@ namespace Zuppi.Rules.Learning
             }
             return new EqualGroupsPlan(id, level, groups, size, choices);
         }
-
-        static void RequireFields(JsonElement item, params string[] names)
-        {
-            if (item.ValueKind != JsonValueKind.Object) throw new FormatException("Expected an object.");
-            var missing = new HashSet<string>(names);
-            foreach (var property in item.EnumerateObject())
-                if (!missing.Remove(property.Name)) throw new FormatException("Unexpected or duplicate field: " + property.Name);
-            if (missing.Count > 0) throw new FormatException("Missing fields: " + string.Join(", ", missing));
-        }
-
-        static JsonElement ArrayField(JsonElement item, string name)
-        {
-            var value = item.GetProperty(name);
-            if (value.ValueKind != JsonValueKind.Array) throw new FormatException("Expected an array for " + name);
-            return value;
-        }
-
-        static int Integer(JsonElement value, int min, int max, string name)
-        {
-            if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var number) ||
-                number < min || number > max) throw new FormatException("Invalid integer for " + name);
-            return number;
-        }
-
-        static string Identifier(JsonElement value)
-        {
-            if (value.ValueKind != JsonValueKind.String || !Regex.IsMatch(value.GetString(), @"\A[a-z][a-z0-9.-]*\z"))
-                throw new FormatException("Invalid content identifier.");
-            return value.GetString();
-        }
-
-        static bool IsText(JsonElement element, string expected) =>
-            element.ValueKind == JsonValueKind.String && element.GetString() == expected;
     }
 }

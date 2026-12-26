@@ -1,6 +1,6 @@
 # Learning architecture
 
-**Draft 0.2 · Milestone 1 · For educator and engineering review**
+**Draft 0.3 · Milestone 1 · For educator and engineering review**
 
 A child who finishes the bridge with Zuppi receives the same crossing and patch as a child who solves the puzzle alone. The two sessions provide different evidence about equal groups. The game must preserve that distinction.
 
@@ -104,4 +104,24 @@ Each row starts fresh unless it specifies a resume. Every resolved row enables t
 | Three | Check 12 twice from one selection | One result and 1 submission |
 | Either | Unknown plan, overlapping choices or unsupported revision | No result, previous save intact |
 
-**History** · 0.2 adds the implemented evaluator and fixture checks. 0.1 introduced the equal-groups contract, review fixture and evaluation cases.
+## Reading · Follow the clues
+
+A child reads one or two short sentences and uses their details to choose between places that look alike. It assumes the child can read short sentences, with **Listen** for a child who cannot yet. This is a proposal for an educator to review.
+
+The [example](examples/follow-clues.json) and [schema](examples/follow-clues.schema.json) define nine places in three groups (doors, stones and leaf piles) and three trails of three clues. Each place lists its details. Each clue names its place and the words that carry the details. Check the pair with the script above, using these two file names. [FollowCluesDefinition](../game/Assets/Zuppi/Rules/FollowCluesDefinition.cs) also makes sure that reading matters:
+
+- Every clue has at least one other place in its group, and one of its words rules out each of them.
+- Every key word is in the sentence, and no place is the answer twice.
+
+| Event | State change | Feedback |
+| --- | --- | --- |
+| Look at a place in another group, or without a clue | None. This is exploring | A friendly line about the place |
+| Look at a wrong place in the clue's group | Record that place once, however often it is tried | “Not this one.” The first word that does not fit is larger and colored |
+| Hint | Mark the clue as hinted | All its key words are larger and colored |
+| Show me | Mark it as shown | A gold ring marks the place and Zuppi looks that way |
+| Listen | Record that the clue was heard, when the voice can be heard | The clue is read aloud |
+| Look at the right place | Finish the clue once | The place opens and the next clue appears |
+
+Outcomes use the same names and order as the bridge: guided, hinted, retried, then independent. Hearing a clue does not change the outcome, but it is saved beside it, because understanding by listening is different from reading. An `independent` result that was heard is not evidence of reading. Nothing is timed, and no result unlocks or withholds anything.
+
+**History** · 0.3 adds the reading clues. 0.2 adds the implemented evaluator and fixture checks. 0.1 introduced the equal-groups contract, review fixture and evaluation cases.

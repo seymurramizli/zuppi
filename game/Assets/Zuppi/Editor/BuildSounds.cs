@@ -10,12 +10,15 @@ using Zuppi.Exploration;
 public static class BuildSounds
 {
     const string Clips = "Assets/Zuppi/Sound/", Recordings = "Assets/Zuppi/Voice";
-    // One recording for each instruction on the board. See art/source/Voice/RECORDING.md.
+    // One recording for each instruction on the board and each clue. See art/source/Voice/RECORDING.md.
     static readonly string[] Lines =
     {
         "choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
         "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles",
-        "tap-number", "tap-hint", "tap-show-me", "tap-check", "tap-build"
+        "tap-number", "tap-hint", "tap-show-me", "tap-check", "tap-build",
+        "clue-round-door", "clue-river-turtle", "clue-tall-mushrooms", "clue-river-frog", "clue-square-door",
+        "clue-old-stump", "clue-night-light", "clue-shady-turtle", "clue-bees-love",
+        "clue-read", "clue-found", "clue-missed", "clue-hinted", "clue-shown"
     };
 
     [MenuItem("Zuppi/Rebuild sounds")]
@@ -48,6 +51,7 @@ public static class BuildSounds
         BuildMission.Set(board, ("voice", voice), ("listen", ListenButton(walk)),
             ("questionLight", WordLight(walk, "Question")), ("cueLight", WordLight(walk, "Cue")));
         ButtonRings(walk, board);
+        BuildTreasure.Speak(walk, voice);
 
         var tune = Source("Music", root, 0, 1, 10);
         tune.clip = Clip("HarpTune");
@@ -70,7 +74,7 @@ public static class BuildSounds
         var spots = new[]
         {
             new Vector3(-13, 5, -4), new Vector3(9, 5, -5), new Vector3(-13, 6, 5), new Vector3(10, 6, 5),
-            new Vector3(-9, 6, 21), new Vector3(12, 6, 22)
+            new Vector3(-9, 6, 21), new Vector3(12, 6, 22), new Vector3(-14, 6, 31), new Vector3(-7, 6, 41), new Vector3(-4.6f, 5, 28.4f)
         };
         var perches = data.FindProperty("perches");
         perches.arraySize = spots.Length;
@@ -99,7 +103,7 @@ public static class BuildSounds
         var found = AssetDatabase.FindAssets("t:AudioClip", new[] { Recordings }).Select(AssetDatabase.GUIDToAssetPath)
             .Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
         foreach (var clip in found.Where(clip => !Lines.Contains(clip.name)))
-            Debug.LogWarning("No line on the board is called " + clip.name + ". Check the recording's file name.", clip);
+            Debug.LogWarning("No line in the game is called " + clip.name + ". Check the recording's file name.", clip);
         var missing = Lines.Where(line => found.All(clip => clip.name != line)).ToArray();
         if (missing.Length > 0) Debug.Log("Still to record: " + string.Join(", ", missing));
         var used = Lines.Select(line => found.FirstOrDefault(clip => clip.name == line)).Where(clip => clip).ToArray();

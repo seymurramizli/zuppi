@@ -14,7 +14,8 @@ namespace Zuppi.Saves
     // Fields are read and written by hand so an ahead-of-time phone build needs no reflection.
     public static class SnapshotCodec
     {
-        public const int Version = 1;
+        // Version 2 added the treasure trail. Version 1 saves open with the trail not yet started.
+        public const int Version = 2;
         // Far beyond real play. A larger number would leave no room for the next save.
         const long LastGeneration = long.MaxValue / 2;
 
@@ -79,9 +80,46 @@ namespace Zuppi.Saves
                 }
                 else json.WriteNull("activity");
                 json.WriteEndObject();
+
+                Write(json, snapshot.Treasure);
                 json.WriteEndObject();
             }
             return stream.ToArray();
+        }
+
+        static void Write(Utf8JsonWriter json, TreasureRecord treasure)
+        {
+            json.WriteStartObject("treasure");
+            json.WriteString("id", treasure.MissionId);
+            json.WriteString("activity", treasure.ActivityId);
+            json.WriteNumber("revision", treasure.Revision);
+            json.WriteBoolean("foundNote", treasure.FoundNote);
+            json.WriteString("ownedReward", treasure.OwnedRewardId);
+            if (treasure.Following is { } clue)
+            {
+                json.WriteStartObject("following");
+                json.WriteString("clue", clue.ClueId);
+                json.WriteStartArray("tried");
+                foreach (var spot in clue.Tried ?? Array.Empty<string>()) json.WriteStringValue(spot);
+                json.WriteEndArray();
+                json.WriteBoolean("hinted", clue.Hinted);
+                json.WriteBoolean("shown", clue.Shown);
+                json.WriteBoolean("heard", clue.Heard);
+                json.WriteEndObject();
+            }
+            else json.WriteNull("following");
+            json.WriteStartArray("results");
+            foreach (var result in treasure.Results ?? Array.Empty<ClueResult>())
+            {
+                json.WriteStartObject();
+                json.WriteString("clue", result.ClueId);
+                json.WriteString("outcome", result.Outcome.ToString());
+                json.WriteNumber("misses", result.Misses);
+                json.WriteBoolean("heard", result.Heard);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            json.WriteEndObject();
         }
 
         public static GameSnapshot Read(byte[] bytes)
@@ -93,7 +131,7 @@ namespace Zuppi.Saves
                 if (root.ValueKind != JsonValueKind.Object) throw new FormatException("Expected a save.");
                 var version = root.GetProperty("schemaVersion").GetInt32();
                 if (version > Version) throw new NewerSaveException();
-                if (version != Version) throw new FormatException("Unknown save version.");
+                if (version < 1) throw new FormatException("Unknown save version.");
 
                 var snapshot = new GameSnapshot
                 {
@@ -160,6 +198,7 @@ namespace Zuppi.Saves
                 // Another version's content has a name and a revision. Anything else is damage.
                 if (string.IsNullOrEmpty(snapshot.Bridge.MissionId) || snapshot.Bridge.Activity is { } saved &&
                     (string.IsNullOrEmpty(saved.ActivityId) || saved.Revision < 1)) throw new FormatException("Invalid mission.");
+                snapshot.Treasure = version < 2 ? TreasureSession.NewRecord : ReadTreasure(root.GetProperty("treasure"));
                 return snapshot;
             }
             catch (Exception problem) when (problem is JsonException || problem is KeyNotFoundException ||
@@ -167,6 +206,46 @@ namespace Zuppi.Saves
             {
                 throw new FormatException("Unreadable save.", problem);
             }
+        }
+
+        static TreasureRecord ReadTreasure(JsonElement saved)
+        {
+            var treasure = new TreasureRecord
+            {
+                MissionId = saved.GetProperty("id").GetString(),
+                ActivityId = saved.GetProperty("activity").GetString(),
+                Revision = saved.GetProperty("revision").GetInt32(),
+                FoundNote = saved.GetProperty("foundNote").GetBoolean(),
+                OwnedRewardId = saved.GetProperty("ownedReward").GetString()
+            };
+            if (string.IsNullOrEmpty(treasure.MissionId) || string.IsNullOrEmpty(treasure.ActivityId) || treasure.Revision < 1)
+                throw new FormatException("Invalid treasure trail.");
+            var following = saved.GetProperty("following");
+            if (following.ValueKind != JsonValueKind.Null)
+            {
+                var tried = new List<string>();
+                foreach (var spot in following.GetProperty("tried").EnumerateArray())
+                    tried.Add(spot.GetString() ?? throw new FormatException("Invalid place."));
+                treasure.Following = new ClueRecord
+                {
+                    ClueId = following.GetProperty("clue").GetString(),
+                    Tried = tried.ToArray(),
+                    Hinted = following.GetProperty("hinted").GetBoolean(),
+                    Shown = following.GetProperty("shown").GetBoolean(),
+                    Heard = following.GetProperty("heard").GetBoolean()
+                };
+            }
+            var results = new List<ClueResult>();
+            foreach (var result in saved.GetProperty("results").EnumerateArray())
+                results.Add(new ClueResult
+                {
+                    ClueId = result.GetProperty("clue").GetString(),
+                    Outcome = Named<Outcome>(result.GetProperty("outcome")),
+                    Misses = result.GetProperty("misses").GetInt32(),
+                    Heard = result.GetProperty("heard").GetBoolean()
+                });
+            treasure.Results = results.ToArray();
+            return treasure;
         }
 
         // Saves made before the game had sound do not have levels.

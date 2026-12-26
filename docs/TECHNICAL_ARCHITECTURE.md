@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.14 · Playable vertical slice · Forest, bridge mission and local saves**
+**Draft 0.15 · Playable vertical slice · Forest, bridge mission, treasure trail and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -45,7 +45,7 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 
 **Leaving the app** pauses the forest. The explorer screen stays as it is, apart from closing Settings and dropping a held press. Android can report a loss of focus while the game is still opening, and ForestWalk ignores it until the scene is ready.
 
-**Tap to walk** is off until someone chooses it in Settings. The drag surfaces then hold back until a finger has clearly moved, and report a tap if it never does. [TrailGuide](../game/Assets/Zuppi/Exploration/TrailGuide.cs) turns the tap into a place and steers through the same path as the stick, so walking speed and camera turning match. [TrailMap](../game/Assets/Zuppi/Exploration/TrailMap.cs) finds the way over 25 cm squares checked against the scene's colliders. It is made when the choice is turned on and again when the bridge opens. On the development Mac that takes about 7 ms and a tap takes 1 to 4 ms. A small search was enough here, so Unity's navigation package was not added. The ring shows through plants up to 1 m in front of it. That distance shrinks to nothing as the explorer or Zuppi comes close, so it never covers their legs. If a walk ends with something right behind the explorer, the camera turns the least it can to find room, up to 30° beside a landmark. [BuildGuide](../game/Assets/Zuppi/Editor/BuildGuide.cs) places the ring and [BuildSettings](../game/Assets/Zuppi/Editor/BuildSettings.cs) arranges the Settings tabs. Saves from before this choice load with the stick, so the schema version stays at 1.
+**Tap to walk** is off until someone chooses it in Settings. The drag surfaces then hold back until a finger has clearly moved, and report a tap if it never does. [TrailGuide](../game/Assets/Zuppi/Exploration/TrailGuide.cs) turns the tap into a place and steers through the same path as the stick, so walking speed and camera turning match. [TrailMap](../game/Assets/Zuppi/Exploration/TrailMap.cs) finds the way over 25 cm squares checked against the scene's colliders. It is made when the choice is turned on and again when the bridge opens. On the development Mac that takes about 7 ms and a tap takes 1 to 4 ms. A small search was enough here, so Unity's navigation package was not added. The ring shows through plants up to 1 m in front of it. That distance shrinks to nothing as the explorer or Zuppi comes close, so it never covers their legs. If a walk ends with something right behind the explorer, the camera turns the least it can to find room, up to 30° beside a landmark. [BuildGuide](../game/Assets/Zuppi/Editor/BuildGuide.cs) places the ring and [BuildSettings](../game/Assets/Zuppi/Editor/BuildSettings.cs) arranges the Settings tabs. Saves from before this choice load with the stick.
 
 [TrailWalker](../game/Assets/Zuppi/Exploration/TrailWalker.cs) and [CompanionMotion](../game/Assets/Zuppi/Exploration/CompanionMotion.cs) pass actual travel speed to the Animators. Animation never moves a character. [BuildForest](../game/Assets/Zuppi/Editor/BuildForest.cs) regenerates the visible forest under **Forest art** and leaves colliders on their original roots. Run it after changing the forest kit and expect hand edits under that object to be replaced. [FramePacing](../game/Assets/Zuppi/Exploration/FramePacing.cs) requests 60 FPS and logs frame times in development builds. [AndroidBuild](../game/Assets/Zuppi/Editor/AndroidBuild.cs) writes a test APK to `game/Builds/`. Unity 6000.7.1f1 cannot read the package list from Android command-line tools 24.0 and reports Platform Tools as 0.0. Point its Android SDK setting at an SDK whose `cmdline-tools/latest` is 21.0.
 
@@ -53,8 +53,11 @@ The walker uses a CharacterController on level ground. [TrailCamera](../game/Ass
 
 ### Mission in the forest
 
-[BridgeStory](../game/Assets/Zuppi/Exploration/BridgeStory.cs) is the only scene component that advances the mission. It asks [BridgeSession](../game/Assets/Zuppi/Rules/BridgeSession.cs) for a candidate, saves it through [ForestJournal](../game/Assets/Zuppi/Exploration/ForestJournal.cs) and then updates the scene. If the save fails it keeps the candidate, offers Retry and leaves exploration open. Pausing or leaving the app tries that save again. What the change shows, such as the finished bridge, waits until the child resumes.
+[BridgeStory](../game/Assets/Zuppi/Exploration/BridgeStory.cs) is the only scene component that advances the mission. It asks [BridgeSession](../game/Assets/Zuppi/Rules/BridgeSession.cs) for a candidate, saves it through [StorySaver](../game/Assets/Zuppi/Exploration/StorySaver.cs) and [ForestJournal](../game/Assets/Zuppi/Exploration/ForestJournal.cs) and then updates the scene. If the save fails it keeps the candidate, offers Retry and leaves exploration open. Pausing or leaving the app tries that save again. What the change shows, such as the finished bridge, waits until the child resumes.
 
+- [TreasureStory](../game/Assets/Zuppi/Exploration/TreasureStory.cs) does the same for the [treasure trail](GDD.md#the-treasure-trail-walkthrough) with [TreasureSession](../game/Assets/Zuppi/Rules/TreasureSession.cs). BridgeStory passes it every visit across the bridge. Both share one StorySaver, so only one change can wait to be saved.
+- [ClueCard](../game/Assets/Zuppi/Exploration/ClueCard.cs) shows a clue and reports taps. [ClueSpotView](../game/Assets/Zuppi/Exploration/ClueSpotView.cs) opens a door or chest. [BuildTreasure](../game/Assets/Zuppi/Editor/BuildTreasure.cs) places the wood's edges, clue places, basket note and card. BuildMission runs it.
+- If the [clues](../game/Assets/Zuppi/Content/follow-clues.json) are missing or invalid, the wood stays open to explore and the saved trail is left as it was.
 - [NotePanel](../game/Assets/Zuppi/Exploration/NotePanel.cs) shows messages with one or two answers. [PlanBoard](../game/Assets/Zuppi/Exploration/PlanBoard.cs) shows the activity and reports taps. [BundlePicture](../game/Assets/Zuppi/Exploration/BundlePicture.cs) and [BridgeDeck](../game/Assets/Zuppi/Exploration/BridgeDeck.cs) both draw their counts from the chosen plan.
 - One solid surface carries the child as soon as the bridge is built. Plank animation is decoration. Reduced effects shows the finished deck at once.
 - [BuildMission](../game/Assets/Zuppi/Editor/BuildMission.cs) places these objects and can run again. Expect hand edits to the objects it makes to be replaced. Rebuilding the forest art runs it too.
@@ -77,7 +80,7 @@ Sound never changes the game. If a sound is missing, the game logs a warning, hi
 - [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's words when they change or the board opens, and again when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. A missing recording hides **Listen** for that line only. Turning **Read aloud** off in Settings leaves only Listen. Music and forest sounds step back while it speaks, unless the voice level is 0. Listening is not a hint and is not recorded. PlanBoard also lines up the button prompts to follow. BoardVoice plays them in order and drops them when the words change, the board closes or a level is tried in Settings. Which prompts were heard is kept in memory only, so a relaunch or a new adventure explains the buttons again.
 - **Subtitles** use the same line names. PlanBoard lights the question or cue while BoardVoice says it, whatever the voice level, and writes the one kind of line whose words are not already on the board.
 - Pause and backgrounding are quiet and freeze a spoken line. Settings keeps the forest audible so a child can hear the level they choose. Sounds ease in at launch and after a pause.
-- The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Read aloud and Subtitles are saved at once. Saves from before sound, Read aloud, Subtitles or the Simple screen load with the starting choices, so the schema version stays at 1.
+- The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Read aloud and Subtitles are saved at once. Saves from before sound, Read aloud, Subtitles or the Simple screen load with the starting choices.
 - [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources, Listen button, subtitle lights and button rings, then runs BuildSettings for the sliders and the Words tab. It can run again.
 - [BuildFont](../game/Assets/Zuppi/Editor/BuildFont.cs) gives every label in the scene and explorer picker the bundled font, and makes room for it. Other builders copy the font from an existing label, so run it first after replacing the font.
 - The manifest now includes Unity's built-in `com.unity.modules.audio`. Without it the project cannot play sound. No third-party package was added.
@@ -120,6 +123,8 @@ Actions return a new session when something changes. Invalid actions return the 
 | Build | Both flags set, activity resolved and bridge incomplete | Commit completion and the unique bridge patch together. Retain the chosen plan |
 | Revisit or replay event | Already applied or out of order | Keep current state. Never consume the stack or grant a second patch |
 
+[TreasureSession](../game/Assets/Zuppi/Rules/TreasureSession.cs) binds `forest.treasure-trail` to `reading.follow-clues` revision 1 and the reward `patch.trail`. It needs a finished bridge. Its actions are finding the note, following it, Hint, Show me, Listen and looking at a place, under the [clue rules](LEARNING_ARCHITECTURE.md#reading--follow-the-clues). Solving a clue starts the next one in the same step, and the end of a trail waits for the child. The patch follows from the first finished trail, so it cannot be granted twice.
+
 The walkable deck, its plank pattern, keeper dialogue and visible patch are projections of the committed state. Leaving during a celebration always restores a completed bridge. An invalid submission cannot open a crossing. A guided result can.
 
 ## Saving and recovery
@@ -134,6 +139,8 @@ The walkable deck, its plank pattern, keeper dialogue and visible patch are proj
 | Either needs a newer save format or another version of the activity | Keep both files and ask for a grown-up |
 | None can be read | Keep the files and ask for a grown-up |
 
+The save format is version 2, which added the treasure trail. Version 1 saves open with the trail not started and are written as version 2 at the next change. An older build asks for a grown-up when it meets a version 2 save and leaves it alone, so don't install one over a newer adventure.
+
 Writes run on the main thread at each checkpoint. Measure their cost on the phone.
 
 Use one anonymous local save for the prototype. Keep data in app-private storage. Never write it to project assets or diagnostics. A later parent-managed profile model needs its own migration and privacy review.
@@ -143,6 +150,7 @@ Use one anonymous local save for the prototype. Keep data in app-private storage
 | Envelope | Save schema version, increasing generation and bound content revision |
 | Player | Avatar option IDs, last safe landmark and accessibility preferences |
 | Adventure | Mission ID, acceptance, stack discovery, completion and owned reward IDs |
+| Treasure trail | Mission and activity IDs, revision, whether the note was found, owned patch, the clue being followed with the places tried and help used, and one result for each solved clue |
 | Learning | Definition ID, variant ID when chosen, hint step, submitted and error counts, selection and feedback while pending, outcome after resolution |
 | Resume | Whether the board was open, so a child can return there or resume exploring |
 
@@ -170,6 +178,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.15** — Added the treasure trail, StorySaver and save version 2.
 - **0.14** — Added the camera's search for room after a tap and the ring's shrinking reach.
 - **0.13** — Added the button prompts and the bundled font.
 - **0.12** — Added subtitles, the Simple screen and leaving the app from the explorer screen.

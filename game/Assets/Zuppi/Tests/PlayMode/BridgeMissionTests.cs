@@ -125,7 +125,7 @@ namespace Zuppi.Exploration.Tests
             Assert.That(Deck(), Is.EqualTo(6));
             Assert.That(Part("Bridge patch").gameObject.activeSelf);
             yield return Tap("Back");
-            Assert.That(GameObject.Find("Goal"), Is.Null);
+            Assert.That(Words("Goal"), Is.EqualTo("Look in the basket across the bridge."), "There is somewhere to go next");
 
             yield return Cross();
 
@@ -648,7 +648,7 @@ namespace Zuppi.Exploration.Tests
                     Aim(side);
                     yield return null;
                     Assert.That(player.position.y, Is.EqualTo(0).Within(0.06f), $"Left the ground at {player.position}");
-                    Assert.That(player.position.z, Is.LessThan(23));
+                    Assert.That(player.position.z, Is.LessThan(39.4f));
                 }
             Assert.That(Vector3.Distance(friend.position, player.position), Is.LessThan(2));
             yield return WalkTo(new Vector2(0, 20));

@@ -1,6 +1,6 @@
 # Zuppi — Product Requirements Document (PRD)
 
-**Version:** 1.2  
+**Version:** 1.3  
 **Status:** Initial product specification  
 **Product:** Zuppi  
 **Category:** Educational adventure game  
@@ -456,6 +456,8 @@ The exact deployment architecture and service boundaries will be detailed in the
 
 The entire mission must work on first launch in airplane mode with bundled content. Include accessible controls, text and audio instructions, reduced stimulation and pause/resume in this slice. Broader settings and parent configuration follow in milestone 2.
 
+On 26 December 2026 the creator added a second activity to this slice, a [reading treasure trail](GDD.md#the-treasure-trail-walkthrough) across the repaired bridge. It works offline and follows the same rules for help and rewards.
+
 Goal: prove the core gameplay experience and the Unity development workflow.
 
 ### MVP milestone 2 — Educational MVP
@@ -537,6 +539,7 @@ Time spent in the application must not be treated as the primary measure of prod
 
 ## Version history
 
+- **1.3** — Added the reading treasure trail to milestone 1.
 - **1.2** — Confirmed Unity 6.7 LTS with URP for the game client.
 - **1.1** — Selected Repair the Bridge for milestone 1 and clarified offline play, recovery and accessibility. Launch decisions in §19 remain open.
 - **1.0** — Initial product baseline.

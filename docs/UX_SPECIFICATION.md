@@ -63,6 +63,17 @@ This is the smaller plan after selecting an answer. Each pair of brackets in the
 4. **Hint** first outlines one bundle, then shows the repeated addition. The last hint can be replayed. **Show me** is available as soon as the child picks a plan. It shows the completed example, keeps all groups visible and enables **Build** with the same reward. Each new instruction is read aloud once as it appears. Choosing a number does not repeat it. **Listen** repeats it at any time. Neither counts as a hint. The voice then [explains the buttons](art/button-prompts.png) that are useful now, one at a time: the numbers, **Hint** and **Show me**, then **Check** once a number is chosen, then **Build**. A steady gold ring marks each button as it is named, also with the voice muted. A prompt is given once per visit to the forest, and never for a button the child has already used. It never cuts off the instruction, and nothing follows a hint, so its words stay on the board. **Listen** gives the useful prompts again.
 5. After resolution, replace answers with the equation and a short explanation such as “Three planks here and three more make six.” Retain Back and Pause. A double tap must not act on a button that has just appeared. Build first records completion and the reward together, then opens the bridge and plays the optional celebration.
 
+## Clue card
+
+A clue opens on one large card, with Zuppi beside it. The [picture](art/reviews/v05/clue.png) shows it after a wrong place.
+
+- The clue is the largest text on the screen. **Listen** is at the top, **Hint** and **Show me** at the bottom left and **Go and look** in gold at the bottom right. The card closes when the child goes to look. While exploring, the goal shows “Clue 1 of 3” with a **Read** button that opens it again.
+- The voice does not read the clue by itself, even with **Read aloud** on, because reading it is the activity. The first card of a visit explains **Listen** once, with a steady gold ring. **Listen** reads the clue at any time.
+- Key words are larger as well as colored, so color never stands alone.
+- The gold button says **Knock** at a door, **Dig** at a leaf pile while following a clue, and **Look** elsewhere. A place opens for about a second before words cover it. Reduced effects shows it open at once.
+- After a treasure, a message offers the next note with **Read** and **Later**. The second half of a double tap on **Back** does nothing.
+- If a step cannot be saved, nothing opens. The usual **Retry** and **Explore** message appears, and a later retry brings back the card and the help the child asked for.
+
 ## Settings and interruptions
 
 | Preference | Behavior to verify |
@@ -94,4 +105,4 @@ Proposed starting values use logical units. Calibrate them against physical devi
 - With sound muted, reduced effects and simplified display, find the keeper, uncover the stack, leave after a hint, reopen, finish with Show me and cross. Repeat without hints and compare the reward.
 - Test the discovery-first route and a full lap without accepting. Observe whether the player finds the path, can explain the next action and can leave the board without coaching. With appropriate parent permission, test comprehension and comfort with children of different reading and motor abilities. Record design issues without personal identifiers or recordings.
 
-**History** · 26 December 2026 added the button prompts, the Andika font, the sound credits, Subtitles, the Simple screen, the Words tab and the explorer screen's rule for leaving the app. 25 December 2026 added Walk by Tap, the Settings tabs, Read aloud and the double-tap rule on the board. 24 December 2026 added New adventure. 0.1 covers the proposed mission flow, accessible interaction and recovery.
+**History** · 26 December 2026 added the clue card, the button prompts, the Andika font, the sound credits, Subtitles, the Simple screen, the Words tab and the explorer screen's rule for leaving the app. 25 December 2026 added Walk by Tap, the Settings tabs, Read aloud and the double-tap rule on the board. 24 December 2026 added New adventure. 0.1 covers the proposed mission flow, accessible interaction and recovery.

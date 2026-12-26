@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.19 · First milestone · Repair the Bridge**
+**Draft 0.20 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -39,7 +39,9 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 - **Two flaws found there and fixed in the Editor** — The tap ring was drawn over the explorer's legs for about a quarter of a second on arrival. A tap that ended in front of a tree could leave the view looking steeply down until **Recenter**. [Tests](../game/Assets/Zuppi/Tests/PlayMode/TapToWalkTests.cs) for both fail without the fixes. All suites passed from copies of the project, 87/87 Play Mode and 73/73 Edit Mode tests in Unity 6000.7.1f1 on macOS. Unity itself crashed once while opening the scene, before any test in that class ran, and the class passed when run again. The new build then showed the ring behind the legs on the phone, but a tap on a trunk could still leave the view looking down. The check for room used the camera's smoothed follow point, which trails the explorer. It now uses the explorer's own place. A probe of 288 tapped walks from six places ended with a clear view every time, and three walks that had failed are now a test. All suites passed with it from copies of the project, 89/89 Play Mode and 73/73 Edit Mode tests in Unity 6000.7.1f1 on macOS. The build of `459d758` then ended the same tap on the same trunk with a clear view on the phone.
 - **Planks show before their message** — In the phone session the message about the uncovered planks hid them. The creator left the choice to Claude Code. The planks now show for one second first, after the discovery is saved, and pausing holds that second. A [test](../game/Assets/Zuppi/Tests/PlayMode/BridgeMissionTests.cs) covers it. All suites passed from copies of the project, 88/88 Play Mode and 73/73 Edit Mode tests in Unity 6000.7.1f1 on macOS. The phone shows the planks and then the message.
 - **E04 laps, started** — On 26 December 2026 the development build of `459d758` walked three laps on the Galaxy S25 FE by `adb` taps, about 23 seconds each. Each went from the trailhead by the ferns to the planks, board and keeper and back near the start, with full effects at 2340×1080 on Vulkan. The app was opened again before each lap. In every five-second window after loading, the median and 95th percentile were 16.7 ms. The slowest frame was 41.7 ms, in the first lap. The GPU averaged about 10 ms, memory was about 500 MB and the skin sensor stayed at 37.9 °C while charging. The creator's adventure matched its backup afterwards. Open: laps with reduced effects and a repaired bridge, a longer session, a release build and a slower phone.
-- **Next** — The creator plays for a few minutes on the Galaxy S25 FE to judge tapping with a finger and the spoken button prompts. Then a child's first play and the human reviews in E01.
+- **First play by a child** — On 26 December 2026 a child played the bridge mission on the Galaxy S25 FE. The creator reports that the child liked it, built the bridge in under a minute and asked what came next. Which plan, help and controls were used is not recorded.
+- **T01 treasure trail, Editor part** — The creator chose a reading trail across the bridge, with clues in short sentences. The [walkthrough](GDD.md#the-treasure-trail-walkthrough), [clue rules](LEARNING_ARCHITECTURE.md#reading--follow-the-clues), [clue card](UX_SPECIFICATION.md#clue-card) and [save version 2](TECHNICAL_ARCHITECTURE.md#saving-and-recovery) describe it, and [V05](art/reviews/v05/README.md) shows it. Codex made the props and second patch. [Play Mode tests](../game/Assets/Zuppi/Tests/PlayMode/TreasureTrailTests.cs) cover a whole trail, all three trails with no sound and reduced effects, exploring without a clue, a wrong place, Hint, Show me, Listen, Later, pause, relaunch, two failed saves with a later retry, missing clues, every clue at 150% with large controls, both paths on foot, a route to every place and the river's edge. [Save tests](../game/Assets/Zuppi/Tests/Saves/SaveStoreTests.cs) open a version 1 save and keep a half-finished trail. A speech recognizer heard all 14 new lines correctly. All suites passed from copies of the project, 101/101 Play Mode and 96/96 Edit Mode tests in Unity 6000.7.1f1 on macOS, and the Android build succeeds. Open: the phone, its frame rate with about 130,000 more triangles, a child, and an educator's review of the clues.
+- **Next** — Play the treasure trail on the Galaxy S25 FE and measure it. Then a child's play of the trail and the human reviews in E01.
 
 ## Priorities and dependencies
 
@@ -68,6 +70,12 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 | M06 | Build and grant the patch | M05 | Solve and build with either plan. The deck matches the chosen groups and is walkable. Save the result and grant one patch even across repeated inputs or interruption. Confirm the completed mission on relaunch |
 
 **First integration check.** On a fresh offline install, discover the stack first, decline the mission, walk the loop, then accept. Open the larger plan. Check 7, ask for a hint, select 12 and terminate the app. Resume, check the selection and build. Reopen during the celebration. Expect one sum error, two submissions, a hinted result, a walkable twelve-plank bridge and exactly one patch.
+
+### P1 · Something to do next
+
+| ID | Work | Needs | Done when |
+| --- | --- | --- | --- |
+| T01 | Add the [treasure trail](GDD.md#the-treasure-trail-walkthrough) across the bridge | M06 | A child can read or ignore the note, solve three trails of clues with optional help, keep every opened place and earn one second patch. Old saves open with the bridge intact. The far wood holds the frame rate on the reference phone. An educator approves the clues |
 
 ### P1 · Prepare for evaluation
 
@@ -118,6 +126,7 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.20** — Added T01, the treasure trail, and recorded a child's first play.
 - **0.19** — Recorded the second phone session and its two fixes.
 - **0.18** — Recorded the Andika font and the button prompts.
 - **0.17** — Recorded the source check and the sound credits.

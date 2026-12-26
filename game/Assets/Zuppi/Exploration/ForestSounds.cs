@@ -24,7 +24,12 @@ namespace Zuppi.Exploration
         [SerializeField] AudioClip uncovered;
         [SerializeField] Vector3[] perches;
         [SerializeField] Bounds bridge = new Bounds(new Vector3(0, 0, 15), new Vector3(3.3f, 2, 6.3f));
-        [SerializeField] Bounds water = new Bounds(new Vector3(0, 0, 15), new Vector3(28, 0, 4));
+        // Under the bridge, then along the river to the waterfall.
+        [SerializeField] Bounds[] water =
+        {
+            new Bounds(new Vector3(0, 0, 15), new Vector3(28, 0, 4)), new Bounds(new Vector3(9, 0, 21), new Vector3(4, 0, 6)),
+            new Bounds(new Vector3(10, 0, 30), new Vector3(5, 0, 12)), new Bounds(new Vector3(8.6f, 0, 40), new Vector3(5, 0, 8))
+        };
         [SerializeField, Range(0, 1)] float airLoudness = 0.7f;
         [SerializeField, Range(0, 1)] float riverLoudness = 0.8f;
         [SerializeField, Range(0, 1)] float birdLoudness = 1;
@@ -45,7 +50,7 @@ namespace Zuppi.Exploration
         bool held;
 
         public bool Ready => walker && deck && ear && voice && air && air.clip && river && river.clip && bird && steps && wood && uncovered &&
-            Valid(calls) && Valid(trail) && Valid(boards) && Valid(planks) && perches != null && perches.Length > 0;
+            Valid(calls) && Valid(trail) && Valid(boards) && Valid(planks) && perches != null && perches.Length > 0 && water != null && water.Length > 0;
 
         // Two or more, so the same one never plays twice in a row.
         static bool Valid(AudioClip[] clips) => clips != null && clips.Length > 1 && Array.TrueForAll(clips, clip => clip);
@@ -97,7 +102,7 @@ namespace Zuppi.Exploration
         void Update()
         {
             if (!bound || held) return;
-            river.transform.position = water.ClosestPoint(ear.position);
+            river.transform.position = NearestWater();
             ease = Mathf.Min(1, ease + Time.deltaTime / easeSeconds);
             near = Mathf.MoveTowards(near, voice.Speaking ? BoardVoice.Underneath : 1, Time.deltaTime * 1.5f);
             Mix();
@@ -107,6 +112,17 @@ namespace Zuppi.Exploration
             bird.transform.position = perches[UnityEngine.Random.Range(0, perches.Length)];
             lastCall = Other(calls, lastCall);
             Play(bird, calls[lastCall], birdLoudness, UnityEngine.Random.Range(0.94f, 1.04f));
+        }
+
+        Vector3 NearestWater()
+        {
+            var nearest = water[0].ClosestPoint(ear.position);
+            foreach (var stretch in water)
+            {
+                var point = stretch.ClosestPoint(ear.position);
+                if ((point - ear.position).sqrMagnitude < (nearest - ear.position).sqrMagnitude) nearest = point;
+            }
+            return nearest;
         }
 
         void Mix()

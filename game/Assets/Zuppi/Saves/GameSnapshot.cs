@@ -44,11 +44,13 @@ namespace Zuppi.Saves
         public Preferences Preferences;
         public string Landmark;
         public BridgeRecord Bridge;
+        public TreasureRecord Treasure;
 
         public static GameSnapshot New => new GameSnapshot
         {
             Preferences = Preferences.Default,
-            Bridge = new BridgeSession().Record
+            Bridge = new BridgeSession().Record,
+            Treasure = TreasureSession.NewRecord
         };
     }
 }

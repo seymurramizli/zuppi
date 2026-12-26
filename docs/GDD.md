@@ -1,6 +1,6 @@
 # Zuppi — Game Design Document (GDD)
 
-**Version:** 1.2<br>
+**Version:** 1.3<br>
 **Status:** Initial game design specification  
 **Genre:** 3D educational adventure  
 **Platform:** Mobile  
@@ -441,7 +441,19 @@ The mission choice is settled. These story beats, props and reward are a playtes
 4. **Plan.** At the near end of the bridge, lay out the bundles on a work board. Choose a plan, then count the planks independently or with Zuppi. The two plans are alternatives for one repair.
 5. **Build.** The player chooses to place the planks. The crossing becomes walkable, the keeper thanks the player and a stitched bridge patch appears on the backpack. The child can cross immediately or revisit the clearing.
 
-Leaving the board keeps the current plan. The near-bank loop stays open throughout. The new crossing ends at a small overlook within the same environment.
+Leaving the board keeps the current plan. The near-bank loop stays open throughout. The new crossing leads to the [treasure trail](#the-treasure-trail-walkthrough).
+
+### The treasure trail walkthrough
+
+The creator chose this second activity on 26 December 2026, after a child built the bridge in under a minute and asked what came next. It adds reading to the same forest. The clue wording and difficulty are a proposal for an educator.
+
+1. **Notice.** Across the bridge, a rolled note sticks out of the basket. The path splits around a bent tree. One side passes three little doors and the other follows the river past stone animals. Both reach a clearing with a view of the waterfall.
+2. **Choose.** The child can read the note or just explore. Every door, stone and leaf pile has something small to say, with or without a clue.
+3. **Read.** Each clue is one or two short sentences about one place among three that look alike, such as “Open the round door with a bird on top.”
+4. **Look.** The right place opens and gives the next clue. A wrong place points to the word that did not fit. **Listen**, **Hint** and **Show me** are always there.
+5. **Find.** The third clue leads to a chest under the leaves. The first treasure also brings a second patch for the backpack.
+
+There are three trails of three clues, each a little harder to read, with a winged lantern, a river shell and a silver bell at the end. After each treasure the child can follow the next note or stop. Opened doors and chests stay open.
 
 ## 16. Future gameplay expansion
 
@@ -479,6 +491,7 @@ The vertical slice is ready for evaluation when:
 
 ## Version history
 
+- **1.3** — Added the treasure trail across the bridge.
 - **1.2** — Connected the four experience pillars to the forest walkthrough and added the future home study. The first mission, learning objective and accessibility commitments stay the same.
 - **1.1** — Selected Repair the Bridge, specified one equal-groups activity and added a proposed playable route and recovery behavior.
 - **1.0** — Initial game design baseline.

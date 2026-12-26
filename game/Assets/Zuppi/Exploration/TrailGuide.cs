@@ -11,7 +11,7 @@ namespace Zuppi.Exploration
         [SerializeField] ForestFocus focus;
         [SerializeField] GameObject marker;
         // The forest floor from above, in metres.
-        [SerializeField] Rect area = new Rect(-12.5f, -8.5f, 22, 32);
+        [SerializeField] Rect area = new Rect(-13, -8.5f, 22.5f, 48.5f);
         [SerializeField, Min(0.05f)] float cell = 0.25f;
         // Wider than the explorer, so a route never brushes a tree.
         [SerializeField, Min(0.1f)] float room = 0.42f;

@@ -38,6 +38,7 @@ namespace Zuppi.Exploration
         [SerializeField] ForestMusic music;
         [SerializeField] BoardVoice voice;
         [SerializeField] Transform workBoard;
+        [SerializeField] Transform clueCard;
         [SerializeField] SafePlace[] places;
         [SerializeField, Min(0.1f)] float placeReach = 1.6f;
         [SerializeField] GameObject pausePanel;
@@ -72,7 +73,7 @@ namespace Zuppi.Exploration
                 !recenter || !pause || !resume || !pausePanel ||
                 !newAdventure || !confirm || !confirm.Ready ||
                 !focus || !focus.Ready || !guide || !guide.Ready || !settings || !settings.Ready || !worldCamera ||
-                !story || !story.Ready || !voice || !voice.Ready || !workBoard || places == null || places.Length == 0 ||
+                !story || !story.Ready || !voice || !voice.Ready || !workBoard || !clueCard || places == null || places.Length == 0 ||
                 move == null || look == null || interact == null || cancel == null)
             {
                 Debug.LogError("Check the forest walker, avatar, camera, companion, controls, landmarks, " +
@@ -106,7 +107,7 @@ namespace Zuppi.Exploration
             story.Bind(UpdatePanels, () => { if (sounds) sounds.Uncover(); }, FaceTheBridge, () => settings.ReducedEffects);
             var saved = story.Journal.Current;
             picker.Bind(appearance, saved.Avatar, () => ShowSettings(true), Explore);
-            settings.Bind(safeArea, moveZone, new[] { picker.transform, workBoard }, ShowSettings, saved.Preferences,
+            settings.Bind(safeArea, moveZone, new[] { picker.transform, workBoard, clueCard }, ShowSettings, saved.Preferences,
                 chosen => story.Keep(save =>
                 {
                     save.Preferences = chosen;
@@ -167,7 +168,7 @@ namespace Zuppi.Exploration
             player.Walk(view.Steer(motion, settings.Sensitivity));
             view.Follow(player.transform.position);
             var visited = focus.Refresh(player.transform.position, worldCamera, out var discovery);
-            companion.Follow(player.transform, worldCamera, view.View, discovery);
+            companion.Follow(player.transform, worldCamera, view.View, story.Pointing ?? discovery);
             guide.KeepBehind(companion.transform.position);
             if (visited != null) story.Visit(visited);
             else RememberPlace();

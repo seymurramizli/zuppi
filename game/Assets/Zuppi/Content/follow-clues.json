@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "activityId": "reading.follow-clues",
+  "revision": 1,
+  "conceptId": "reading.comprehension.key-details",
+  "objective": "Read one or two short sentences and use their details to choose between similar places.",
+  "prerequisites": ["reading.short-sentences"],
+  "language": "en",
+  "spots": [
+    { "id": "door.round-bird", "group": "doors", "details": { "door": "round", "above": "bird" }, "look": "A tiny door with a bird on the roof. Who lives here?" },
+    { "id": "door.round-lantern", "group": "doors", "details": { "door": "round", "above": "lantern" }, "look": "The lantern is warm. Somebody must be home." },
+    { "id": "door.square-bird", "group": "doors", "details": { "door": "square", "above": "bird" }, "look": "Knock, knock! Nobody answers. Maybe they are asleep." },
+    { "id": "stone.turtle-river", "group": "stones", "details": { "shape": "turtle", "place": "river" }, "look": "This stone looks like it wants to swim." },
+    { "id": "stone.turtle-tree", "group": "stones", "details": { "shape": "turtle", "place": "tree" }, "look": "A sleepy stone in the shade. Shh!" },
+    { "id": "stone.frog-river", "group": "stones", "details": { "shape": "frog", "place": "river" }, "look": "This stone looks ready to jump." },
+    { "id": "leaves.mushrooms", "group": "leaves", "details": { "beside": "mushrooms" }, "look": "Crunchy leaves! They smell like autumn." },
+    { "id": "leaves.stump", "group": "leaves", "details": { "beside": "stump" }, "look": "A good place to sit and look at the waterfall." },
+    { "id": "leaves.flowers", "group": "leaves", "details": { "beside": "flowers" }, "look": "The flowers smell sweet here." }
+  ],
+  "trails": [
+    {
+      "id": "lantern-trail",
+      "level": 1,
+      "treasure": "lantern",
+      "clues": [
+        { "id": "round-door", "spot": "door.round-bird", "text": "Open the round door with a bird on top.", "keys": { "door": "round", "above": "bird" } },
+        { "id": "river-turtle", "spot": "stone.turtle-river", "text": "Look behind the turtle stone by the river.", "keys": { "shape": "turtle", "place": "river" } },
+        { "id": "tall-mushrooms", "spot": "leaves.mushrooms", "text": "Dig in the leaves between two tall mushrooms.", "keys": { "beside": "mushrooms" } }
+      ]
+    },
+    {
+      "id": "shell-trail",
+      "level": 2,
+      "treasure": "shell",
+      "clues": [
+        { "id": "river-frog", "spot": "stone.frog-river", "text": "Find a stone shaped like a frog. It likes to sit by the river.", "keys": { "shape": "frog", "place": "river" } },
+        { "id": "square-door", "spot": "door.square-bird", "text": "Go back to the little doors. Knock on the square one.", "keys": { "door": "square" } },
+        { "id": "old-stump", "spot": "leaves.stump", "text": "The treasure is not by the mushrooms. Dig next to the old stump.", "keys": { "beside": "stump" } }
+      ]
+    },
+    {
+      "id": "bell-trail",
+      "level": 3,
+      "treasure": "bell",
+      "clues": [
+        { "id": "night-light", "spot": "door.round-lantern", "text": "This door is round. At night, its light shows the way.", "keys": { "door": "round", "above": "light" } },
+        { "id": "shady-turtle", "spot": "stone.turtle-tree", "text": "Find a turtle far from the river. A tree bends over its shell.", "keys": { "shape": "turtle", "place": "tree" } },
+        { "id": "bees-love", "spot": "leaves.flowers", "text": "Bees love this place. Dig where the flowers grow.", "keys": { "beside": "flowers" } }
+      ]
+    }
+  ]
+}

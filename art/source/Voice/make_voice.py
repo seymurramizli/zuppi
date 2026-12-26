@@ -14,7 +14,10 @@ RATE = 44100
 HERE = pathlib.Path(__file__).resolve().parent
 LINES = ["choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
          "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles",
-         "tap-number", "tap-hint", "tap-show-me", "tap-check", "tap-build"]
+         "tap-number", "tap-hint", "tap-show-me", "tap-check", "tap-build",
+         "clue-round-door", "clue-river-turtle", "clue-tall-mushrooms", "clue-river-frog", "clue-square-door",
+         "clue-old-stump", "clue-night-light", "clue-shady-turtle", "clue-bees-love",
+         "clue-read", "clue-found", "clue-missed", "clue-hinted", "clue-shown"]
 
 
 def prepare(source, target):

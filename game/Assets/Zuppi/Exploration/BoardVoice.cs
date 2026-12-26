@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Zuppi.Exploration
 {
-    // Reads the board's instructions aloud. Lines without a recording stay as text.
+    // Reads the board's instructions and the clues aloud. Lines without a recording stay as text.
     public sealed class BoardVoice : MonoBehaviour
     {
         // How far music and forest sounds step back while someone speaks.
@@ -33,6 +33,7 @@ namespace Zuppi.Exploration
         // The line being spoken now, also at level 0, so its words can light up for a child who cannot hear it.
         public string Saying => source && source.isPlaying ? said : null;
         public bool More => next.Count > 0;
+        public bool Audible => level > 0;
         public bool Subtitles { get; private set; }
 
         public void ShowWords(bool on) => Subtitles = on;

@@ -24,28 +24,27 @@ namespace Zuppi.Exploration
         [SerializeField] GameObject goal;
         [SerializeField] Text goalText;
         [SerializeField] TrailButton retry;
+        // What the child can do on the other side.
+        [SerializeField] TreasureStory treasure;
 
         EqualGroupsDefinition definition;
         ForestJournal journal;
         BridgeSession session;
-        BridgeSession pending;
-        Action afterPending;
-        // A change saved while the app was paused, shown when the child returns.
-        Action saved;
+        StorySaver saver;
         Action changed;
         Action built;
         Action uncovered;
         Func<bool> still;
-        // The board steps aside when a child walks away from an unsaved change.
-        bool aside;
         // Seconds to look at the uncovered planks before the message covers them.
         const float PlanksAlone = 1;
 
-        public bool Busy => note.Open || board.Open;
+        public bool Busy => note.Open || board.Open || treasure.Open;
         public bool Completed => session.Mission.Completed;
         public ForestJournal Journal => journal;
+        // Where Zuppi looks while leading the way.
+        public Vector3? Pointing => treasure.Pointing;
         public bool Ready => focus && note && note.Ready && board && board.Ready && deck && deck.Ready &&
-            cover && patch && goal && goalText && retry;
+            cover && patch && goal && goalText && retry && treasure && treasure.Ready;
 
         public void Bind(Action onChanged, Action onUncovered, Action onBuilt, Func<bool> reducedEffects)
         {
@@ -59,9 +58,11 @@ namespace Zuppi.Exploration
             board.Bind(id => Try(session.ChoosePlan(id)), choice => Try(session.Select(choice)),
                 () => Try(session.Check()), () => Try(session.Hint()), () => Try(session.ShowMe()),
                 Leave, Build);
-            retry.onClick.AddListener(Retry);
+            retry.onClick.AddListener(() => saver.Retry());
             deck.Clear();
-            journal = new ForestJournal(Valid, save => BridgeSession.Supports(save.Bridge));
+            journal = new ForestJournal(Valid, save => BridgeSession.Supports(save.Bridge) && TreasureSession.Supports(save.Treasure));
+            saver = new StorySaver(journal, note, gameObject.scene.path, Refresh, changed);
+            treasure.Bind(saver, uncovered, still, changed);
             if (definition == null) journal.Protect();
             Restore();
         }
@@ -85,13 +86,16 @@ namespace Zuppi.Exploration
         }
 
         // Without its plan the game still opens, and leaves the saved mission as it was.
-        bool Valid(GameSnapshot save) => definition == null || BridgeSession.TryResume(definition, save.Bridge, out _);
+        bool Valid(GameSnapshot save) => (definition == null || BridgeSession.TryResume(definition, save.Bridge, out _)) &&
+            // Nobody reaches the note before there is a bridge.
+            (!save.Treasure.FoundNote || save.Bridge.Completed) && treasure.Valid(save.Treasure);
 
         void Restore()
         {
             if (definition == null || !BridgeSession.TryResume(definition, journal.Current.Bridge, out session))
                 session = new BridgeSession();
-            aside = true;
+            treasure.Restore(journal.Current.Treasure);
+            saver.Aside = true;
             Refresh();
             if (journal.Status == LoadStatus.Unreadable)
                 note.Ask("Zuppi", "We can't open your adventure yet. Please ask a grown-up.", "Try again",
@@ -107,7 +111,7 @@ namespace Zuppi.Exploration
             if (session.View != BridgeView.Board) return;
             note.Ask(Board, "Your bridge plan is waiting.", "Continue", () =>
             {
-                aside = false;
+                saver.Aside = false;
                 Refresh();
             }, "Explore", () => Try(session.LeaveBoard()));
             changed();
@@ -115,9 +119,9 @@ namespace Zuppi.Exploration
 
         public void Visit(string place)
         {
-            if (pending != null)
+            if (saver.Waiting)
             {
-                Trouble();
+                saver.Trouble();
                 return;
             }
             switch (place)
@@ -125,6 +129,7 @@ namespace Zuppi.Exploration
                 case "keeper": Talk(); break;
                 case "planks": Uncover(); break;
                 case "board": Plan(); break;
+                default: treasure.Visit(place); break;
             }
             changed();
         }
@@ -132,7 +137,7 @@ namespace Zuppi.Exploration
         void Talk()
         {
             if (definition == null) note.Tell(Keeper, "The plan isn't ready yet.");
-            else if (Completed) note.Tell(Keeper, "We can cross again! Thank you.", showPicture: true);
+            else if (Completed) note.Tell(Keeper, treasure.Advice, showPicture: true);
             else if (!session.Mission.Accepted)
             {
                 session = session.Talk();
@@ -164,7 +169,7 @@ namespace Zuppi.Exploration
             else if (Completed) note.Tell(Board, PlanBoard.Describe(session.Activity.Plan) + ". " + PlanBoard.Equation(session.Activity.Plan));
             else if (session.Mission.CanPlan)
             {
-                aside = false;
+                saver.Aside = false;
                 if (session.View == BridgeView.Board) Refresh();
                 else Try(session.OpenBoard(definition));
             }
@@ -185,102 +190,20 @@ namespace Zuppi.Exploration
             built();
         });
 
-        // Save first. The forest changes only when the new state is safe.
-        void Try(BridgeSession next, Action then = null)
+        void Try(BridgeSession next, Action then = null) => saver.Try(next == session ? null : save =>
         {
-            if (pending != null)
-            {
-                Trouble();
-                return;
-            }
-            if (next != session)
-            {
-                if (!Store(next))
-                {
-                    pending = next;
-                    afterPending = then;
-                    Trouble();
-                    return;
-                }
-            }
-            Refresh();
-            then?.Invoke();
-            changed();
-        }
-
-        bool Store(BridgeSession next)
-        {
-            var save = journal.Current;
             save.Bridge = next.Record;
-            if (!journal.Commit(save)) return false;
-            session = next;
-            return true;
-        }
+            return save;
+        }, () => session = next, then);
 
-        void Trouble()
-        {
-            note.Ask("Zuppi", "We couldn't save yet.", "Retry", Retry, "Explore", () =>
-            {
-                aside = true;
-                Refresh();
-            });
-            Refresh();
-            changed();
-        }
-
-        void Retry()
-        {
-            // Trying again cannot help once another adventure is there. Open that one.
-            if (journal.Replaced)
-            {
-                SceneManager.LoadScene(gameObject.scene.buildIndex);
-                return;
-            }
-            if (pending == null)
-            {
-                journal.Retry();
-                Refresh();
-                changed();
-                return;
-            }
-            var next = pending;
-            var then = afterPending;
-            pending = null;
-            afterPending = null;
-            aside = false;
-            Try(next, then);
-        }
-
-        // Pausing may be the last chance to save. What the change shows waits for the child to return.
-        public void Flush()
-        {
-            if (pending == null)
-            {
-                if (journal.Unsaved) journal.Retry();
-                return;
-            }
-            if (!Store(pending)) return;
-            saved = afterPending ?? (() => { });
-            pending = null;
-            afterPending = null;
-        }
-
-        public void Return()
-        {
-            if (saved == null) return;
-            var then = saved;
-            saved = null;
-            // Only the message about saving can be open here, and it no longer applies.
-            if (note.Open) note.Clear();
-            Refresh();
-            then();
-            changed();
-        }
+        public void Flush() => saver.Flush();
+        public void Return() => saver.Return();
 
         public void Dismiss()
         {
             if (note.Open) note.Dismiss();
             else if (board.Open) Leave();
+            else treasure.Close();
         }
 
         // Pause covers messages and the board without closing them.
@@ -288,7 +211,8 @@ namespace Zuppi.Exploration
         {
             note.Allow(visible);
             board.Allow(visible && !note.Open);
-            retry.gameObject.SetActive(visible && exploring && !Busy && (journal.Unsaved || pending != null));
+            treasure.Allow(visible && !note.Open);
+            retry.gameObject.SetActive(visible && exploring && !Busy && saver.Unsaved);
         }
 
         public void Keep(Func<GameSnapshot, GameSnapshot> change)
@@ -302,7 +226,7 @@ namespace Zuppi.Exploration
             BridgeObjective.FindStack => "Find the planks by the ferns.",
             BridgeObjective.Plan => "Plan the bridge at the work board.",
             BridgeObjective.Build => "Build the bridge at the work board.",
-            _ => ""
+            _ => Completed ? treasure.Goal : ""
         };
 
         void Refresh()
@@ -312,13 +236,14 @@ namespace Zuppi.Exploration
             patch.SetActive(mission.OwnedRewardId != null);
             goalText.text = Goal();
             goal.SetActive(goalText.text != "");
+            treasure.Refresh();
             focus.SetVerb("keeper", "Talk");
             focus.SetVerb("planks", mission.FoundStack ? "Look" : "Uncover");
             focus.SetVerb("board", !mission.CanPlan ? "Look" : session.Activity == null ? "Plan" :
                 session.Activity.Resolved ? "Build" : "Continue");
             if (mission.Completed)
                 deck.Build(session.Activity.Plan.Groups, session.Activity.Plan.PerGroup, board.Open && !still());
-            if (session.View == BridgeView.Board && !aside) board.Show(session.Activity);
+            if (session.View == BridgeView.Board && !saver.Aside) board.Show(session.Activity);
             else board.Hide();
         }
     }

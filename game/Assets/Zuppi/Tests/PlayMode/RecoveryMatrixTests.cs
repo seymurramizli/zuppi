@@ -152,7 +152,7 @@ namespace Zuppi.Exploration.Tests
             if (kind == "damaged")
                 foreach (var file in Files()) File.WriteAllBytes(file.Key, file.Value.Take(40).ToArray());
             else
-                File.WriteAllText(Newest(), File.ReadAllText(Newest()).Replace("\"schemaVersion\": 1", "\"schemaVersion\": 2"));
+                File.WriteAllText(Newest(), File.ReadAllText(Newest()).Replace("\"schemaVersion\": 2", "\"schemaVersion\": 3"));
             var kept = Files();
 
             yield return Launch();

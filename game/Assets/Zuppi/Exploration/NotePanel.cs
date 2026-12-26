@@ -23,6 +23,7 @@ namespace Zuppi.Exploration
         Action onBack;
         Action onAction;
         Action closed;
+        Sprite usual;
         bool open;
         bool allowed = true;
         float wait;
@@ -40,6 +41,17 @@ namespace Zuppi.Exploration
 
         public void Tell(string speaker, string text, bool showPicture = false) =>
             Show(speaker, text, "Back", null, null, null, showPicture);
+
+        // Shows what the child has just found, then carries on when they are ready.
+        public void TellThen(float seconds, string speaker, string text, Sprite sprite, Action next)
+        {
+            var image = picture.GetComponent<Image>();
+            if (!usual) usual = image.sprite;
+            Show(speaker, text, "Back", next, null, null, sprite);
+            if (sprite) image.sprite = sprite;
+            wait = seconds;
+            Refresh();
+        }
 
         // Lets the child see what has just changed before the words cover it.
         public void TellAfter(float seconds, string speaker, string text)
@@ -63,6 +75,7 @@ namespace Zuppi.Exploration
             back.gameObject.SetActive(no != null);
             action.gameObject.SetActive(yes != null);
             picture.SetActive(showPicture);
+            if (usual) picture.GetComponent<Image>().sprite = usual;
 
             // Leave room for whatever shares the row with the words.
             var shared = showPicture || yes != null && no != null;
@@ -76,6 +89,13 @@ namespace Zuppi.Exploration
             open = true;
             wait = 0;
             Refresh();
+        }
+
+        // Ignores the second tap of a double tap on the message before this one.
+        public void Rest()
+        {
+            back.Rest();
+            action.Rest();
         }
 
         static void Slide(TrailButton button, float x)
