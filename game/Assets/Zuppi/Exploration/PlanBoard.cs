@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Zuppi.Rules.Learning;
@@ -46,6 +47,8 @@ namespace Zuppi.Exploration
         // Bands of light behind the question and the cue.
         [SerializeField] Image questionLight;
         [SerializeField] Image cueLight;
+        // Around the three answers, Hint, Show me, Check and Build, in that order.
+        [SerializeField] Image[] rings;
 
         static readonly string[] Words =
         {
@@ -53,6 +56,24 @@ namespace Zuppi.Exploration
             "seven", "eight", "nine", "ten", "eleven", "twelve"
         };
 
+        // What each button is for, said once for a child who cannot read its label.
+        static readonly (string line, string words)[] Prompts =
+        {
+            ("tap-number", "Tap a number."),
+            ("tap-hint", "For a clue, tap Hint."),
+            ("tap-show-me", "To see the answer, tap Show me."),
+            ("tap-check", "Tap Check to see if you're right."),
+            ("tap-build", "Tap Build to fix the bridge.")
+        };
+
+        const int Number = 0, Clue = 1, Demonstration = 2, Checking = 3, Building = 4;
+
+        // Prompts this child has heard, or no longer needs because they used the button.
+        readonly HashSet<string> known = new();
+        // The board's own words, and the prompt written over them while it is spoken.
+        string written;
+        string prompted;
+        bool chosen;
         EqualGroupsSession session;
         // Names the spoken version of the words on the board.
         string line;
@@ -65,7 +86,8 @@ namespace Zuppi.Exploration
         public bool Ready => panel && question && cue && bundles && bundles.Ready &&
             plans != null && plans.Length == 2 && Array.TrueForAll(plans, item => item != null && item.Ready) &&
             answers != null && answers.Length == 3 && Array.TrueForAll(answers, item => item != null && item.Ready) &&
-            leave && change && hint && showMe && check && build && listen && voice && questionLight && cueLight;
+            leave && change && hint && showMe && check && build && listen && voice && questionLight && cueLight &&
+            rings != null && rings.Length == 7 && Array.TrueForAll(rings, ring => ring);
 
         public void Bind(Action<string> choosePlan, Action<int> select, Action onCheck, Action onHint,
             Action onShowMe, Action onLeave, Action onBuild)
@@ -82,14 +104,30 @@ namespace Zuppi.Exploration
             for (var i = 0; i < answers.Length; i++)
             {
                 var index = i;
-                answers[i].button.onClick.AddListener(() => select(session.Plan.Choices[index]));
+                answers[i].button.onClick.AddListener(() =>
+                {
+                    Knows(Number);
+                    select(session.Plan.Choices[index]);
+                });
             }
-            check.onClick.AddListener(() => onCheck());
-            hint.onClick.AddListener(() => onHint());
-            showMe.onClick.AddListener(() => onShowMe());
+            check.onClick.AddListener(() =>
+            {
+                Knows(Checking);
+                onCheck();
+            });
+            hint.onClick.AddListener(() =>
+            {
+                Knows(Clue);
+                onHint();
+            });
+            showMe.onClick.AddListener(() =>
+            {
+                Knows(Demonstration);
+                onShowMe();
+            });
             leave.onClick.AddListener(() => onLeave());
             build.onClick.AddListener(() => onBuild());
-            listen.onClick.AddListener(() => voice.Say(line));
+            listen.onClick.AddListener(() => voice.Say(line, Next(true)));
             change.onClick.AddListener(() =>
             {
                 changing = true;
@@ -142,13 +180,56 @@ namespace Zuppi.Exploration
 
         void Refresh() => panel.SetActive(open && allowed);
 
-        // With subtitles, the words light up while they are spoken.
+        void Knows(int prompt) => known.Add(Prompts[prompt].line);
+
+        // The buttons worth explaining now. Listen explains them again.
+        List<string> Next(bool again)
+        {
+            var next = new List<string>();
+            void Add(int prompt)
+            {
+                if (again || !known.Contains(Prompts[prompt].line)) next.Add(Prompts[prompt].line);
+            }
+
+            if (session.Plan == null || changing && session.CanChangePlan) return next;
+            if (session.Resolved) Add(Building);
+            else if (session.CanCheck) Add(Checking);
+            // A hint stands alone, so nothing covers its sum.
+            else if (session.Record.Feedback != Cue.OutlineOneGroup && session.Record.Feedback != Cue.RepeatedAddition)
+            {
+                Add(Number);
+                Add(Clue);
+                Add(Demonstration);
+            }
+            return next;
+        }
+
+        // With subtitles, the words light up while they are spoken. A button's ring needs no subtitles.
         void LateUpdate()
         {
             if (session == null) return;
-            var spoken = open && allowed && voice.Subtitles && line != null && voice.Saying == line;
+            var saying = open && allowed ? voice.Saying : null;
+            var spoken = voice.Subtitles && line != null && saying == line;
+            var prompt = Array.FindIndex(Prompts, item => item.line == saying);
+            if (prompt >= 0) Knows(prompt);
+            // Between two prompts the first one stays, so the words do not flicker.
+            if (prompt >= 0) prompted = Prompts[prompt].words;
+            else if (saying != null || !voice.More) prompted = null;
+            var written = voice.Subtitles && prompted != null ? prompted : this.written;
+            if (cue.text != written) cue.text = written;
             Light(questionLight, question, spoken && (line == "choose-plan" || line == "count"));
-            Light(cueLight, cue, spoken && line != "choose-plan");
+            Light(cueLight, cue, spoken && line != "choose-plan" || voice.Subtitles && prompt >= 0);
+            for (var i = 0; i < rings.Length; i++) Ring(rings[i], prompt >= 0 && prompt == Mathf.Max(Number, i - 2));
+        }
+
+        // Eases in and out, so nothing flashes.
+        static void Ring(Image ring, bool on)
+        {
+            var color = ring.color;
+            color.a = Mathf.MoveTowards(color.a, on ? 1 : 0, Time.deltaTime * 4);
+            ring.color = color;
+            var visible = on || color.a > 0;
+            if (ring.gameObject.activeSelf != visible) ring.gameObject.SetActive(visible);
         }
 
         static void Light(Image light, Text words, bool on)
@@ -156,7 +237,7 @@ namespace Zuppi.Exploration
             if (light.gameObject.activeSelf != on) light.gameObject.SetActive(on);
             if (!on) return;
             var room = words.rectTransform.rect.size;
-            light.rectTransform.sizeDelta = new Vector2(Mathf.Min(words.preferredWidth + 48, room.x), room.y);
+            light.rectTransform.sizeDelta = new Vector2(Mathf.Min(words.preferredWidth + 48, room.x), Mathf.Min(room.y, 70));
         }
 
         void Render()
@@ -194,7 +275,13 @@ namespace Zuppi.Exploration
             {
                 voice.Stop();
                 line = words;
-                voice.Announce(line);
+                chosen = session.CanCheck;
+                voice.Announce(line, Next(false));
+            }
+            else if (chosen != session.CanCheck)
+            {
+                chosen = session.CanCheck;
+                voice.Follow(Next(false));
             }
             listen.gameObject.SetActive(voice.Has(line));
 
@@ -205,10 +292,12 @@ namespace Zuppi.Exploration
             }
             bundles.Draw(plan.Groups, plan.PerGroup);
             question.text = session.Resolved ? Equation(plan) : "How many planks are there altogether?";
-            cue.text = session.Resolved ? Explain(plan) : Prompt(session.Record.Feedback, plan);
+            written = session.Resolved ? Explain(plan) : Prompt(session.Record.Feedback, plan);
             // Every other line is already written on the board, word for word.
             if (!session.Resolved && session.Record.Feedback == Cue.RepeatedAddition && voice.Subtitles && voice.Has(line))
-                cue.text += "    What's " + Repeat(plan, Words[plan.PerGroup], " plus ") + "?";
+                written += "    What's " + Repeat(plan, Words[plan.PerGroup], " plus ") + "?";
+            prompted = null;
+            cue.text = written;
             bundles.Outline(Marked(session.Resolved ? Cue.None : session.Record.Feedback));
         }
 

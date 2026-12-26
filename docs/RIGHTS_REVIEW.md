@@ -15,7 +15,7 @@ This is a computer's opinion, not legal advice. Codex is an OpenAI model and jud
 | Generated concepts, turnarounds and textures | With a condition | The creator confirms the account rights and approves the art. OpenAI's terms give output to the user, but others may get similar results |
 | Characters, forest, animation and interface | With a condition | A person approves the designs. Keep the source history |
 | Unity, URP and other packages | With a condition | Stay eligible for the Unity plan in use |
-| Built-in font | With a condition | The app contains Liberation Sans. Show its copyright and the SIL Open Font License, or bundle another font and its license |
+| Built-in font | With a condition | The app contains Liberation Sans. Show its copyright and the SIL Open Font License, or bundle another font and its license. Since this review, the game bundles [Andika](../art/source/Interface/ASSET.md#font) and its license. Showing the license in the app is still part of the legal notices |
 | Notices for software inside the app | **Not cleared** | Unity's player, packages and shaders include parts that need notices, and the game shows none |
 | Launcher icon | **Not cleared** | It is still Unity's logo |
 

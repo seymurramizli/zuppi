@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,6 +9,8 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using Zuppi.Rules;
+using Zuppi.Rules.Learning;
 using Zuppi.Saves;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
@@ -110,7 +113,8 @@ namespace Zuppi.Exploration.Tests
                     Vector2 local = area.InverseTransformPoint(point);
                     Assert.That(area.rect.Contains(local), $"{label.text} at {local} outside {area.rect}");
                 }
-                Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1),
+                // Unity leaves out a whole line that is even slightly too tall.
+                Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.01f),
                     label.text + " is clipped");
             }
         }
@@ -169,6 +173,29 @@ namespace Zuppi.Exploration.Tests
             var local = Quaternion.Inverse(camera.GetComponent<TrailCamera>().Heading) * new Vector3(way.x, 0, way.y);
             Move(new Vector2(local.x, local.z));
         }
+
+        protected static AudioSource Source(string name) =>
+            GameObject.Find("Forest Walk").transform.Find("Sounds/" + name).GetComponent<AudioSource>();
+
+        // Replaces the recordings, whichever ones the project has.
+        protected static void SetLines(params AudioClip[] clips) =>
+            typeof(BoardVoice).GetField("lines", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(Object.FindAnyObjectByType<BoardVoice>(), clips);
+
+        protected IEnumerator OpenPlan(BridgeSession session, bool readAloud = true)
+        {
+            var store = new SaveStore(folder, _ => true);
+            store.Load(out var save);
+            save.Bridge = session.Record;
+            save.Preferences.ReadAloud = readAloud;
+            Assert.That(store.Save(save));
+            yield return Launch();
+            yield return Tap("Explore");
+            yield return Tap("Answer");
+        }
+
+        protected static BridgeSession NewPlan() => new BridgeSession().Uncover().Talk().Accept().OpenBoard(
+            EqualGroupsDefinition.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Zuppi", "Content", "equal-groups.json"))));
 
         // Accept the mission, uncover the planks and open the board.
         protected IEnumerator Accept()

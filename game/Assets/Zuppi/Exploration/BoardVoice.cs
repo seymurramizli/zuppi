@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Zuppi.Exploration
@@ -8,6 +9,8 @@ namespace Zuppi.Exploration
     {
         // How far music and forest sounds step back while someone speaks.
         public const float Underneath = 0.3f;
+        // Seconds of quiet between a line and the next.
+        const float Breath = 0.35f;
 
         [SerializeField] AudioSource source;
         // Each recording is named after its line on the board.
@@ -18,14 +21,18 @@ namespace Zuppi.Exploration
         bool readsAloud;
         bool sampling;
         string said;
+        readonly Queue<string> next = new();
+        float quiet;
 
         public bool Ready => source && lines != null;
         public bool HasLines => Ready && Array.Exists(lines, clip => clip);
-        // At level 0 nobody hears a line, so nothing needs to step back for it.
-        public bool Speaking => source && source.isPlaying && level > 0;
+        // At level 0 nobody hears a line, so nothing needs to step back for it. Lines waiting behind Pause do not count,
+        // or a child would set the music level while it is turned down.
+        public bool Speaking => source && (source.isPlaying || More && !held) && level > 0;
 
         // The line being spoken now, also at level 0, so its words can light up for a child who cannot hear it.
         public string Saying => source && source.isPlaying ? said : null;
+        public bool More => next.Count > 0;
         public bool Subtitles { get; private set; }
 
         public void ShowWords(bool on) => Subtitles = on;
@@ -40,18 +47,46 @@ namespace Zuppi.Exploration
             source.volume = level;
         }
 
-        public void Say(string line)
+        public void Say(string line, IEnumerable<string> then)
         {
             if (held || !Has(line)) return;
+            Play(line);
+            LineUp(then);
+        }
+
+        void Play(string line)
+        {
             source.clip = Find(line);
             said = line;
+            quiet = 0;
             source.Play();
         }
 
-        // Speaks a line that has just appeared, unless the child prefers to ask with Listen.
-        public void Announce(string line)
+        void LineUp(IEnumerable<string> then)
         {
-            if (readsAloud) Say(line);
+            next.Clear();
+            foreach (var line in then)
+                if (Has(line)) next.Enqueue(line);
+        }
+
+        void Update()
+        {
+            if (held || !Ready) return;
+            quiet = source.isPlaying ? 0 : quiet + Time.deltaTime;
+            if (More && quiet >= Breath) Play(next.Dequeue());
+        }
+
+        // Speaks a line that has just appeared, unless the child prefers to ask with Listen.
+        public void Announce(string line, IEnumerable<string> then)
+        {
+            if (readsAloud) Say(line, then);
+        }
+
+        // Changes what comes next and lets the line being spoken finish.
+        public void Follow(IEnumerable<string> then)
+        {
+            next.Clear();
+            if (readsAloud) LineUp(then);
         }
 
         public void ReadAloud(bool on)
@@ -63,6 +98,7 @@ namespace Zuppi.Exploration
 
         public void Stop()
         {
+            next.Clear();
             if (source) source.Stop();
         }
 
@@ -71,6 +107,7 @@ namespace Zuppi.Exploration
         {
             sampling = true;
             said = null;
+            next.Clear();
             source.clip = Array.Find(lines, clip => clip);
             source.Play();
         }

@@ -427,7 +427,9 @@ public static class BuildMission
     static Text Words(string name, Transform parent, Vector2 at, Vector2 size, int font, Color color, string text = "")
     {
         var label = Area(name, parent, at, size).gameObject.AddComponent<Text>();
-        label.font = hud.GetComponentInChildren<Text>(true).font;
+        var like = hud.GetComponentInChildren<Text>(true);
+        label.font = like.font;
+        label.lineSpacing = like.lineSpacing;
         label.fontSize = font;
         label.color = color;
         label.alignment = TextAnchor.MiddleCenter;
@@ -484,6 +486,7 @@ public static class BuildMission
         // Four rows fit the shortest safe area, even with large controls.
         foreach (var (row, y) in new[] { ("Title", 222), ("Resume", 84), ("Settings", -48) })
             ((RectTransform)paused.Find(row)).anchoredPosition = new Vector2(0, y);
+        ((RectTransform)paused.Find("Title")).sizeDelta = new Vector2(((RectTransform)paused.Find("Title")).sizeDelta.x, 144);
         var open = Press("Paused/Settings", "New adventure", paused, new Vector2(0, -176), new Vector2(256, 96), "New adventure");
 
         var cover = Object.Instantiate(paused.gameObject, hud).transform;
@@ -515,7 +518,7 @@ public static class BuildMission
     {
         var parent = hud.Find("Exploration");
         Remove(parent, "Goal");
-        var strip = Area("Goal", parent, new Vector2(28, -146), new Vector2(396, 92));
+        var strip = Area("Goal", parent, new Vector2(28, -146), new Vector2(396, 108));
         strip.anchorMin = strip.anchorMax = strip.pivot = Vector2.up;
         var back = strip.gameObject.AddComponent<Image>();
         var style = hud.Find("Discovery").GetComponent<Image>();
@@ -524,7 +527,7 @@ public static class BuildMission
         back.pixelsPerUnitMultiplier = style.pixelsPerUnitMultiplier;
         back.color = new Color(Cream.r, Cream.g, Cream.b, 0.94f);
         back.raycastTarget = false;
-        text = Words("Words", strip, new Vector2(2, 0), new Vector2(352, 88), 24, Ink);
+        text = Words("Words", strip, new Vector2(2, 5), new Vector2(352, 104), 24, Ink);
         text.alignment = TextAnchor.MiddleLeft;
         strip.gameObject.SetActive(false);
         return strip.gameObject;
@@ -562,13 +565,12 @@ public static class BuildMission
         card.gameObject.AddComponent<Image>().sprite = Picture("Board");
         card.gameObject.AddComponent<FitPanel>();
         Show("Zuppi", card, new Vector2(-655, -20), new Vector2(270, 270), Picture("ZuppiPeek"));
-        var question = Words("Question", card, new Vector2(0, 172), new Vector2(1100, 70), 36, Ink);
-        question.fontStyle = FontStyle.Bold;
+        var question = Words("Question", card, new Vector2(0, 172), new Vector2(1100, 90), 36, Ink);
         var bundles = Area("Bundles", card, new Vector2(0, 22), new Vector2(1060, 220));
-        var cue = Words("Cue", card, new Vector2(0, -126), new Vector2(1100, 66), 28, new Color32(31, 96, 93, 255));
+        var cue = Words("Cue", card, new Vector2(0, -126), new Vector2(1100, 72), 28, new Color32(31, 96, 93, 255));
 
         var leave = Press(Teal, "Leave", card, new Vector2(-402, 262), new Vector2(300, 90), "Back to forest");
-        var change = Press(Choice, "Change plan", card, new Vector2(-114, 262), new Vector2(244, 90), "Change plan");
+        var change = Press(Choice, "Change plan", card, new Vector2(-98, 262), new Vector2(276, 90), "Change plan");
         const float row = -238;
         var hint = Press(Choice, "Hint", card, new Vector2(-478, row), new Vector2(148, 96), "Hint");
         var showMe = Press(Choice, "Show me", card, new Vector2(-292, row), new Vector2(188, 96), "Show me");
@@ -601,7 +603,7 @@ public static class BuildMission
             caption.rectTransform.anchorMax = Vector2.right;
             caption.rectTransform.pivot = new Vector2(0.5f, 0);
             caption.rectTransform.anchoredPosition = new Vector2(0, 14);
-            caption.rectTransform.sizeDelta = new Vector2(-24, 70);
+            caption.rectTransform.sizeDelta = new Vector2(-24, 76);
             var item = plans.GetArrayElementAtIndex(i);
             item.FindPropertyRelative("button").objectReferenceValue = button;
             item.FindPropertyRelative("caption").objectReferenceValue = caption;
@@ -615,7 +617,6 @@ public static class BuildMission
             var button = Press(Choice, "Answer " + (i + 1), card, new Vector2(-96 + i * 152, row), new Vector2(132, 112), "0");
             var label = button.GetComponentInChildren<Text>(true);
             label.fontSize = 46;
-            label.fontStyle = FontStyle.Bold;
             var item = answers.GetArrayElementAtIndex(i);
             item.FindPropertyRelative("button").objectReferenceValue = button;
             item.FindPropertyRelative("label").objectReferenceValue = label;

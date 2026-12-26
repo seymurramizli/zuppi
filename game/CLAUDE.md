@@ -21,7 +21,7 @@ cp -cR game "$D/" && cp -cR docs/examples "$D/docs/" && rm -rf "$D/game/Temp"
 
 `EnchantedForest.unity` may have unsaved changes in the open editor. Make scene changes in a copy, test there, then copy back only the files you changed. Tell the creator to reload the scene when Unity asks.
 
-`BuildForest`, `BuildMission`, `BuildSounds`, `BuildSettings` and `BuildGuide` in `Assets/Zuppi/Editor/` regenerate parts of the scene. Change the builder, not the objects it makes, or the next rebuild will discard the edit.
+`BuildFont`, `BuildForest`, `BuildMission`, `BuildSounds`, `BuildSettings` and `BuildGuide` in `Assets/Zuppi/Editor/` regenerate parts of the scene. Change the builder, not the objects it makes, or the next rebuild will discard the edit.
 
 ## Build for the phone
 

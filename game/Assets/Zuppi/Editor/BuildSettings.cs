@@ -29,14 +29,14 @@ public static class BuildSettings
         panel.sizeDelta = new Vector2(960, 660);
         var done = (RectTransform)panel.Find("Done");
         done.anchoredPosition = new Vector2(2 * TabGap, 2 * Gap);
-        done.sizeDelta = new Vector2(172, 96);
+        done.sizeDelta = new Vector2(180, 96);
 
         var data = new SerializedObject(settings);
         var names = new[] { "Display", "Walking", "Sound", "Words" };
         var tabs = new Object[names.Length];
         for (var i = 0; i < names.Length; i++)
             tabs[i] = BuildSounds.Copy(panel.Find("Text size/125%").GetComponent<TrailButton>(), names[i] + " tab", panel,
-                new Vector2((i - 2) * TabGap, 2 * Gap), new Vector2(172, 96), names[i]);
+                new Vector2((i - 2) * TabGap, 2 * Gap), new Vector2(180, 96), names[i]);
         Fill(data, "tabs", tabs);
 
         // Display
@@ -94,7 +94,7 @@ public static class BuildSettings
         note.name = name;
         note.text = text;
         note.rectTransform.anchoredPosition = new Vector2(0, -1.4f * Gap);
-        note.rectTransform.sizeDelta = new Vector2(840, 190);
+        note.rectTransform.sizeDelta = new Vector2(840, 206);
         note.gameObject.SetActive(false);
         return note.gameObject;
     }

@@ -14,7 +14,8 @@ public static class BuildSounds
     static readonly string[] Lines =
     {
         "choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
-        "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles"
+        "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles",
+        "tap-number", "tap-hint", "tap-show-me", "tap-check", "tap-build"
     };
 
     [MenuItem("Zuppi/Rebuild sounds")]
@@ -46,6 +47,7 @@ public static class BuildSounds
         var board = walk.GetComponent<PlanBoard>();
         BuildMission.Set(board, ("voice", voice), ("listen", ListenButton(walk)),
             ("questionLight", WordLight(walk, "Question")), ("cueLight", WordLight(walk, "Cue")));
+        ButtonRings(walk, board);
 
         var tune = Source("Music", root, 0, 1, 10);
         tune.clip = Clip("HarpTune");
@@ -128,7 +130,7 @@ public static class BuildSounds
     {
         var card = walk.transform.Find("Explorer HUD/Safe area/Plan board/Card");
         var listen = Copy(card.Find("Change plan").GetComponent<TrailButton>(), "Listen", card,
-            new Vector2(122, 262), new Vector2(196, 90), "Listen");
+            new Vector2(156, 262), new Vector2(196, 90), "Listen");
         listen.gameObject.SetActive(false);
         return listen;
     }
@@ -150,6 +152,34 @@ public static class BuildSounds
         light.transform.SetAsFirstSibling();
         light.gameObject.SetActive(false);
         return light;
+    }
+
+    // A gold ring around each button that the voice explains.
+    static void ButtonRings(ForestWalk walk, PlanBoard board)
+    {
+        var card = walk.transform.Find("Explorer HUD/Safe area/Plan board/Card");
+        var names = new[] { "Answer 1", "Answer 2", "Answer 3", "Hint", "Show me", "Check", "Build" };
+        var data = new SerializedObject(board);
+        var rings = data.FindProperty("rings");
+        rings.arraySize = names.Length;
+        for (var i = 0; i < names.Length; i++)
+        {
+            var button = card.Find(names[i]);
+            BuildMission.Remove(button, names[i] + " ring");
+            var area = BuildMission.Area(names[i] + " ring", button, Vector2.zero, Vector2.zero);
+            area.anchorMin = Vector2.zero;
+            area.anchorMax = Vector2.one;
+            area.offsetMin = Vector2.one * -9;
+            area.offsetMax = Vector2.one * 9;
+            var ring = area.gameObject.AddComponent<Image>();
+            ring.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Zuppi/Art/Interface/Outline.png");
+            ring.type = Image.Type.Sliced;
+            ring.color = new Color32(255, 189, 87, 0);
+            ring.raycastTarget = false;
+            area.gameObject.SetActive(false);
+            rings.GetArrayElementAtIndex(i).objectReferenceValue = ring;
+        }
+        data.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void Fill(SerializedObject data, string field, string prefix, string except = null)

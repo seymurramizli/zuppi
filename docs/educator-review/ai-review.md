@@ -11,9 +11,9 @@ Codex saw the sheet, the board's code and pictures. It required two changes, bot
 | Plan chosen | Count the planks in every bundle. | Count all the planks. | A child could count each bundle separately and answer 3 or 4 |
 | Checks 3 or 4 | What about the other bundles? | Keep counting from one bundle to the next. | The question was vague. This gives a way to do it |
 
-**Still open** — a child who cannot read is never told what **Check**, **Hint**, **Show me** and **Build** do. Codex suggests three short spoken prompts, each said once while its button is gently highlighted.
+**Added afterwards** — a child who cannot read was never told what **Check**, **Hint**, **Show me** and **Build** do. Codex suggested these spoken prompts, and the creator agreed. The [voice says each one once](../art/button-prompts.png) while a gold ring shows its button. Codex has not reviewed the finished prompts.
 
-| When | Suggested words |
+| When | Words |
 | --- | --- |
 | After the counting instruction | Tap a number. For a clue, tap Hint. To see the answer, tap Show me. |
 | After choosing a number | Tap Check to see if you're right. |

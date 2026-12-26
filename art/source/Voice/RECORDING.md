@@ -16,6 +16,11 @@ Record each line as its own file, with exactly the name below. WAV is best. MP3 
 | `add-three-bundles` | What's four plus four plus four? |
 | `answer-two-bundles` | Three and three make six. |
 | `answer-three-bundles` | Four and four and four make twelve. |
+| `tap-number` | Tap a number. |
+| `tap-hint` | For a clue, tap Hint. |
+| `tap-show-me` | To see the answer, tap Show me. |
+| `tap-check` | Tap Check to see if you're right. |
+| `tap-build` | Tap Build to fix the bridge. |
 
 - Use a quiet room with curtains or soft furniture. Hold the phone about a hand's length from your mouth, slightly to one side.
 - Speak warmly and a little slower than usual, as if a child is sitting next to you. Leave half a second of quiet at each end.

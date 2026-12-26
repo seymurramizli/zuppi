@@ -1,6 +1,6 @@
 # Technical architecture
 
-**Draft 0.12 · Playable vertical slice · Forest, bridge mission and local saves**
+**Draft 0.13 · Playable vertical slice · Forest, bridge mission and local saves**
 
 Build one local Unity client for [Repair the Bridge](GDD.md#repair-the-bridge-walkthrough). The same installed build must start in airplane mode, support either order of discovery, recover a partly answered board and open the bridge exactly once. Those four behaviors drive the architecture.
 
@@ -74,11 +74,12 @@ Sound never changes the game. If a sound is missing, the game logs a warning, hi
 
 - [ForestSounds](../game/Assets/Zuppi/Exploration/ForestSounds.cs) plays the dawn background, river, birds, footsteps and planks. The river source stays at the point of the water nearest the camera. TrailWalker reports a step each time the walk or run animation plants a foot, and BridgeDeck reports each plank as it settles.
 - [ForestMusic](../game/Assets/Zuppi/Exploration/ForestMusic.cs) plays the harp tune once, rests for a minute and plays it again. It is softer while the board is open.
-- [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's words when they change or the board opens, and again when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. A missing recording hides **Listen** for that line only. Turning **Read aloud** off in Settings leaves only Listen. Music and forest sounds step back while it speaks, unless the voice level is 0. Listening is not a hint and is not recorded.
+- [BoardVoice](../game/Assets/Zuppi/Exploration/BoardVoice.cs) reads the board's words when they change or the board opens, and again when a child taps **Listen**. PlanBoard names the line and a recording with the same name plays. A missing recording hides **Listen** for that line only. Turning **Read aloud** off in Settings leaves only Listen. Music and forest sounds step back while it speaks, unless the voice level is 0. Listening is not a hint and is not recorded. PlanBoard also lines up the button prompts to follow. BoardVoice plays them in order and drops them when the words change, the board closes or a level is tried in Settings. Which prompts were heard is kept in memory only, so a relaunch or a new adventure explains the buttons again.
 - **Subtitles** use the same line names. PlanBoard lights the question or cue while BoardVoice says it, whatever the voice level, and writes the one kind of line whose words are not already on the board.
 - Pause and backgrounding are quiet and freeze a spoken line. Settings keeps the forest audible so a child can hear the level they choose. Sounds ease in at launch and after a pause.
 - The three levels run from 0 to 10. They are saved when Settings closes or the app is suspended, not during the drag. Read aloud and Subtitles are saved at once. Saves from before sound, Read aloud, Subtitles or the Simple screen load with the starting choices, so the schema version stays at 1.
-- [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources, Listen button and subtitle lights, then runs BuildSettings for the sliders and the Words tab. It can run again.
+- [BuildSounds](../game/Assets/Zuppi/Editor/BuildSounds.cs) sets the import options and places the sources, Listen button, subtitle lights and button rings, then runs BuildSettings for the sliders and the Words tab. It can run again.
+- [BuildFont](../game/Assets/Zuppi/Editor/BuildFont.cs) gives every label in the scene and explorer picker the bundled font, and makes room for it. Other builders copy the font from an existing label, so run it first after replacing the font.
 - The manifest now includes Unity's built-in `com.unity.modules.audio`. Without it the project cannot play sound. No third-party package was added.
 
 ## Responsibilities and dependencies
@@ -169,6 +170,7 @@ Keep parent access, content publishing, educational records and any future AI or
 
 ## Version history
 
+- **0.13** — Added the button prompts and the bundled font.
 - **0.12** — Added subtitles, the Simple screen and leaving the app from the explorer screen.
 - **0.11** — Added tap to walk and the Settings tabs.
 - **0.10** — Documented recovery from blocked, returning and unsupported saves, saving on pause and double taps on the board.

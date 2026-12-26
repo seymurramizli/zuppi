@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,14 +16,6 @@ namespace Zuppi.Exploration.Tests
 {
     public class ForestSoundTests : ForestPlay
     {
-        static AudioSource Source(string name) =>
-            GameObject.Find("Forest Walk").transform.Find("Sounds/" + name).GetComponent<AudioSource>();
-
-        // Replaces the recordings, whichever ones the project has.
-        static void SetLines(params AudioClip[] clips) =>
-            typeof(BoardVoice).GetField("lines", BindingFlags.NonPublic | BindingFlags.Instance)
-                .SetValue(Object.FindAnyObjectByType<BoardVoice>(), clips);
-
         // Drag along the slider in several moves, as a finger does.
         IEnumerator Slide(string level, float from, float to)
         {
@@ -200,21 +191,6 @@ namespace Zuppi.Exploration.Tests
             for (var i = 0; i < 60; i++) yield return null;
             Assert.That(tune.isPlaying, Is.False);
         }
-
-        IEnumerator OpenPlan(BridgeSession session, bool readAloud = true)
-        {
-            var store = new SaveStore(folder, _ => true);
-            store.Load(out var save);
-            save.Bridge = session.Record;
-            save.Preferences.ReadAloud = readAloud;
-            Assert.That(store.Save(save));
-            yield return Launch();
-            yield return Tap("Explore");
-            yield return Tap("Answer");
-        }
-
-        static BridgeSession NewPlan() => new BridgeSession().Uncover().Talk().Accept().OpenBoard(
-            EqualGroupsDefinition.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Zuppi", "Content", "equal-groups.json"))));
 
         static readonly string[] Names =
         {
@@ -446,6 +422,8 @@ namespace Zuppi.Exploration.Tests
             yield return OpenPlan(NewPlan(), readAloud: false);
             var board = Object.FindAnyObjectByType<BoardVoice>();
             foreach (var line in Names)
+                Assert.That(board.Has(line), line);
+            foreach (var line in BoardPromptTests.Prompts)
                 Assert.That(board.Has(line), line);
             for (var i = 0; i < 150; i++) yield return null;
             var river = Source("River");

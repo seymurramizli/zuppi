@@ -13,7 +13,8 @@ import numpy as np
 RATE = 44100
 HERE = pathlib.Path(__file__).resolve().parent
 LINES = ["choose-plan", "count", "other-bundles", "same-number", "one-bundle-two-bundles", "one-bundle-three-bundles",
-         "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles"]
+         "add-two-bundles", "add-three-bundles", "answer-two-bundles", "answer-three-bundles",
+         "tap-number", "tap-hint", "tap-show-me", "tap-check", "tap-build"]
 
 
 def prepare(source, target):
