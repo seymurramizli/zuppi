@@ -215,6 +215,14 @@ namespace Zuppi.Exploration.Tests
             yield return null;
             Assert.That(Verb(), Is.EqualTo(verb));
             yield return Tap("Interact");
+            yield return Message();
+        }
+
+        // The planks show for a moment before their message.
+        protected static IEnumerator Message()
+        {
+            var note = System.Array.Find(Object.FindObjectsByType<NotePanel>(FindObjectsSortMode.None), panel => panel.Open);
+            for (var i = 0; i < 40 && note && note.Open && !GameObject.Find("Discovery"); i++) yield return null;
         }
 
         // A folder in place of the draft makes writes fail and leaves both slots readable.

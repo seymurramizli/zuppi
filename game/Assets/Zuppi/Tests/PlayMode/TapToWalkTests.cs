@@ -22,6 +22,7 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Explore");
             yield return GoTo("Covered planks", "Uncover");
             yield return Tap("Interact");
+            yield return Message();
             yield return Tap("Back");
             yield return GoTo("RiverKeeper", "Talk");
             yield return Tap("Interact");

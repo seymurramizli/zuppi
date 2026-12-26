@@ -12,7 +12,7 @@ The first thing the child sees in the forest is a path, the broken crossing and 
 | Return | Saved avatar and **Continue** | Restore the last safe place. If a board was open, offer **Continue building** and **Explore**. A resolved board offers **Build** when revisited |
 | Trailhead | The broken bridge ahead and a path around a fern grove | Let the player walk. Zuppi follows quietly. The grove opens a view of the river even without a quest |
 | Near keeper | **Talk**. “The bridge needs new planks. Can you help?” | **Help** or **Later**. Later closes the dialogue with no reminder timer |
-| Accepted | “Find the planks by the ferns.” | A cloth cover and bundle symbol identify the stack. **Uncover** marks it found. If already found, point straight to the work board |
+| Accepted | “Find the planks by the ferns.” | A cloth cover and bundle symbol identify the stack. **Uncover** marks it found. The planks show for a second before their message covers them. If already found, point straight to the work board |
 | Stack found first | Exposed planks. “The keeper might need these.” | Preserve the discovery. **Talk** is still available. No need to revisit the stack |
 | Both conditions met | “Plan the bridge.” At the work board show **Plan** or **Continue** | Pause world input. Restore the current plan or offer the two pictured plans |
 | Plan solved or demonstrated | Completed equation, groups and **Build** | Allow **Back to forest**. The next visit goes straight to Build |

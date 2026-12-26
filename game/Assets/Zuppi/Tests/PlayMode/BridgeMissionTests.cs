@@ -47,6 +47,34 @@ namespace Zuppi.Exploration.Tests
         }
 
         [UnityTest]
+        public IEnumerator UncoveredPlanksShowBeforeTheirMessage()
+        {
+            yield return Tap("Explore");
+            StandAt(GameObject.Find("Covered planks").transform.position - Vector3.forward * 1.8f);
+            yield return null;
+            yield return null;
+            yield return Tap("Interact");
+            Assert.That(GameObject.Find("PlankCover"), Is.Null);
+            Assert.That(Saved().Bridge.FoundStack, "Saved before the wait");
+            Assert.That(GameObject.Find("Discovery"), Is.Null, "Nothing covers the planks yet");
+            Assert.That(GameObject.Find("Interact"), Is.Null, "A second tap has nothing to press");
+
+            // Pausing holds the wait, and the message still comes.
+            yield return Tap("Pause");
+            for (var i = 0; i < 45; i++) yield return null;
+            Assert.That(GameObject.Find("Discovery"), Is.Null);
+            yield return Tap("Resume");
+            Assert.That(GameObject.Find("Discovery"), Is.Null);
+            for (var i = 0; i < 30; i++) yield return null;
+            Assert.That(Words("Observation"), Is.EqualTo("The keeper might need these."));
+            yield return Tap("Back");
+
+            // Looking again has nothing new to show, so the message comes at once.
+            yield return Tap("Interact");
+            Assert.That(GameObject.Find("Discovery"), Is.Not.Null);
+        }
+
+        [UnityTest]
         public IEnumerator PlanksFirstThenRetryBuildCrossAndKeepOnePatch()
         {
             yield return Tap("Explore");

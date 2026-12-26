@@ -25,6 +25,7 @@ namespace Zuppi.Exploration
         Action closed;
         bool open;
         bool allowed = true;
+        float wait;
 
         public bool Open => open;
         public bool Ready => panel && title && message && back && backLabel && action && actionLabel && picture;
@@ -39,6 +40,14 @@ namespace Zuppi.Exploration
 
         public void Tell(string speaker, string text, bool showPicture = false) =>
             Show(speaker, text, "Back", null, null, null, showPicture);
+
+        // Lets the child see what has just changed before the words cover it.
+        public void TellAfter(float seconds, string speaker, string text)
+        {
+            Tell(speaker, text);
+            wait = seconds;
+            Refresh();
+        }
 
         public void Ask(string speaker, string text, string yes, Action accepted, string no, Action declined) =>
             Show(speaker, text, no, declined, yes, accepted, false);
@@ -65,6 +74,7 @@ namespace Zuppi.Exploration
             rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
             rect.anchoredPosition = new Vector2(left + width / 2, rect.anchoredPosition.y);
             open = true;
+            wait = 0;
             Refresh();
         }
 
@@ -101,6 +111,14 @@ namespace Zuppi.Exploration
             Refresh();
         }
 
-        void Refresh() => panel.SetActive(open && allowed);
+        // Pausing holds the wait too.
+        void Update()
+        {
+            if (!open || !allowed || wait <= 0) return;
+            wait -= Time.deltaTime;
+            if (wait <= 0) Refresh();
+        }
+
+        void Refresh() => panel.SetActive(open && allowed && wait <= 0);
     }
 }

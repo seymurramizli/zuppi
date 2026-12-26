@@ -519,6 +519,7 @@ namespace Zuppi.Exploration.Tests
             StandAt(GameObject.Find("Covered planks").transform.position - Vector3.forward * 1.8f);
             yield return null;
             yield return Tap("Interact");
+            yield return Message();
             Assert.That(GameObject.Find("Discovery"), Is.Not.Null);
         }
     }

@@ -38,6 +38,8 @@ namespace Zuppi.Exploration
         Func<bool> still;
         // The board steps aside when a child walks away from an unsaved change.
         bool aside;
+        // Seconds to look at the uncovered planks before the message covers them.
+        const float PlanksAlone = 1;
 
         public bool Busy => note.Open || board.Open;
         public bool Completed => session.Mission.Completed;
@@ -149,7 +151,7 @@ namespace Zuppi.Exploration
             else Try(session.Uncover(), () =>
             {
                 uncovered();
-                note.Tell(Planks, Found());
+                note.TellAfter(PlanksAlone, Planks, Found());
             });
         }
 

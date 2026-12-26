@@ -668,6 +668,7 @@ namespace Zuppi.Exploration.Tests
                 yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
+                yield return Message();
                 Assert.That(GameObject.Find("Discovery"), Is.Not.Null);
                 CheckLabels();
                 yield return Tap("Back");
