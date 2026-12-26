@@ -1,6 +1,6 @@
 # Forest sounds and tune · Bridge mission
 
-**Status** — prototype. The creator found the recorded sounds natural on 24 December 2026. They also sounded good on the Galaxy S25 FE's speaker and headphones. After longer play on 26 December, the creator said the footsteps sounded like knocking hard on wood, and chose the new ones from recorded samples. The new steps have not been heard on the phone. No release approval.
+**Status** — prototype. The creator found the recorded sounds natural on 24 December 2026. They also sounded good on the Galaxy S25 FE's speaker and headphones. After longer play on 26 December, the creator said the footsteps sounded like knocking hard on wood, and chose the new ones from recorded samples. The creator accepted the new steps after trying them on the Galaxy S25 FE the same day. No release approval.
 **Prepared by** — Claude Code for Zuppi, 24 December 2026.
 
 The creator found the first version, calculated from scratch, too artificial. It was removed. Every sound now starts from a recording of something real. [sources.tsv](sources.tsv) lists the exact address and checksum of each one.
