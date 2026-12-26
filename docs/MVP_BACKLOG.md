@@ -1,6 +1,6 @@
 # MVP backlog
 
-**Draft 0.16 · First milestone · Repair the Bridge**
+**Draft 0.17 · First milestone · Repair the Bridge**
 
 **First playable goal** — Start offline, customize a child avatar, explore with Zuppi, help the keeper, solve or work through one equal-groups plan, build the bridge and reopen the game with the same reward. A player who ignores the mission still has an enjoyable loop to walk.
 
@@ -31,6 +31,7 @@ The [PRD](PRD.md#16-mvp-scope) separates this milestone from the educational MVP
 - **E02 tap to walk** — The creator chose to start this before E01 on 25 December 2026. **Walk by Tap** in Settings sends the explorer to a [touched place](art/tap-to-walk.png), and Settings gained [tabs](art/settings-walking.png). [Tests](../game/Assets/Zuppi/Tests/PlayMode/TapToWalkTests.cs) finish the two-bundle mission and cross the bridge both ways with taps alone. They also cover the choice being off at first and kept across relaunch, a new tap, the stick, pause, water, trees and sky, a trembling two-second press, a cancelled touch, a double tap on Back and the route search. Older saves load with the stick. All suites passed from copies of the project, 75/75 Play Mode and 71/71 Edit Mode tests in Unity 6000.7.1f1 on macOS, run one class per process. On the Galaxy S25 FE one tap led from the trailhead to the planks, and the game held 60 FPS (median 16.7 ms, 95th percentile 16.8 ms) with no logged problems. Two flaws seen there are fixed and tested in the Editor. The ring no longer covers the boots on arrival, and the dimming behind Pause and Settings reaches past the camera cutout. Open: those fixes and crossing the bridge with taps on the phone, comfort with a real finger, the three-bundle plan with taps, and a child who finds the stick hard.
 - **Launch never opens on Paused** — A quick relaunch on the phone sometimes opened on **Paused**, because Android can report a loss of focus while the game is opening. The explorer screen has nothing to pause, so it now stays open. Leaving the forest still pauses. [Tests](../game/Assets/Zuppi/Tests/PlayMode/ForestWalkTests.cs) send that signal before and after the first frame, from Settings and mid-walk. Open: the same relaunch on the phone.
 - **E02 subtitles and simplified display** — On 26 December 2026 Settings gained **Subtitles** on a Words tab and **Screen, Simple** on Display. Both follow the [UX rules](UX_SPECIFICATION.md#settings-and-interruptions) and survive a relaunch, and older saves load with subtitles on and the standard screen. A test finishes the whole mission and crosses with every sound off, reduced effects and the simple screen. Labels fit at 150% with large controls. [Subtitles](art/subtitles.png) and the [simple screen](art/simple-screen.png) were checked in Editor pictures. All suites passed from copies of the project, 80/80 Play Mode and 73/73 Edit Mode tests in Unity 6000.7.1f1 on macOS. Open: the phone, and children who need these choices.
+- **E01 sources, started** — On 26 December 2026 Claude Code followed every reference from the playable scene. Each project asset it uses belongs to a family with a [source record](ART_BIBLE.md#provenance). The [sound](../art/source/Sound/ASSET.md) and [voice](../art/source/Voice/ASSET.md) terms were read again. Settings now credits the National Park Service, Versilian Studios and Kenney at the bottom of the Sound tab. The label fits at 150% with large controls. All suites passed from copies of the project, 80/80 Play Mode and 73/73 Edit Mode tests in Unity 6000.7.1f1 on macOS. The built-in font asks each device for Arial, so the phone draws different letters from the ones measured in the Editor. Open: a bundled font, comparing Kenney's Impact Sounds with the original, a person's rights review of the generated art, the art review and the educator's review.
 - **Next** — One session on the Galaxy S25 FE: relaunch quickly, cross the bridge with taps, check the ring and dimming fixes, and look at the Words tab, subtitles and simple screen. Then E01.
 
 ## Priorities and dependencies
@@ -110,6 +111,7 @@ Numbers match [GDD §17](GDD.md#17-game-design-acceptance-criteria). For each ch
 
 ## Version history
 
+- **0.17** — Recorded the source check and the sound credits.
 - **0.16** — Recorded subtitles, the simple screen and the launch fix.
 - **0.15** — Recorded tap to walk and the Settings tabs.
 - **0.14** — Recorded the recovery matrix tests in the Editor.

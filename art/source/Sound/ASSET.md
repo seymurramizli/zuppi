@@ -14,10 +14,12 @@ The creator found the first version, calculated from scratch, too artificial. It
 | `PlanksUncovered` | The same planks with cloth from RPG Audio, from a [GitHub copy](https://github.com/Boyquotes/kenney-rpg-audio-for-godot) | Kenney | CC0 |
 | `HarpTune` | Folk harp notes from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 |
 
-**Credit** — The park service asks to be credited. Add “Nature recordings: National Park Service” to the game's credits before release. CC0 needs no credit, but naming Kenney and Versilian Studios is courteous.
+**Credit** — The [park's sound library](https://www.nps.gov/romo/learn/photosmultimedia/soundlibrary.htm) says its recordings “are in the public domain and may be downloaded and used without limitation” and asks for credit to the National Park Service. Jacob Job, a researcher with Colorado State University and the park service, recorded them. CC0 needs no credit, but naming Kenney and Versilian Studios is courteous. The bottom of **Settings, Sound** names all three organizations.
 
 **Changes** — [make_sounds.py](make_sounds.py) cuts out clean moments, removes rumble, blends the loops and evens the loudness. It also lifts the part of each step and knock that a phone speaker can play. The 87-second harp tune was composed for Zuppi by Claude Code. The script plays it on the recorded notes with a little room echo.
 
-**Open questions** — The two Kenney packs came from copies that state CC0, because Kenney's own site could not be reached. Compare them with the [original](https://kenney.nl/assets/impact-sounds) before release.
+**Checked on 26 December 2026** — Both cloth sounds are identical to the files in [Kenney's own upload](https://opengameart.org/content/50-rpg-sound-effects), whose license file says CC0. The harp library's license file is CC0.
+
+**Open question** — The steps and planks came from a copy of Impact Sounds that states CC0. Kenney's site refuses automated downloads. Before release, download the [original](https://kenney.nl/assets/impact-sounds) in a browser and compare it with [sources.tsv](sources.tsv).
 
 Run `python3 art/source/Sound/make_sounds.py <download folder>` to download, check and prepare the sounds. It needs FFmpeg, oggenc, NumPy and SciPy, and downloads about 160 MB. Then run **Zuppi → Rebuild sounds** in Unity.

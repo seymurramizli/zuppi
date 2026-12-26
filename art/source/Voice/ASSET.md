@@ -7,7 +7,7 @@ This is a computer voice, Amy (British English), from [Amazon Polly's generative
 
 - **Settings** — `us-east-1`, `Engine=generative`, `VoiceId=Amy`, `LanguageCode=en-GB`, MP3 at 24 kHz, SSML with `<prosody rate='85%'>`. The `count` line has a 450 ms pause between its two sentences. The engine may speak a little differently each time, so the [original files](Amy/) are kept.
 - **Changes** — `python3 art/source/Voice/make_voice.py art/source/Voice/Amy` trims the quiet, removes rumble and gives every line the same loudness. Then run **Zuppi → Rebuild sounds** in Unity.
-- **Rights** — Amazon says speech can be [stored and redistributed](https://aws.amazon.com/polly/) at no extra cost. Check the current AWS service terms before release.
+- **Rights** — Amazon says speech can be [stored and redistributed](https://aws.amazon.com/polly/) at no extra cost. The [AWS service terms](https://aws.amazon.com/service-terms/) dated 4 December 2026 have a Polly section only for cloned voices, which this is not. This is a reading by Claude Code, not legal advice. Check the terms again before release.
 - **Check** — A speech recognizer heard every word of all ten lines correctly. It cannot judge warmth or tone.
 
 A person's recordings can replace any line under the same file name.

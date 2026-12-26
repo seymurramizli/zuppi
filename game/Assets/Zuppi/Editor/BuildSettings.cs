@@ -24,7 +24,7 @@ public static class BuildSettings
     {
         var panel = (RectTransform)walk.transform.Find("Explorer HUD/Safe area/Forest settings/Preferences");
         var settings = walk.GetComponent<ForestSettings>();
-        foreach (var name in new[] { "Heading", "Turn page", "Music", "Sounds", "Voice", "Read aloud", "Walk by", "Walk by note", "Screen", "Subtitles", "Subtitles note" })
+        foreach (var name in new[] { "Heading", "Turn page", "Music", "Sounds", "Voice", "Read aloud", "Walk by", "Walk by note", "Screen", "Subtitles", "Subtitles note", "Credits" })
             BuildMission.Remove(panel, name);
         panel.sizeDelta = new Vector2(960, 660);
         var done = (RectTransform)panel.Find("Done");
@@ -66,6 +66,13 @@ public static class BuildSettings
         Level(panel, data.FindProperty("music"), "Music", 1 * Gap, 6);
         Level(panel, data.FindProperty("sounds"), "Sounds", 0, 7);
         Level(panel, data.FindProperty("voice"), "Voice", -1 * Gap, 10);
+        // The list and its reasons are in art/source/Sound/ASSET.md.
+        var credits = Note(panel, "Credits", "Nature sounds: National Park Service. Harp: Versilian Studios. Steps and planks: Kenney.");
+        credits.GetComponent<Text>().fontSize = 24;
+        var line = (RectTransform)credits.transform;
+        line.anchoredPosition = new Vector2(0, -2 * Gap);
+        line.sizeDelta = new Vector2(840, 130);
+        data.FindProperty("credits").objectReferenceValue = credits;
 
         // Words
         var readAloud = TwoChoices(panel, "Read aloud", 1, "On", "Off", out var on, out var off);

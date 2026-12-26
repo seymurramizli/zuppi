@@ -57,6 +57,8 @@ namespace Zuppi.Exploration
         [SerializeField] SoundRow music;
         [SerializeField] SoundRow sounds;
         [SerializeField] SoundRow voice;
+        // Names who made the recordings. The park service asks for this.
+        [SerializeField] GameObject credits;
         [SerializeField] GameObject[] wordsRows;
         // On, then Off.
         [SerializeField] TrailButton[] readAloud;
@@ -90,7 +92,7 @@ namespace Zuppi.Exploration
         public bool Ready => panel && fromWalk && fromPause && done &&
             Valid(textSizes, 3) && Valid(controlSizes, 2) && Valid(cameraSpeeds, 3) && Valid(effects, 2) &&
             Valid(walkStyles, 2) && Valid(tabs, 4) && Valid(screens, 2) && Valid(displayRows) && Valid(walkingRows) &&
-            music != null && music.Ready && sounds != null && sounds.Ready && voice != null && voice.Ready &&
+            music != null && music.Ready && sounds != null && sounds.Ready && voice != null && voice.Ready && credits &&
             Valid(wordsRows) && Valid(readAloud, 2) && Valid(subtitles, 2) && Valid(extras) && goal && keeper &&
             ripples != null && ripples.Length > 0 && Array.TrueForAll(ripples, ripple => ripple);
 
@@ -230,6 +232,7 @@ namespace Zuppi.Exploration
             foreach (var row in displayRows) row.SetActive(page == 0);
             foreach (var row in walkingRows) row.SetActive(page == 1);
             foreach (var level in new[] { music, sounds, voice }) level.row.SetActive(page == 2 && level.Hear != null);
+            credits.SetActive(page == 2);
             foreach (var row in wordsRows) row.SetActive(page == 3);
         }
 

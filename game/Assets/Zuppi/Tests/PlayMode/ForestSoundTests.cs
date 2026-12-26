@@ -105,6 +105,7 @@ namespace Zuppi.Exploration.Tests
             yield return Tap("Settings");
             foreach (var choice in new[] { "150%", "Large", "Sound tab" }) yield return Tap(choice);
             CheckLabels();
+            Assert.That(Words("Credits"), Does.Contain("National Park Service"));
             var slider = GameObject.Find("Sounds level").GetComponent<Slider>();
             Assert.That(slider.value, Is.EqualTo(7));
             yield return Slide("Sounds level", 0.7f, 1);
@@ -135,6 +136,7 @@ namespace Zuppi.Exploration.Tests
             Assert.That(GameObject.Find("Music level").GetComponent<Slider>().value, Is.EqualTo(6), "Each level is separate");
             yield return Tap("Display tab");
             Assert.That(GameObject.Find("Effects"), Is.Not.Null);
+            Assert.That(GameObject.Find("Credits"), Is.Null, "Credits stay on the Sound page");
         }
 
         [UnityTest]
