@@ -67,7 +67,7 @@ public static class BuildSettings
         Level(panel, data.FindProperty("sounds"), "Sounds", 0, 7);
         Level(panel, data.FindProperty("voice"), "Voice", -1 * Gap, 10);
         // The list and its reasons are in art/source/Sound/ASSET.md.
-        var credits = Note(panel, "Credits", "Nature sounds: National Park Service. Harp: Versilian Studios. Steps and planks: Kenney.");
+        var credits = Note(panel, "Credits", "Sounds: National Park Service, Versilian Studios, Kenney, Fantozzi and PMarcy.");
         credits.GetComponent<Text>().fontSize = 24;
         var line = (RectTransform)credits.transform;
         line.anchoredPosition = new Vector2(0, -2 * Gap);

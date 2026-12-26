@@ -97,6 +97,7 @@ namespace Zuppi.Exploration.Tests
             foreach (var choice in new[] { "150%", "Large", "Sound tab" }) yield return Tap(choice);
             CheckLabels();
             Assert.That(Words("Credits"), Does.Contain("National Park Service"));
+            Assert.That(Words("Credits"), Does.Contain("Fantozzi").And.Contain("PMarcy"));
             var slider = GameObject.Find("Sounds level").GetComponent<Slider>();
             Assert.That(slider.value, Is.EqualTo(7));
             yield return Slide("Sounds level", 0.7f, 1);

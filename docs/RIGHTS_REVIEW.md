@@ -8,7 +8,7 @@ This is a computer's opinion, not legal advice. Codex is an OpenAI model and jud
 
 | Assets | Verdict | Why, or what is missing |
 | --- | --- | --- |
-| Kenney's steps, planks and cloth | Cleared | CC0. Claude Code and Codex each found that all 20 Impact Sounds files match the original download |
+| Kenney's steps, planks and cloth | Cleared | CC0. Claude Code and Codex each found that all 20 Impact Sounds files match the original download. Since this review, the footsteps come from [Fantozzi and PMarcy](../art/source/Sound/ASSET.md) instead. Claude Code read CC0 on their pages. Codex has not reviewed them |
 | National Park Service recordings | Cleared | Public domain. The credit is in Settings |
 | Harp samples and tune | Cleared | CC0 samples and an original tune |
 | Amy, the computer voice | Cleared | The [AWS terms](https://aws.amazon.com/service-terms/) treat the speech as the customer's content |

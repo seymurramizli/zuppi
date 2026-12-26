@@ -39,6 +39,7 @@ namespace Zuppi.Exploration
         float near = 1;
         float quiet;
         int lastStep = -1;
+        bool lightFoot;
         int lastCall = -1;
         bool bound;
         bool held;
@@ -129,7 +130,10 @@ namespace Zuppi.Exploration
         {
             var ground = bridge.Contains(walker.transform.position) ? boards : trail;
             lastStep = Other(ground, lastStep);
-            Play(steps, ground[lastStep], stepLoudness * Mathf.Lerp(0.6f, 1, pace), UnityEngine.Random.Range(0.94f, 1.06f));
+            // One foot lands lighter than the other. Equal steps sound like knocking when the explorer runs.
+            var foot = lightFoot ? 0.62f : 1;
+            lightFoot = !lightFoot;
+            Play(steps, ground[lastStep], stepLoudness * foot * Mathf.Lerp(0.6f, 1, pace), UnityEngine.Random.Range(0.94f, 1.06f));
         }
 
         // Planks settle at slightly different notes, one knock for each plank a child can count.

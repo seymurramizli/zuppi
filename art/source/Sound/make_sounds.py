@@ -1,7 +1,7 @@
 """Prepares the forest's sounds from public-domain recordings and plays the harp tune on recorded harp notes.
 
 Usage: python3 make_sounds.py <download folder> [output folder]
-Needs FFmpeg, oggenc (vorbis-tools), NumPy and SciPy. Missing recordings are downloaded from sources.tsv and checked against it.
+Needs FFmpeg, oggenc (vorbis-tools), bsdtar, NumPy and SciPy. Missing recordings are downloaded from sources.tsv and checked against it.
 """
 import csv
 import hashlib
@@ -116,16 +116,45 @@ def birds():
         write(f"Bird{name}{count[name]}", loud(fade(song, 0.1, 0.5), -24, -5))
 
 
+# Where each clean step on the wooden deck begins, in seconds.
+DECK = (10.227, 43.971, 21.287, 52.798, 29.721, 38.618, 27.412, 35.177)
+
+
+def size(sound, ms):
+    window = int(ms * RATE / 1000)
+    return np.sqrt(np.convolve(sound ** 2, np.ones(window) / window, "same"))
+
+
+def footstep(sound, length, low):
+    """Keep one whole step, from the first touch until it fades. Its own soft start is left alone."""
+    sound = cut(sound, "high", low)
+    near = size(sound, 8)
+    begin = max(0, np.argmax(near > near.max() * 0.15) - int(0.004 * RATE))
+    return fade(sound[begin:begin + int(length * RATE)], 0.006, 0.16)
+
+
+def footsteps(name, found, target_db):
+    """Even out the steps by what a phone speaker plays, but keep a little of their natural difference."""
+    heard = [size(cut(step, "high", 250), 60).max() for step in found]
+    usual = np.median(heard)
+    for i, (step, level) in enumerate(zip(found, heard), 1):
+        write(f"{name}{i}", step * 10 ** (target_db / 20) / level * (level / usual) ** 0.3)
+
+
+def steps():
+    sand = []
+    for foot in ("L1", "L2", "L3", "R1", "R2", "R3"):
+        path = CACHE / f"Sand{foot}.flac"
+        inside = f"Fantozzi-footsteps/flac/Fantozzi-Sand{foot}.flac"
+        path.write_bytes(subprocess.run(["bsdtar", "-xOf", str(CACHE / "SandSteps.7z"), inside], check=True, capture_output=True).stdout)
+        sand.append(footstep(read(path.name), 0.32, 120))
+    footsteps("StepTrail", sand, -22.5)
+    deck = read("DeckSteps.mp3")
+    footsteps("StepBoards", [footstep(deck[int(at * RATE):int((at + 0.5) * RATE)], 0.3, 90) for at in DECK], -25.6)
+
+
 def touches():
     for i in range(1, 6):
-        grass = cut(soften(read(f"Grass{i}.ogg"), 0.6), "high", 130)[:int(0.42 * RATE)]
-        write(f"StepTrail{i}", loud(fade(grass, 0.004, 0.2), -25, -7))
-        deep, tap = read(f"Wood{i}.ogg"), read(f"WoodTap{i}.ogg")
-        wood = np.zeros(max(len(deep), len(tap)))
-        wood[:len(deep)] += 0.5 * deep / np.max(np.abs(deep))
-        wood[:len(tap)] += tap / np.max(np.abs(tap))
-        wood = clear(cut(soften(wood, 0.4), "high", 110), 2)
-        write(f"StepBoards{i}", loud(fade(wood, 0.003, 0.08), -25, -7))
         plank = clear(cut(soften(read(f"PlankHit{i}.ogg"), 0.35), "high", 90), 2)
         write(f"Plank{i}", loud(fade(plank, 0.002, 0.25), -24, -6))
     # The cloth slides off, then two planks shift underneath.
@@ -236,6 +265,6 @@ if __name__ == "__main__":
         rows = list(csv.DictReader(file, delimiter="\t"))
     with ThreadPoolExecutor(6) as workers:
         list(workers.map(fetch, rows))
-        for job in [workers.submit(job) for job in (places, birds, touches, tune)]:
+        for job in [workers.submit(job) for job in (places, birds, steps, touches, tune)]:
             job.result()
     print("Wrote the sounds to", OUT)
